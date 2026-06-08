@@ -1,0 +1,426 @@
+{
+  "subject": "physics",
+  "modules": [
+    {
+      "id": "mod_kinematics",
+      "title": "Kinematics",
+      "grade_band": "6-12",
+      "icon": "kinematics",
+      "chapters": [
+        {
+          "id": "ch_motion_graphs",
+          "title": "Motion Graphs",
+          "lessons": [
+            {
+              "id": "les_st_graph",
+              "title": "Position–Time Graphs",
+              "grade": 10,
+              "estimated_minutes": 6,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Reading s–t Graphs",
+                    "body": "A position–time graph shows where an object is at each moment. The slope tells you velocity; a curved line means acceleration.",
+                    "points": [
+                      "Steeper slope → faster motion",
+                      "Flat line → at rest",
+                      "Parabola → uniform acceleration"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "s = ut + ½ a t²",
+                    "latex": "s = ut + \\tfrac{1}{2}at^2",
+                    "caption": "Displacement under uniform acceleration from rest or initial speed u.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag a and t — the parabola bends more; the dot tracks position at time t.",
+                    "params": {
+                      "curves": [
+                        { "function": "u * x + 0.5 * a * x * x", "color": "#FDC333", "label": "s(t)" }
+                      ],
+                      "variables": ["u", "a", "t"],
+                      "ranges": { "u": [0, 3], "a": [0.5, 3], "t": [1, 6] },
+                      "xRange": [0, 8],
+                      "markers": [
+                        { "type": "vline", "x": "t", "color": "#8C48CD" },
+                        { "type": "point", "x": "t", "y": "u * t + 0.5 * a * t * t", "color": "#8C48CD" }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "A straight s–t line means velocity is…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["increasing", "constant", "zero only"],
+                        "hint": "Slope is the same everywhere."
+                      },
+                      {
+                        "question": "u = 0, a = 2 m/s², t = 3 s. s = ?",
+                        "answer": 9,
+                        "input_type": "number_pad",
+                        "hint": "½ × 2 × 3²."
+                      },
+                      {
+                        "question": "A curved upward s–t graph indicates…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["acceleration", "constant velocity", "no motion"],
+                        "hint": "Slope is changing."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "s = ut + ½at² gives a parabolic s–t curve under uniform acceleration.",
+                    "next_lesson_id": "les_vt_graph",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_vt_graph",
+              "title": "Velocity–Time Graphs",
+              "grade": 11,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Area Under v–t",
+                    "body": "On a velocity–time graph, the area between the curve and the time axis equals displacement. A straight sloped line means constant acceleration.",
+                    "points": [
+                      "Slope of v–t graph = acceleration",
+                      "Area = displacement",
+                      "Horizontal line = constant velocity"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "s = area under v–t graph",
+                    "latex": "s = \\text{area under } v\\text{–}t",
+                    "caption": "For uniform acceleration, area is a trapezium or triangle.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag a and t — gold is v(t); purple shows the displacement area height at time t.",
+                    "params": {
+                      "curves": [
+                        { "function": "u + a * x", "color": "#FDC333", "label": "v(t)" },
+                        { "function": "(u + a * t) / 2", "color": "#8C48CD", "label": "avg v at t" }
+                      ],
+                      "variables": ["u", "a", "t"],
+                      "ranges": { "u": [0, 4], "a": [0.5, 3], "t": [1, 6] },
+                      "xRange": [0, 8],
+                      "markers": [
+                        { "type": "vline", "x": "t", "color": "#F67D2D" },
+                        { "type": "point", "x": "t", "y": "u + a * t", "color": "#F67D2D" }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "On a v–t graph, the slope equals…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["acceleration", "displacement", "force"],
+                        "hint": "Δv/Δt."
+                      },
+                      {
+                        "question": "u = 0, a = 2, t = 4. Displacement from triangle area?",
+                        "answer": 16,
+                        "input_type": "number_pad",
+                        "hint": "½ × base × height = ½ × 4 × 8."
+                      },
+                      {
+                        "question": "Zero slope on a v–t graph means…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["zero velocity", "constant velocity", "maximum speed"],
+                        "hint": "Velocity is not changing."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "v–t slope is acceleration; area under the curve is displacement.",
+                    "next_lesson_id": "les_projectile",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch_projectile_motion",
+          "title": "Projectile Motion",
+          "lessons": [
+            {
+              "id": "les_projectile",
+              "title": "Launching a Projectile",
+              "grade": 11,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Flying Through the Air",
+                    "body": "A projectile moves forward at a steady speed while gravity pulls it down, creating a curved path called a parabola.",
+                    "points": [
+                      "Horizontal motion is steady",
+                      "Vertical motion is shaped by gravity",
+                      "Angle and speed decide how far it lands"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "R = v² sin( 2θ ) / g",
+                    "latex": "R = \\frac{v^2 \\sin(2\\theta)}{g}",
+                    "caption": "Range depends on launch speed and angle.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ProjectileSimulator",
+                    "caption": "Set the angle and speed — watch the arc fly and range update.",
+                    "params": { "gravity": 9.8 },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Which launch angle gives the maximum range (degrees)?",
+                        "answer": 45,
+                        "input_type": "number_pad",
+                        "hint": "sin(2θ) is largest when 2θ = 90°."
+                      },
+                      {
+                        "question": "Horizontal motion of a projectile is…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["speeding up", "constant", "slowing to a stop"],
+                        "hint": "Ignore air resistance — nothing pushes it sideways."
+                      },
+                      {
+                        "question": "What pulls the projectile downward?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["gravity", "the launch angle", "its speed"],
+                        "hint": "It is the same force that makes things fall."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "For level ground, 45° launches the projectile the farthest.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_projectile_range",
+              "title": "Range vs Launch Angle",
+              "grade": 12,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Why 45°?",
+                    "body": "Range depends on sin(2θ). It peaks when 2θ = 90°, so θ = 45° gives the maximum distance on level ground.",
+                    "points": [
+                      "Complementary angles (θ and 90°−θ) give the same range",
+                      "Higher angles → more height, less distance",
+                      "Speed and angle work together"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "R ∝ sin( 2θ )",
+                    "latex": "R \\propto \\sin(2\\theta)",
+                    "caption": "Range scales with sin(2θ) for fixed launch speed.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag θ and v — the gold curve is range vs angle; the dot marks your launch.",
+                    "params": {
+                      "curves": [
+                        {
+                          "function": "v * v * sin(2 * x * PI / 180) / 9.8",
+                          "color": "#FDC333",
+                          "label": "R(θ)"
+                        }
+                      ],
+                      "variables": ["v", "theta"],
+                      "ranges": { "v": [10, 30], "theta": [10, 80] },
+                      "xRange": [0, 90],
+                      "markers": [
+                        { "type": "vline", "x": "theta", "color": "#8C48CD" },
+                        {
+                          "type": "point",
+                          "x": "theta",
+                          "y": "v * v * sin(2 * theta * PI / 180) / 9.8",
+                          "color": "#8C48CD"
+                        }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "sin(2θ) is maximum when θ = ?",
+                        "answer": 45,
+                        "input_type": "number_pad",
+                        "hint": "2θ = 90°."
+                      },
+                      {
+                        "question": "30° and 60° launches (same speed) have…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["different ranges", "the same range", "zero range"],
+                        "hint": "sin(60°) = sin(120°) in the range formula."
+                      },
+                      {
+                        "question": "Doubling launch speed multiplies range by…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["4", "2", "8"],
+                        "hint": "R ∝ v²."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "R = v²sin(2θ)/g — tune angle and speed to maximise range.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

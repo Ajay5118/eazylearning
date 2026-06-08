@@ -1,0 +1,421 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_calculus",
+      "title": "Calculus",
+      "grade_band": "11-12",
+      "icon": "algebra",
+      "chapters": [
+        {
+          "id": "ch_derivative_applications",
+          "title": "Applications of Derivatives",
+          "lessons": [
+            {
+              "id": "les_tangent_lines",
+              "title": "Tangent Lines",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Touching the Curve",
+                    "body": "A tangent line touches a curve at exactly one point locally and shares the same slope as the curve there. The derivative gives us that slope instantly.",
+                    "points": [
+                      "m = f'(x₀) is the tangent slope at x₀",
+                      "Use point-slope form to write the equation",
+                      "Tangent lines approximate the curve near the point"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "y − y₀ = m ( x − x₀ )",
+                    "latex": "y - y_0 = m(x - x_0)",
+                    "caption": "Tangent line through (x₀, y₀) with slope m = f'(x₀).",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Adjust m and b to fit the tangent line against the parabola y = x².",
+                    "params": {
+                      "curves": [
+                        { "function": "x * x", "color": "#FDC333", "label": "f(x)=x²" },
+                        { "function": "m * x + b", "color": "#8C48CD", "label": "Tangent" }
+                      ],
+                      "variables": ["m", "b"],
+                      "ranges": { "m": [-4, 4], "b": [-4, 4] },
+                      "xRange": [-4, 4]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "For f(x) = x², slope of the tangent at x = 3?",
+                        "answer": 6,
+                        "input_type": "number_pad",
+                        "hint": "f'(x) = 2x, so f'(3) = 6."
+                      },
+                      {
+                        "question": "The tangent line equation uses which form?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["point-slope", "standard form only", "vertex form"],
+                        "hint": "y − y₀ = m(x − x₀)."
+                      },
+                      {
+                        "question": "At x = 0, the tangent to f(x) = x² has slope…",
+                        "answer": 0,
+                        "input_type": "number_pad",
+                        "hint": "f'(0) = 2(0) = 0 — horizontal tangent."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Use f'(x₀) as the slope, then write the tangent line through (x₀, f(x₀)).",
+                    "points": [
+                      "m = f'(x₀)",
+                      "y − f(x₀) = f'(x₀)(x − x₀)"
+                    ],
+                    "next_lesson_id": "les_optimization",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_optimization",
+              "title": "Optimization",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Finding Max and Min",
+                    "body": "Optimization uses derivatives to find the largest or smallest value a function can take — critical for business, design, and science problems.",
+                    "points": [
+                      "Set f'(x) = 0 to find critical points",
+                      "Test whether each point is a max, min, or neither",
+                      "Check endpoints on closed intervals too"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "f'(x) = 0 → critical points",
+                    "latex": "f'(x) = 0 \\Rightarrow \\text{critical points}",
+                    "caption": "Where the derivative is zero, the function may peak or bottom out.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "For f(x) = −a·x² + b, drag a and b to see how the vertex (maximum) shifts.",
+                    "params": {
+                      "variables": ["a", "b"],
+                      "ranges": { "a": [1, 5], "b": [0, 10] },
+                      "output": "Max value",
+                      "unit": "",
+                      "formula": "b"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Critical points occur where f'(x) equals…",
+                        "answer": 0,
+                        "input_type": "number_pad",
+                        "hint": "Set the derivative to zero."
+                      },
+                      {
+                        "question": "For f(x) = x², the minimum value is…",
+                        "answer": 0,
+                        "input_type": "number_pad",
+                        "hint": "The vertex of x² is at (0, 0)."
+                      },
+                      {
+                        "question": "On a closed interval, you must also check…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["only critical points", "endpoints and critical points", "only the midpoint"],
+                        "hint": "Max/min can occur at boundaries."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Find critical points with f'(x) = 0, then determine if each is a max or min.",
+                    "points": [
+                      "First derivative test or second derivative test",
+                      "Always check interval endpoints"
+                    ],
+                    "next_lesson_id": "les_related_rates",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_related_rates",
+              "title": "Related Rates",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Quantities that Change Together",
+                    "body": "Related rates problems use derivatives to connect how two or more changing quantities affect each other over time.",
+                    "points": [
+                      "Relate variables with an equation",
+                      "Differentiate both sides with respect to time",
+                      "Plug in known values and solve for the unknown rate"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "dV/dt = 4π r² (dr/dt)",
+                    "latex": "\\frac{dV}{dt} = 4\\pi r^2 \\frac{dr}{dt}",
+                    "caption": "For a growing sphere, the rate of volume change depends on radius and how fast the radius grows.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Drag r and dr/dt to see how fast the sphere's volume is changing.",
+                    "params": {
+                      "variables": ["r", "drdt"],
+                      "ranges": { "r": [1, 5], "drdt": [0, 4] },
+                      "output": "dV/dt",
+                      "unit": "unit³/s",
+                      "formula": "4 * 3.14 * r * r * drdt"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Related rates connects how fast ___ are changing.",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["areas", "quantities", "angles"],
+                        "hint": "Think variables tied together in one equation."
+                      },
+                      {
+                        "question": "If r is constant and dr/dt = 0, then dV/dt is…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["0", "negative", "infinite"],
+                        "hint": "No change in radius means no change in volume."
+                      },
+                      {
+                        "question": "Sphere volume V = (4/3)πr³. At r = 3, dV/dt if dr/dt = 1?",
+                        "answer": 113,
+                        "input_type": "number_pad",
+                        "hint": "dV/dt = 4πr²(dr/dt) = 4π(9)(1) ≈ 113."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Differentiate the relating equation with respect to time, then substitute known rates.",
+                    "points": [
+                      "Identify the equation linking variables",
+                      "Implicit differentiation with respect to t"
+                    ],
+                    "next_lesson_id": "les_curve_sketching",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_curve_sketching",
+              "title": "Curve Sketching",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Reading the Graph",
+                    "body": "Curve sketching combines f and f' to reveal where a function rises, falls, and turns. The derivative graph tells the story of the original function's shape.",
+                    "points": [
+                      "f' > 0 → f is increasing",
+                      "f' < 0 → f is decreasing",
+                      "f' = 0 → possible turning points"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "f increasing ⟺ f'(x) > 0",
+                    "latex": "f \\text{ increasing} \\iff f'(x) > 0",
+                    "caption": "The sign of the derivative tells you the direction of the original function.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag x0 — see f(x₀) on the parabola and f'(x₀) on the slope line.",
+                    "params": {
+                      "curves": [
+                        { "function": "x * x", "color": "#FDC333", "label": "f(x)" },
+                        { "function": "2 * x0", "color": "#F67D2D", "label": "f'(x₀)" }
+                      ],
+                      "variables": ["x0"],
+                      "ranges": { "x0": [-3, 3] },
+                      "xRange": [-4, 4]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "If f'(x) > 0 on an interval, f is…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["increasing", "decreasing", "constant"],
+                        "hint": "Positive slope means going up."
+                      },
+                      {
+                        "question": "For f(x) = x², where does f'(x) = 0?",
+                        "answer": 0,
+                        "input_type": "number_pad",
+                        "hint": "2x = 0 when x = 0 — the vertex."
+                      },
+                      {
+                        "question": "f'(x) = 0 at a point often indicates a…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["y-intercept", "turning point", "vertical asymptote"],
+                        "hint": "Slope zero at a peak or valley."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Sketch curves by analyzing f' — sign tells direction, zeros tell turning points.",
+                    "points": [
+                      "Plot f and f' together for full insight",
+                      "Combine with f'' for concavity"
+                    ],
+                    "next_lesson_id": "les_antiderivatives",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

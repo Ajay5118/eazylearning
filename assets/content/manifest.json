@@ -1,0 +1,31 @@
+{
+  "subjects": [
+    {
+      "id": "mathematics",
+      "title": "Mathematics",
+      "icon": "calculate",
+      "files": [
+        "math/geometry.json",
+        "math/arithmetic.json",
+        "math/fractions.json",
+        "math/number_systems.json",
+        "math/algebra.json",
+        "math/calculus_limits.json",
+        "math/calculus_derivatives.json",
+        "math/calculus_applications.json",
+        "math/calculus_integrals.json"
+      ]
+    },
+    {
+      "id": "physics",
+      "title": "Physics",
+      "icon": "science",
+      "files": [
+        "physics/kinematics_basics.json",
+        "physics/kinematics_motion.json",
+        "physics/electricity_circuits.json",
+        "physics/electricity_rc.json"
+      ]
+    }
+  ]
+}

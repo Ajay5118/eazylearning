@@ -1,0 +1,387 @@
+import 'package:flutter/foundation.dart';
+
+import '../utils/youtube_video.dart';
+
+/// The kind of content a step renders. Lessons follow this canonical order:
+/// theory → video → equation → interaction → quiz → summary.
+enum StepType { theory, video, equation, interaction, quiz, summary, visual, unknown }
+
+/// What the student must do before the next step is revealed.
+enum UnlockCondition { scroll, interact, answerCorrect }
+
+StepType _stepTypeFromString(String? raw) {
+  switch (raw) {
+    case 'theory':
+      return StepType.theory;
+    case 'video':
+      return StepType.video;
+    case 'equation':
+      return StepType.equation;
+    case 'interaction':
+      return StepType.interaction;
+    case 'quiz':
+      return StepType.quiz;
+    case 'summary':
+      return StepType.summary;
+    case 'visual':
+      return StepType.visual;
+    default:
+      return StepType.unknown;
+  }
+}
+
+UnlockCondition unlockConditionFromString(String? raw) {
+  switch (raw) {
+    case 'interact':
+      return UnlockCondition.interact;
+    case 'answer_correct':
+      return UnlockCondition.answerCorrect;
+    case 'scroll':
+    default:
+      return UnlockCondition.scroll;
+  }
+}
+
+/// Base class for every step. Acts as a closed (sealed-style) union:
+/// use [LessonStep.fromJson] to build the correct concrete subtype, then
+/// switch on [type] when rendering.
+@immutable
+abstract class LessonStep {
+  const LessonStep({
+    required this.stepNumber,
+    required this.type,
+    required this.unlockCondition,
+  });
+
+  final int stepNumber;
+  final StepType type;
+  final UnlockCondition unlockCondition;
+
+  /// Number of graded quiz questions this step contributes (0 for non-quiz).
+  int get quizQuestionCount => 0;
+
+  factory LessonStep.fromJson(Map<String, dynamic> json) {
+    final type = _stepTypeFromString(json['type'] as String?);
+    final stepNumber = (json['step_number'] as num?)?.toInt() ?? 0;
+    final unlock = unlockConditionFromString(json['unlock_condition'] as String?);
+    final content = (json['content'] as Map?)?.cast<String, dynamic>() ??
+        const <String, dynamic>{};
+
+    switch (type) {
+      case StepType.theory:
+        return TheoryStep.fromContent(stepNumber, unlock, content);
+      case StepType.video:
+        return VideoStep.fromContent(stepNumber, unlock, content);
+      case StepType.equation:
+        return EquationStep.fromContent(stepNumber, unlock, content);
+      case StepType.visual:
+      case StepType.interaction:
+        return InteractionStep.fromContent(stepNumber, unlock, content);
+      case StepType.quiz:
+        return QuizStep.fromContent(stepNumber, unlock, content);
+      case StepType.summary:
+        return SummaryStep.fromContent(stepNumber, unlock, content);
+      case StepType.unknown:
+        return UnknownStep(stepNumber: stepNumber, unlockCondition: unlock);
+    }
+  }
+}
+
+/// Stage 1 — "what is what": concept explanation, optional bullet points.
+class TheoryStep extends LessonStep {
+  const TheoryStep({
+    required super.stepNumber,
+    required super.unlockCondition,
+    required this.title,
+    required this.body,
+    this.points = const [],
+    this.image,
+    this.haptic,
+    this.sound,
+  }) : super(type: StepType.theory);
+
+  final String title;
+  final String body;
+  final List<String> points;
+  final String? image;
+  final String? haptic;
+  final String? sound;
+
+  factory TheoryStep.fromContent(
+    int stepNumber,
+    UnlockCondition unlock,
+    Map<String, dynamic> c,
+  ) {
+    return TheoryStep(
+      stepNumber: stepNumber,
+      unlockCondition: unlock,
+      title: (c['title'] as String?) ?? '',
+      body: (c['body'] as String?) ?? '',
+      points: (c['points'] as List?)?.map((e) => e.toString()).toList() ??
+          const [],
+      image: c['image'] as String?,
+      haptic: c['haptic'] as String?,
+      sound: c['sound'] as String?,
+    );
+  }
+}
+
+/// Stage 2 — concept video (YouTube or asset GIF) right after theory.
+class VideoStep extends LessonStep {
+  const VideoStep({
+    required super.stepNumber,
+    required super.unlockCondition,
+    required this.title,
+    this.caption,
+    this.youtubeId,
+    this.youtubeUrl,
+    this.format = 'video',
+    this.asset,
+    this.haptic,
+    this.sound,
+  }) : super(type: StepType.video);
+
+  final String title;
+  final String? caption;
+
+  /// Bare YouTube id or full URL (watch / shorts / youtu.be).
+  final String? youtubeId;
+
+  /// Optional full URL — use for Shorts: `https://youtube.com/shorts/ID`.
+  final String? youtubeUrl;
+
+  /// `video` (default, 16:9) or `short` (9:16 vertical).
+  final String format;
+
+  /// Bundled asset path for GIF/loop, e.g. `assets/videos/foo.gif`.
+  final String? asset;
+  final String? haptic;
+  final String? sound;
+
+  YoutubeVideoRef? get youtube => YoutubeVideoRef.parse(
+        youtubeId: youtubeId,
+        youtubeUrl: youtubeUrl,
+        format: format,
+      );
+
+  factory VideoStep.fromContent(
+    int stepNumber,
+    UnlockCondition unlock,
+    Map<String, dynamic> c,
+  ) {
+    return VideoStep(
+      stepNumber: stepNumber,
+      unlockCondition: unlock,
+      title: (c['title'] as String?) ?? '',
+      caption: c['caption'] as String?,
+      youtubeId: c['youtube_id'] as String?,
+      youtubeUrl: c['youtube_url'] as String?,
+      format: (c['format'] as String?) ?? 'video',
+      asset: c['asset'] as String?,
+      haptic: c['haptic'] as String?,
+      sound: c['sound'] as String?,
+    );
+  }
+}
+
+/// Stage 3 — equations / formulas, animated token-by-token.
+class EquationStep extends LessonStep {
+  const EquationStep({
+    required super.stepNumber,
+    required super.unlockCondition,
+    required this.equation,
+    this.latex,
+    this.animation = 'token_by_token',
+    this.caption,
+    this.haptic,
+    this.sound,
+  }) : super(type: StepType.equation);
+
+  final String equation;
+  /// Optional explicit LaTeX. When set, used instead of [equation] for display.
+  final String? latex;
+  final String animation;
+  final String? caption;
+  final String? haptic;
+  final String? sound;
+
+  factory EquationStep.fromContent(
+    int stepNumber,
+    UnlockCondition unlock,
+    Map<String, dynamic> c,
+  ) {
+    return EquationStep(
+      stepNumber: stepNumber,
+      unlockCondition: unlock,
+      equation: (c['equation'] as String?) ?? '',
+      latex: c['latex'] as String?,
+      animation: (c['animation'] as String?) ?? 'token_by_token',
+      caption: c['caption'] as String?,
+      haptic: c['haptic'] as String?,
+      sound: c['sound'] as String?,
+    );
+  }
+}
+
+/// Stage 4 — interactive visualization.
+class InteractionStep extends LessonStep {
+  const InteractionStep({
+    required super.stepNumber,
+    required super.unlockCondition,
+    required this.widgetName,
+    required this.params,
+    this.caption,
+    this.haptic,
+    this.sound,
+  }) : super(type: StepType.interaction);
+
+  final String widgetName;
+  final Map<String, dynamic> params;
+  final String? caption;
+  final String? haptic;
+  final String? sound;
+
+  factory InteractionStep.fromContent(
+    int stepNumber,
+    UnlockCondition unlock,
+    Map<String, dynamic> c,
+  ) {
+    return InteractionStep(
+      stepNumber: stepNumber,
+      // Visualization steps default to interact-to-unlock.
+      unlockCondition: unlock,
+      widgetName: (c['widget'] as String?) ?? 'PlaceholderInteraction',
+      params: (c['params'] as Map?)?.cast<String, dynamic>() ?? const {},
+      caption: c['caption'] as String?,
+      haptic: c['haptic'] as String?,
+      sound: c['sound'] as String?,
+    );
+  }
+}
+
+/// A single quiz question.
+class QuizQuestion {
+  const QuizQuestion({
+    required this.question,
+    required this.answer,
+    this.tolerance = 0.0,
+    this.inputType = 'number_pad',
+    this.choices = const [],
+    this.hint,
+  });
+
+  final String question;
+
+  /// Numeric expected answer (number_pad) or correct option index (multiple_choice).
+  final double answer;
+  final double tolerance;
+  final String inputType; // number_pad | multiple_choice
+  final List<String> choices;
+  final String? hint;
+
+  bool isCorrect(double value) => (value - answer).abs() <= tolerance;
+
+  factory QuizQuestion.fromJson(Map<String, dynamic> c) {
+    return QuizQuestion(
+      question: (c['question'] as String?) ?? '',
+      answer: (c['answer'] as num?)?.toDouble() ?? 0.0,
+      tolerance: (c['tolerance'] as num?)?.toDouble() ?? 0.0,
+      inputType: (c['input_type'] as String?) ?? 'number_pad',
+      choices:
+          (c['choices'] as List?)?.map((e) => e.toString()).toList() ?? const [],
+      hint: c['hint'] as String?,
+    );
+  }
+}
+
+/// Stage 5 — a quiz set of 3–5 questions, answered in sequence.
+class QuizStep extends LessonStep {
+  const QuizStep({
+    required super.stepNumber,
+    required super.unlockCondition,
+    required this.questions,
+    this.hapticCorrect,
+    this.hapticWrong,
+    this.soundCorrect,
+    this.soundWrong,
+  }) : super(type: StepType.quiz);
+
+  final List<QuizQuestion> questions;
+  final String? hapticCorrect;
+  final String? hapticWrong;
+  final String? soundCorrect;
+  final String? soundWrong;
+
+  @override
+  int get quizQuestionCount => questions.length;
+
+  factory QuizStep.fromContent(
+    int stepNumber,
+    UnlockCondition unlock,
+    Map<String, dynamic> c,
+  ) {
+    final rawQuestions = (c['questions'] as List?) ?? const [];
+    var questions = rawQuestions
+        .whereType<Map>()
+        .map((e) => QuizQuestion.fromJson(e.cast<String, dynamic>()))
+        .toList();
+
+    // Backward compatibility: a single inline question.
+    if (questions.isEmpty && c['question'] != null) {
+      questions = [QuizQuestion.fromJson(c)];
+    }
+
+    return QuizStep(
+      stepNumber: stepNumber,
+      unlockCondition: unlock,
+      questions: questions,
+      hapticCorrect: c['haptic_correct'] as String?,
+      hapticWrong: c['haptic_wrong'] as String?,
+      soundCorrect: c['sound_correct'] as String?,
+      soundWrong: c['sound_wrong'] as String?,
+    );
+  }
+}
+
+/// Stage 6 — quick recap / summary with a CTA to the next lesson.
+class SummaryStep extends LessonStep {
+  const SummaryStep({
+    required super.stepNumber,
+    required super.unlockCondition,
+    required this.keyTakeaway,
+    this.points = const [],
+    this.nextLessonId,
+    this.haptic,
+    this.sound,
+  }) : super(type: StepType.summary);
+
+  final String keyTakeaway;
+  final List<String> points;
+  final String? nextLessonId;
+  final String? haptic;
+  final String? sound;
+
+  factory SummaryStep.fromContent(
+    int stepNumber,
+    UnlockCondition unlock,
+    Map<String, dynamic> c,
+  ) {
+    return SummaryStep(
+      stepNumber: stepNumber,
+      unlockCondition: unlock,
+      keyTakeaway: (c['key_takeaway'] as String?) ?? '',
+      points: (c['points'] as List?)?.map((e) => e.toString()).toList() ??
+          const [],
+      nextLessonId: c['next_lesson_id'] as String?,
+      haptic: c['haptic'] as String?,
+      sound: c['sound'] as String?,
+    );
+  }
+}
+
+class UnknownStep extends LessonStep {
+  const UnknownStep({
+    required super.stepNumber,
+    required super.unlockCondition,
+  }) : super(type: StepType.unknown);
+}

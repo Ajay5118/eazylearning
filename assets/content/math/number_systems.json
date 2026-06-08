@@ -1,0 +1,897 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_number_systems",
+      "title": "Number Systems",
+      "grade_band": "9",
+      "icon": "algebra",
+      "chapters": [
+        {
+          "id": "ch_number_systems",
+          "title": "Chapter 1 · Number Systems",
+          "lessons": [
+            {
+              "id": "les_ns_number_sets",
+              "title": "1.1 Natural, Whole, Integers & Rationals",
+              "grade": 9,
+              "estimated_minutes": 9,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Building the Number Ladder",
+                    "body": "In AP Class 9 Mathematics, we begin by classifying numbers — each new set extends the one before it, just as in your government textbook Chapter 1.",
+                    "points": [
+                      "Natural numbers N = {1, 2, 3, …} — used for counting",
+                      "Whole numbers W = {0, 1, 2, 3, …} — N plus zero",
+                      "Integers Z = {…, −2, −1, 0, 1, 2, …} — positives, zero, negatives",
+                      "Rational numbers Q = {p/q | p, q ∈ Z, q ≠ 0} — all fractions"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Watch: Types of Numbers",
+                    "caption": "Quick Short — how N, W, Z, and Q build on each other.",
+                    "youtube_url": "https://www.youtube.com/shorts/HOHRHdLM5sg",
+                    "format": "short",
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "Q = { p/q : p ∈ Z, q ∈ Z, q ≠ 0 }",
+                    "latex": "\\mathbb{Q} = \\left\\{ \\frac{p}{q} : p \\in \\mathbb{Z},\\, q \\in \\mathbb{Z},\\, q \\neq 0 \\right\\}",
+                    "caption": "Every integer, whole number, and natural number is also a rational number.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag n along the number line — see where natural, whole, integer, and rational numbers live.",
+                    "params": {
+                      "curves": [
+                        {
+                          "function": "0",
+                          "color": "#1D9E75",
+                          "label": "number line"
+                        }
+                      ],
+                      "variables": [
+                        "n"
+                      ],
+                      "ranges": {
+                        "n": [
+                          -5,
+                          5
+                        ]
+                      },
+                      "xRange": [
+                        -6,
+                        6
+                      ],
+                      "markers": [
+                        {
+                          "type": "vline",
+                          "x": "n",
+                          "color": "#8C48CD"
+                        },
+                        {
+                          "type": "point",
+                          "x": "n",
+                          "y": "0",
+                          "color": "#FDC333"
+                        }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "The smallest natural number is…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "1",
+                          "0",
+                          "−1"
+                        ],
+                        "hint": "Natural numbers start from 1."
+                      },
+                      {
+                        "question": "Is −3 a rational number?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Yes",
+                          "No",
+                          "Only if positive"
+                        ],
+                        "hint": "−3 = −3/1."
+                      },
+                      {
+                        "question": "Zero belongs to which set(s)?",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Natural numbers only",
+                          "Integers only",
+                          "Whole numbers and integers"
+                        ],
+                        "hint": "Zero is not a natural number."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 6,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "N ⊂ W ⊂ Z ⊂ Q — each set grows to include more numbers.",
+                    "points": [
+                      "N = counting numbers from 1",
+                      "W adds 0; Z adds negatives",
+                      "Q = all numbers expressible as p/q"
+                    ],
+                    "next_lesson_id": "les_ns_irrational",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_ns_irrational",
+              "title": "1.2 Irrational Numbers",
+              "grade": 9,
+              "estimated_minutes": 9,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Numbers That Are Not Fractions",
+                    "body": "An irrational number cannot be written as p/q where p and q are integers and q ≠ 0. The AP textbook marks these with non-terminating, non-recurring decimal expansions.",
+                    "points": [
+                      "√2, √3, √5, √7 are irrational (√ of a prime is irrational)",
+                      "π ≈ 3.14159… is irrational (22/7 is only an approximation)",
+                      "Decimal neither terminates nor repeats → irrational",
+                      "Denoted by P or Q′ in some textbooks"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Watch: Rational vs Irrational",
+                    "caption": "Why √2 and π cannot be written as p/q.",
+                    "youtube_id": "hW6580Yl2zY",
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "√2 = 1.414213562…",
+                    "latex": "\\sqrt{2} = 1.414213562\\ldots",
+                    "caption": "Irrational — the decimals go on forever without a repeating block.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag k — compare the rational approximation 22/7 with the irrational value of π on the number line.",
+                    "params": {
+                      "curves": [
+                        {
+                          "function": "3.14159265",
+                          "color": "#FDC333",
+                          "label": "π (irrational)"
+                        },
+                        {
+                          "function": "22 / 7",
+                          "color": "#8C48CD",
+                          "label": "22/7 (rational approx.)"
+                        }
+                      ],
+                      "variables": [
+                        "k"
+                      ],
+                      "ranges": {
+                        "k": [
+                          3.1,
+                          3.2
+                        ]
+                      },
+                      "xRange": [
+                        3.1,
+                        3.2
+                      ],
+                      "markers": [
+                        {
+                          "type": "vline",
+                          "x": "k",
+                          "color": "#F67D2D"
+                        },
+                        {
+                          "type": "point",
+                          "x": "k",
+                          "y": "3.14159265",
+                          "color": "#F67D2D"
+                        }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Which is irrational?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "3/4",
+                          "√5",
+                          "−7"
+                        ],
+                        "hint": "√ of a prime cannot be written as p/q."
+                      },
+                      {
+                        "question": "22/7 is a ___ number.",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "rational",
+                          "irrational",
+                          "integer"
+                        ],
+                        "hint": "It is a ratio of two integers."
+                      },
+                      {
+                        "question": "An irrational decimal expansion is…",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "terminating",
+                          "repeating",
+                          "non-terminating and non-recurring"
+                        ],
+                        "hint": "AP textbook definition."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 6,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Irrational numbers cannot be expressed as p/q; their decimals never terminate or repeat.",
+                    "points": [
+                      "√(prime) is irrational",
+                      "π and e are famous irrationals",
+                      "22/7 ≠ π exactly"
+                    ],
+                    "next_lesson_id": "les_ns_decimal_expansions",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_ns_decimal_expansions",
+              "title": "1.3 Real Numbers & Decimal Expansions",
+              "grade": 9,
+              "estimated_minutes": 10,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Real Numbers = Rational + Irrational",
+                    "body": "All rational and irrational numbers together form the set of real numbers (R). Decimal expansions help us tell rationals from irrationals.",
+                    "points": [
+                      "Rational → decimal is terminating OR non-terminating recurring",
+                      "Irrational → decimal is non-terminating non-recurring",
+                      "Every real number has a unique point on the number line",
+                      "Every point on the number line is a unique real number"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Watch: Decimal Expansions",
+                    "caption": "Terminating, recurring, and non-recurring decimals explained.",
+                    "youtube_id": "6-AKzKTB0Bg",
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "5.676767… = 5.67̄",
+                    "latex": "5.676767\\ldots = 5.\\overline{67}",
+                    "caption": "Non-terminating recurring → still a rational number.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Choose p and q — watch the rational number p/q update (every fraction has a predictable decimal type).",
+                    "params": {
+                      "variables": [
+                        "p",
+                        "q"
+                      ],
+                      "ranges": {
+                        "p": [
+                          1,
+                          12
+                        ],
+                        "q": [
+                          1,
+                          9
+                        ]
+                      },
+                      "output": "p / q",
+                      "unit": "",
+                      "formula": "p / q"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "0.375 as a fraction in lowest terms?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "3/8",
+                          "375/1000",
+                          "3/7"
+                        ],
+                        "hint": "375/1000 simplifies to 3/8."
+                      },
+                      {
+                        "question": "1/3 = 0.333… This decimal is…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "terminating",
+                          "non-terminating recurring",
+                          "non-terminating non-recurring"
+                        ],
+                        "hint": "The block 3 repeats forever."
+                      },
+                      {
+                        "question": "Real numbers are the union of…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "rationals and irrationals",
+                          "naturals and wholes",
+                          "integers only"
+                        ],
+                        "hint": "R = Q ∪ irrationals."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 6,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Decimal type tells you rational vs irrational; together they form all real numbers.",
+                    "points": [
+                      "Terminating or recurring → rational",
+                      "Non-recurring forever → irrational",
+                      "R = Q ∪ (irrationals)"
+                    ],
+                    "next_lesson_id": "les_ns_number_line",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_ns_number_line",
+              "title": "1.4 Real Numbers on the Number Line",
+              "grade": 9,
+              "estimated_minutes": 10,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "The Real Number Line",
+                    "body": "The AP textbook uses successive zooming on the number line to locate decimals like 3.467. Every real number — rational or irrational — sits at exactly one point.",
+                    "points": [
+                      "Step 1: Locate between two integers (3 and 4)",
+                      "Step 2: Divide into tenths — find 3.4 to 3.5",
+                      "Step 3: Zoom again to place hundredths and thousandths",
+                      "Irrationals like √2 ≈ 1.414 also occupy a single point"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Watch: Locating on the Number Line",
+                    "caption": "Zoom in to place decimals and irrationals on the real line.",
+                    "youtube_id": "4rcD1l4fBa4",
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "√2 ≈ 1.414",
+                    "latex": "\\sqrt{2} \\approx 1.414",
+                    "caption": "Between 1 and 2 on the real number line.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag t — place a decimal between 3 and 4; the dot shows its position on the number line.",
+                    "params": {
+                      "curves": [
+                        {
+                          "function": "0",
+                          "color": "#1D9E75",
+                          "label": "axis"
+                        }
+                      ],
+                      "variables": [
+                        "t"
+                      ],
+                      "ranges": {
+                        "t": [
+                          3,
+                          4
+                        ]
+                      },
+                      "xRange": [
+                        2.5,
+                        4.5
+                      ],
+                      "markers": [
+                        {
+                          "type": "vline",
+                          "x": "t",
+                          "color": "#8C48CD"
+                        },
+                        {
+                          "type": "point",
+                          "x": "t",
+                          "y": "0",
+                          "color": "#FDC333"
+                        },
+                        {
+                          "type": "point",
+                          "x": "1.41421356",
+                          "y": "0",
+                          "color": "#F67D2D"
+                        }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "3.467 lies between which two integers?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "3 and 4",
+                          "3.4 and 3.5",
+                          "2 and 3"
+                        ],
+                        "hint": "First zoom: between 3 and 4."
+                      },
+                      {
+                        "question": "√2 on the number line is between…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "0 and 1",
+                          "1 and 2",
+                          "2 and 3"
+                        ],
+                        "hint": "1² = 1 and 2² = 4."
+                      },
+                      {
+                        "question": "Every point on the number line represents…",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "a rational only",
+                          "an irrational only",
+                          "a unique real number"
+                        ],
+                        "hint": "R ↔ number line bijection."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 6,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Zoom in on the number line to locate any real number — terminating, recurring, or irrational.",
+                    "points": [
+                      "Successive tenths locate decimals",
+                      "√2 ≈ 1.414 sits between 1 and 2",
+                      "Number line = real number line"
+                    ],
+                    "next_lesson_id": "les_ns_square_roots",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_ns_square_roots",
+              "title": "1.5 Square Roots & Radical Identities",
+              "grade": 9,
+              "estimated_minutes": 10,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Radicals and Identities",
+                    "body": "The AP textbook shows how to find √x geometrically and lists identities used to simplify surds and rationalise denominators.",
+                    "points": [
+                      "If a² = b (b > 0), then √b = a",
+                      "√(ab) = √a · √b for positive a, b",
+                      "√(a/b) = √a / √b",
+                      "(√a + √b)(√a − √b) = a − b — used to rationalise"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Watch: Square Roots & Surds",
+                    "caption": "Simplify radicals and rationalise denominators.",
+                    "youtube_id": "8Zf1p14N3DM",
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "√(a b) = √a · √b",
+                    "latex": "\\sqrt{ab} = \\sqrt{a}\\,\\sqrt{b}",
+                    "caption": "For positive real numbers a and b.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Pick a and b — see √(ab) split into √a · √b using the identity.",
+                    "params": {
+                      "variables": [
+                        "a",
+                        "b"
+                      ],
+                      "ranges": {
+                        "a": [
+                          1,
+                          16
+                        ],
+                        "b": [
+                          1,
+                          16
+                        ]
+                      },
+                      "output": "√(ab)",
+                      "unit": "",
+                      "formula": "sqrt(a * b)"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "√50 simplified?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "5√2",
+                          "25√2",
+                          "2√5"
+                        ],
+                        "hint": "50 = 25 × 2."
+                      },
+                      {
+                        "question": "(√7 + √3)(√7 − √3) = ?",
+                        "answer": 4,
+                        "input_type": "number_pad",
+                        "hint": "a − b with a = 7, b = 3."
+                      },
+                      {
+                        "question": "1/√2 rationalised equals…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "√2/2",
+                          "2/√2",
+                          "1/2"
+                        ],
+                        "hint": "Multiply top and bottom by √2."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 6,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Use radical identities to simplify surds and rationalise irrational denominators.",
+                    "points": [
+                      "√(ab) = √a · √b",
+                      "Conjugate pairs remove radicals",
+                      "Geometric construction gives √x"
+                    ],
+                    "next_lesson_id": "les_ns_exponents",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_ns_exponents",
+              "title": "1.6 Laws of Exponents for Real Numbers",
+              "grade": 9,
+              "estimated_minutes": 10,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Extending Exponent Laws",
+                    "body": "Laws of exponents learned for natural numbers extend to real bases and integer (even negative) exponents — as in the AP textbook recap.",
+                    "points": [
+                      "aᵐ · aⁿ = aᵐ⁺ⁿ",
+                      "aᵐ / aⁿ = aᵐ⁻ⁿ",
+                      "(aᵐ)ⁿ = aᵐⁿ",
+                      "a⁰ = 1 and a⁻ⁿ = 1/aⁿ (a ≠ 0)"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Watch: Laws of Exponents",
+                    "caption": "Product, quotient, and negative exponents for real numbers.",
+                    "youtube_id": "yAVfj1xam3U",
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "a^m · a^n = a^(m + n)",
+                    "latex": "a^m \\cdot a^n = a^{m+n}",
+                    "caption": "Product rule — add exponents when bases match.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Drag m and n — compute aᵐ · aⁿ and compare with aᵐ⁺ⁿ (a = 2).",
+                    "params": {
+                      "variables": [
+                        "m",
+                        "n"
+                      ],
+                      "ranges": {
+                        "m": [
+                          1,
+                          6
+                        ],
+                        "n": [
+                          1,
+                          6
+                        ]
+                      },
+                      "output": "2^(m+n)",
+                      "unit": "",
+                      "formula": "exp((m + n) * log(2))"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "2³ × 2⁴ = ?",
+                        "answer": 128,
+                        "input_type": "number_pad",
+                        "hint": "2⁷ = 128."
+                      },
+                      {
+                        "question": "5⁰ = ?",
+                        "answer": 1,
+                        "input_type": "number_pad",
+                        "hint": "Any non-zero number to power 0 is 1."
+                      },
+                      {
+                        "question": "2⁻³ = ?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "1/8",
+                          "−8",
+                          "−6"
+                        ],
+                        "hint": "1/2³."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 6,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Chapter 1 complete — you can classify numbers, place them on the line, simplify radicals, and use exponent laws.",
+                    "points": [
+                      "N, W, Z, Q, irrationals → R",
+                      "Decimals classify rationals vs irrationals",
+                      "Laws: product, quotient, power, zero and negative exponents"
+                    ],
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

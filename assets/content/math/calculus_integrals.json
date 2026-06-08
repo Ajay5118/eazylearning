@@ -1,0 +1,529 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_calculus",
+      "title": "Calculus",
+      "grade_band": "11-12",
+      "icon": "algebra",
+      "chapters": [
+        {
+          "id": "ch_integrals",
+          "title": "Integration",
+          "lessons": [
+            {
+              "id": "les_antiderivatives",
+              "title": "Antiderivatives",
+              "grade": 12,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Reversing Differentiation",
+                    "body": "An antiderivative (or indefinite integral) undoes differentiation. If F'(x) = f(x), then F(x) is an antiderivative of f(x).",
+                    "points": [
+                      "Integration is the reverse of differentiation",
+                      "Every antiderivative differs by a constant C",
+                      "Notation: ∫ f(x) dx = F(x) + C"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "∫ x^n dx = x^(n+1)/(n+1) + C",
+                    "latex": "\\int x^n \\, dx = \\frac{x^{n+1}}{n+1} + C",
+                    "caption": "Reverse the power rule: add 1 to the exponent, divide by the new exponent.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Integrate x^n — drag n to see the antiderivative x^(n+1)/(n+1).",
+                    "params": {
+                      "variables": ["n", "x"],
+                      "ranges": { "n": [1, 5], "x": [1, 4] },
+                      "output": "∫x^n dx at x",
+                      "unit": "",
+                      "formula": "x ^ (n + 1) / (n + 1)"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "∫ 2x dx = ?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["x² + C", "2x² + C", "x + C"],
+                        "hint": "Reverse the power rule on 2x."
+                      },
+                      {
+                        "question": "Why do we add + C to antiderivatives?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["to make it positive", "derivatives of constants are zero", "it is optional"],
+                        "hint": "Many functions share the same derivative."
+                      },
+                      {
+                        "question": "∫ x³ dx at x = 2 (no +C) = ?",
+                        "answer": 4,
+                        "input_type": "number_pad",
+                        "hint": "x⁴/4 at x = 2 → 16/4 = 4."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Antiderivatives reverse differentiation — always include the constant of integration C.",
+                    "points": [
+                      "∫ x^n dx = x^(n+1)/(n+1) + C",
+                      "Check by differentiating your answer"
+                    ],
+                    "next_lesson_id": "les_definite_area",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_definite_area",
+              "title": "Definite Integrals & Area",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Area Under a Curve",
+                    "body": "A definite integral computes the signed area between a function's graph and the x-axis over an interval. It answers: how much space does the curve cover?",
+                    "points": [
+                      "∫ₐᵇ f(x) dx = area from x = a to x = b",
+                      "Area above the axis is positive; below is negative",
+                      "Riemann sums approximate the area with rectangles"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "Area ≈ Σ f(xᵢ) · Δx",
+                    "latex": "\\text{Area} \\approx \\sum f(x_i) \\cdot \\Delta x",
+                    "caption": "Sum many thin rectangles to approximate the area under the curve.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag b to change the right endpoint — watch the area region grow from 0 to b.",
+                    "params": {
+                      "curves": [
+                        { "function": "x * x", "color": "#FDC333", "label": "y = x²" },
+                        { "function": "x", "color": "#8C48CD", "label": "y = x" },
+                        { "function": "b", "color": "#1D9E75", "label": "x = b (marker)" }
+                      ],
+                      "variables": ["b"],
+                      "ranges": { "b": [0.5, 2] },
+                      "xRange": [0, 2.5]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "∫₀² x dx = ?",
+                        "answer": 2,
+                        "input_type": "number_pad",
+                        "hint": "Area of a triangle: ½ × 2 × 2 = 2."
+                      },
+                      {
+                        "question": "A definite integral gives a…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["number (area)", "family of functions", "slope"],
+                        "hint": "No + C — it evaluates to a specific value."
+                      },
+                      {
+                        "question": "∫₀¹ x² dx = ?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["1/3", "1/2", "1"],
+                        "hint": "x³/3 from 0 to 1 → 1/3."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Definite integrals measure signed area under a curve over an interval [a, b].",
+                    "points": [
+                      "Riemann sums → exact area as rectangles shrink",
+                      "Positive area above x-axis, negative below"
+                    ],
+                    "next_lesson_id": "les_ftc",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_ftc",
+              "title": "Fundamental Theorem of Calculus",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Linking Derivatives and Integrals",
+                    "body": "The Fundamental Theorem of Calculus (FTC) connects differentiation and integration into one unified idea: evaluating a definite integral is as simple as finding an antiderivative.",
+                    "points": [
+                      "Part 1: derivatives of accumulation functions",
+                      "Part 2: ∫ₐᵇ f(x) dx = F(b) − F(a)",
+                      "This is the most important theorem in calculus"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "∫ₐᵇ f(x) dx = F(b) − F(a)",
+                    "latex": "\\int_a^b f(x)\\,dx = F(b) - F(a)",
+                    "caption": "Evaluate the antiderivative F at the endpoints and subtract.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "For ∫₀ˣ t² dt, drag x to see the accumulation function grow.",
+                    "params": {
+                      "variables": ["x"],
+                      "ranges": { "x": [0, 3] },
+                      "output": "∫₀ˣ t² dt",
+                      "unit": "",
+                      "formula": "x ^ 3 / 3"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "FTC Part 2: ∫₀³ 2x dx = ?",
+                        "answer": 9,
+                        "input_type": "number_pad",
+                        "hint": "Antiderivative x², evaluate 9 − 0."
+                      },
+                      {
+                        "question": "The FTC connects integrals with…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["antiderivatives", "limits only", "trigonometry"],
+                        "hint": "Find F(x) where F' = f, then F(b) − F(a)."
+                      },
+                      {
+                        "question": "∫₁⁴ x² dx = ?",
+                        "answer": 21,
+                        "input_type": "number_pad",
+                        "hint": "x³/3 at 4 and 1 → 64/3 − 1/3 = 21."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "FTC: ∫ₐᵇ f(x) dx = F(b) − F(a) — integration and differentiation are inverse operations.",
+                    "points": [
+                      "Find antiderivative F, evaluate at endpoints",
+                      "Bridges the two halves of calculus"
+                    ],
+                    "next_lesson_id": "les_area_between_curves",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch_integral_applications",
+          "title": "Applications of Integration",
+          "lessons": [
+            {
+              "id": "les_area_between_curves",
+              "title": "Area Between Curves",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Sandwiched Regions",
+                    "body": "When two curves bound a region, the area between them is the integral of the top function minus the bottom function over the interval where they overlap.",
+                    "points": [
+                      "Identify which curve is on top",
+                      "Find intersection points for limits of integration",
+                      "Area = ∫ [top − bottom] dx"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "Area = ∫ₐᵇ [f(x) − g(x)] dx",
+                    "latex": "\\text{Area} = \\int_a^b [f(x) - g(x)]\\,dx",
+                    "caption": "Integrate the difference: upper curve minus lower curve.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag k to scale the parabola — see when it sits above or below y = 2x.",
+                    "params": {
+                      "curves": [
+                        { "function": "k * x * x", "color": "#FDC333", "label": "y = kx²" },
+                        { "function": "2 * x", "color": "#8C48CD", "label": "y = 2x" }
+                      ],
+                      "variables": ["k"],
+                      "ranges": { "k": [0.5, 1.5] },
+                      "xRange": [-1, 3]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Area between y = x² and y = 2x from 0 to 2?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["2/3", "4/3", "2"],
+                        "hint": "∫₀² (2x − x²) dx = [x² − x³/3]₀² = 4/3."
+                      },
+                      {
+                        "question": "To set up area between curves, integrate…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["top minus bottom", "bottom minus top", "their product"],
+                        "hint": "Always upper function minus lower."
+                      },
+                      {
+                        "question": "y = x² and y = 2x intersect at x = 0 and x = ?",
+                        "answer": 2,
+                        "input_type": "number_pad",
+                        "hint": "x² = 2x → x(x − 2) = 0."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Area between curves = ∫ (top − bottom) dx over the intersection interval.",
+                    "points": [
+                      "Find intersection points first",
+                      "Check which function is greater on the interval"
+                    ],
+                    "next_lesson_id": "les_volume_solids",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_volume_solids",
+              "title": "Volumes of Solids",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Spinning Curves into Solids",
+                    "body": "Integration extends to three dimensions: rotate a curve around an axis to create a solid, then sum infinitesimal cross-sectional slices to find its volume.",
+                    "points": [
+                      "Disk method: circular slices perpendicular to axis",
+                      "Washer method: hollow disks when there is a gap",
+                      "V = π ∫ [radius]² dx for rotation about x-axis"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "V = π ∫ₐᵇ [f(x)]² dx",
+                    "latex": "V = \\pi \\int_a^b [f(x)]^2 \\, dx",
+                    "caption": "Rotate y = f(x) about the x-axis — each slice is a disk with radius f(x).",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Rotate y = √x about the x-axis from 0 to a — drag a to see the volume grow.",
+                    "params": {
+                      "variables": ["a"],
+                      "ranges": { "a": [1, 4] },
+                      "output": "Volume",
+                      "unit": "units³",
+                      "formula": "3.14 * a * a / 2"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Rotating y = x about the x-axis from 0 to 1 gives a…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["cone", "sphere", "cylinder"],
+                        "hint": "A linear radius swept around an axis."
+                      },
+                      {
+                        "question": "Volume of a cone with radius r and height h?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["(1/3)πr²h", "πr²h", "2πrh"],
+                        "hint": "A cone is one-third of a cylinder with the same base and height."
+                      },
+                      {
+                        "question": "Disk method: each slice has cross-sectional area…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["πr²", "2πr", "r²"],
+                        "hint": "Each slice is a circle with radius r = f(x)."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Volumes of revolution: V = π ∫ [f(x)]² dx — stack circular disks along the axis.",
+                    "points": [
+                      "Disk and washer methods for solids of revolution",
+                      "Shell method for rotation about other axes"
+                    ],
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

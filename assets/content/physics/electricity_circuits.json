@@ -1,0 +1,422 @@
+{
+  "subject": "physics",
+  "modules": [
+    {
+      "id": "mod_electricity",
+      "title": "Electricity",
+      "grade_band": "11-12",
+      "icon": "electricity",
+      "chapters": [
+        {
+          "id": "ch_circuits",
+          "title": "Electric Circuits",
+          "lessons": [
+            {
+              "id": "les_ohms_law",
+              "title": "Ohm's Law",
+              "grade": 11,
+              "estimated_minutes": 6,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Voltage, Current & Resistance",
+                    "body": "An electric circuit is a closed path where charge flows. Voltage pushes the charge, current is how much flows per second, and resistance opposes the flow.",
+                    "points": [
+                      "Voltage V — measured in volts (V)",
+                      "Current I — measured in amperes (A)",
+                      "Resistance R — measured in ohms (Ω)"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "V = I R",
+                    "latex": "V = IR",
+                    "caption": "Voltage equals current times resistance.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag R and I — the gold line is V = IR; the purple dot marks your chosen current.",
+                    "params": {
+                      "curves": [
+                        { "function": "R * x", "color": "#FDC333", "label": "V = IR" }
+                      ],
+                      "variables": ["R", "I"],
+                      "ranges": { "R": [1, 10], "I": [0.5, 8] },
+                      "xRange": [0, 10],
+                      "markers": [
+                        { "type": "vline", "x": "I", "color": "#8C48CD" },
+                        { "type": "point", "x": "I", "y": "R * I", "color": "#8C48CD" }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "If I = 2 A and R = 5 Ω, what is V?",
+                        "answer": 10,
+                        "input_type": "number_pad",
+                        "hint": "V = I × R."
+                      },
+                      {
+                        "question": "Doubling resistance (same current) makes voltage…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["double", "halve", "stay the same"],
+                        "hint": "V is proportional to R."
+                      },
+                      {
+                        "question": "Current is measured in…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["volts", "amperes", "ohms"],
+                        "hint": "Symbol I, unit A."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Ohm's law: V = I R links voltage, current, and resistance.",
+                    "next_lesson_id": "les_series_parallel",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_series_parallel",
+              "title": "Series & Parallel",
+              "grade": 11,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Two Ways to Connect Resistors",
+                    "body": "In series, resistors share one path — resistances add up. In parallel, charge splits across branches — the total resistance is smaller than any single resistor.",
+                    "points": [
+                      "Series: same current everywhere",
+                      "Parallel: same voltage across each branch",
+                      "Household wiring is mostly parallel"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "R_series = R₁ + R₂",
+                    "latex": "R_{\\text{series}} = R_1 + R_2",
+                    "caption": "Parallel: 1/R = 1/R₁ + 1/R₂.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Two series resistors — drag R1 and R2, see total R.",
+                    "params": {
+                      "variables": ["R1", "R2"],
+                      "ranges": { "R1": [1, 15], "R2": [1, 15] },
+                      "output": "R total",
+                      "unit": "Ω",
+                      "formula": "R1 + R2"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "3 Ω and 6 Ω in series → total R?",
+                        "answer": 9,
+                        "input_type": "number_pad",
+                        "hint": "Add them."
+                      },
+                      {
+                        "question": "In parallel, total resistance is ___ each branch.",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["greater than", "less than", "equal to"],
+                        "hint": "More paths = easier flow."
+                      },
+                      {
+                        "question": "4 Ω and 4 Ω in series → total?",
+                        "answer": 8,
+                        "input_type": "number_pad",
+                        "hint": "R₁ + R₂."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Series adds resistance; parallel reduces it.",
+                    "next_lesson_id": "les_kirchhoff_current",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_kirchhoff_current",
+              "title": "Kirchhoff's Current Law",
+              "grade": 12,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Charge is Conserved at a Junction",
+                    "body": "At any junction in a circuit, the current flowing in equals the current flowing out. Charge cannot pile up at a node — what enters must leave.",
+                    "points": [
+                      "Also called Kirchhoff's Junction Rule",
+                      "Σ I_in = Σ I_out",
+                      "Essential for analysing complex circuits"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "I₁ + I₂ = I₃",
+                    "latex": "I_1 + I_2 = I_3",
+                    "caption": "Two branches merging into one — currents balance.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Set I₁ and I₂ — find the outgoing current I₃.",
+                    "params": {
+                      "variables": ["I1", "I2"],
+                      "ranges": { "I1": [1, 8], "I2": [1, 8] },
+                      "output": "I3",
+                      "unit": "A",
+                      "formula": "I1 + I2"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "I₁ = 3 A and I₂ = 5 A merge. I₃ = ?",
+                        "answer": 8,
+                        "input_type": "number_pad",
+                        "hint": "Add incoming branch currents."
+                      },
+                      {
+                        "question": "KCL is based on conservation of…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["charge", "energy", "mass"],
+                        "hint": "Current is flow of charge."
+                      },
+                      {
+                        "question": "At a junction, total current in ___ total out.",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["equals", "exceeds", "is less than"],
+                        "hint": "Nothing accumulates at the node."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Kirchhoff's Current Law: current in = current out at every junction.",
+                    "next_lesson_id": "les_equivalent_resistance",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_equivalent_resistance",
+              "title": "Equivalent Resistance",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Simplifying Complex Circuits",
+                    "body": "Any combination of resistors can be replaced by a single equivalent resistor R_eq. Then Ohm's law applies to the whole circuit in one step.",
+                    "points": [
+                      "Combine series blocks first",
+                      "Then combine parallel groups",
+                      "R_eq lets you find total current from the battery"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "1 / R_eq = 1 / R₁ + 1 / R₂",
+                    "latex": "\\frac{1}{R_{\\text{eq}}} = \\frac{1}{R_1} + \\frac{1}{R_2}",
+                    "caption": "For two resistors in parallel.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag R1 and R2 — gold is 1/R₁; purple is 1/R₂; see equivalent resistance shrink.",
+                    "params": {
+                      "curves": [
+                        { "function": "1 / x", "color": "#FDC333", "label": "1/R₁ curve" },
+                        { "function": "1 / R2", "color": "#8C48CD", "label": "1/R₂ (level)" }
+                      ],
+                      "variables": ["R1", "R2"],
+                      "ranges": { "R1": [2, 12], "R2": [2, 12] },
+                      "xRange": [2, 12],
+                      "markers": [
+                        { "type": "vline", "x": "R1", "color": "#F67D2D" },
+                        {
+                          "type": "point",
+                          "x": "R1",
+                          "y": "1 / R1 + 1 / R2",
+                          "color": "#F67D2D"
+                        }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "6 Ω and 3 Ω in parallel. R_eq ≈ ?",
+                        "answer": 2,
+                        "tolerance": 0.1,
+                        "input_type": "number_pad",
+                        "hint": "1/R = 1/6 + 1/3 = 1/2."
+                      },
+                      {
+                        "question": "Two equal resistors R in parallel → R_eq = ?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["R/2", "2R", "R"],
+                        "hint": "Each carries half the effective resistance."
+                      },
+                      {
+                        "question": "12 V battery, R_eq = 4 Ω. Total current?",
+                        "answer": 3,
+                        "input_type": "number_pad",
+                        "hint": "I = V / R."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Combine series and parallel steps to find R_eq, then apply V = I R to the whole circuit.",
+                    "points": [
+                      "Ohm → Series/Parallel → KCL → R_eq",
+                      "Grade 12 circuits build on every prior step"
+                    ],
+                    "next_lesson_id": "les_rc_charging",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

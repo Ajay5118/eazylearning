@@ -1,0 +1,375 @@
+{
+  "meta": {
+    "schema_version": "1.0.0",
+    "description": "Demo payloads for EasyLearning backend. Mobile app parses these shapes today (snake_case keys).",
+    "enums": {
+      "step_type": ["theory", "video", "equation", "interaction", "quiz", "summary"],
+      "unlock_condition": ["scroll", "interact", "answer_correct"],
+      "video_format": ["video", "short"],
+      "quiz_input_type": ["number_pad", "multiple_choice"],
+      "signup_grades": ["6", "7", "8", "9", "10"],
+      "interaction_widgets": [
+        "GraphPlotterWidget",
+        "DualSliderWidget",
+        "ProjectileSimulator",
+        "FractionVisualizer",
+        "CylinderExplorer3D",
+        "DraggableBlocksWidget"
+      ]
+    },
+    "lesson_flow": [
+      "theory (concept)",
+      "video (YouTube or Short — after concept)",
+      "equation",
+      "interaction",
+      "quiz",
+      "summary"
+    ],
+    "notes": [
+      "grade on lesson is a single integer (6–10). App filters by exact grade.",
+      "video format=short → full-screen immersive player; title/caption ignored in UI.",
+      "video unlock_condition should be interact (play video to continue).",
+      "quiz answer for multiple_choice is 0-based index into choices array.",
+      "quiz answer for number_pad is a number; optional tolerance for decimals.",
+      "next_lesson_id on summary links to the next lesson in the chapter."
+    ]
+  },
+
+  "GET /v1/catalog": {
+    "subjects": [
+      {
+        "id": "mathematics",
+        "title": "Mathematics",
+        "icon": "calculate",
+        "modules": [
+          {
+            "id": "mod_number_systems",
+            "title": "Number Systems",
+            "grade_band": "9",
+            "icon": "algebra",
+            "chapters": [
+              {
+                "id": "ch_number_systems",
+                "title": "Chapter 1 · Number Systems",
+                "lessons": [
+                  {
+                    "id": "les_ns_number_sets",
+                    "title": "1.1 Natural, Whole, Integers & Rationals",
+                    "grade": 9,
+                    "estimated_minutes": 9,
+                    "mastery_threshold": 80
+                  },
+                  {
+                    "id": "les_ns_irrational",
+                    "title": "1.2 Irrational Numbers",
+                    "grade": 9,
+                    "estimated_minutes": 9,
+                    "mastery_threshold": 80
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "physics",
+        "title": "Physics",
+        "icon": "science",
+        "modules": [
+          {
+            "id": "mod_kinematics",
+            "title": "Kinematics",
+            "grade_band": "6-12",
+            "icon": "kinematics",
+            "chapters": [
+              {
+                "id": "ch_motion_basics",
+                "title": "Motion Basics",
+                "lessons": [
+                  {
+                    "id": "les_speed",
+                    "title": "Speed = Distance ÷ Time",
+                    "grade": 7,
+                    "estimated_minutes": 5,
+                    "mastery_threshold": 80
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+
+  "GET /v1/lessons/{lesson_id}": {
+    "id": "les_ns_number_sets",
+    "title": "1.1 Natural, Whole, Integers & Rationals",
+    "grade": 9,
+    "estimated_minutes": 9,
+    "mastery_threshold": 80,
+    "module_id": "mod_number_systems",
+    "chapter_id": "ch_number_systems",
+    "subject_id": "mathematics",
+    "steps": [
+      {
+        "step_number": 1,
+        "type": "theory",
+        "unlock_condition": "scroll",
+        "content": {
+          "title": "Building the Number Ladder",
+          "body": "Each new number set extends the one before it.",
+          "points": [
+            "Natural numbers N = {1, 2, 3, …}",
+            "Whole numbers W = {0, 1, 2, 3, …}",
+            "Integers Z = {…, −1, 0, 1, …}",
+            "Rational numbers Q = {p/q | q ≠ 0}"
+          ],
+          "image": null,
+          "haptic": "light_tap",
+          "sound": "whoosh_soft"
+        }
+      },
+      {
+        "step_number": 2,
+        "type": "video",
+        "unlock_condition": "interact",
+        "content": {
+          "title": "Watch: Types of Numbers",
+          "caption": "Optional — hidden for Shorts in the app UI.",
+          "format": "short",
+          "youtube_url": "https://www.youtube.com/shorts/HOHRHdLM5sg",
+          "youtube_id": null,
+          "asset": null,
+          "haptic": "light_tap",
+          "sound": "whoosh_soft"
+        }
+      },
+      {
+        "step_number": 3,
+        "type": "video",
+        "unlock_condition": "interact",
+        "content": {
+          "title": "Watch: Extended Explanation",
+          "caption": "Regular 16:9 video with title and caption shown.",
+          "format": "video",
+          "youtube_id": "TQSU0_ukEg8",
+          "youtube_url": null,
+          "asset": null,
+          "haptic": "light_tap",
+          "sound": "whoosh_soft"
+        }
+      },
+      {
+        "step_number": 4,
+        "type": "equation",
+        "unlock_condition": "scroll",
+        "content": {
+          "equation": "Q = { p/q : p ∈ Z, q ∈ Z, q ≠ 0 }",
+          "latex": "\\mathbb{Q} = \\left\\{ \\frac{p}{q} : p \\in \\mathbb{Z},\\, q \\in \\mathbb{Z},\\, q \\neq 0 \\right\\}",
+          "caption": "Every integer is also a rational number.",
+          "animation": "token_by_token",
+          "haptic": "tick_per_token",
+          "sound": null
+        }
+      },
+      {
+        "step_number": 5,
+        "type": "interaction",
+        "unlock_condition": "interact",
+        "content": {
+          "widget": "GraphPlotterWidget",
+          "caption": "Drag n along the number line.",
+          "params": {
+            "curves": [
+              { "function": "0", "color": "#1D9E75", "label": "number line" }
+            ],
+            "variables": ["n"],
+            "ranges": { "n": [-5, 5] },
+            "xRange": [-6, 6],
+            "markers": [
+              { "type": "vline", "x": "n", "color": "#8C48CD" },
+              { "type": "point", "x": "n", "y": "0", "color": "#FDC333" }
+            ]
+          },
+          "haptic": "buzz_on_drag",
+          "sound": "tick_per_unit"
+        }
+      },
+      {
+        "step_number": 6,
+        "type": "interaction",
+        "unlock_condition": "interact",
+        "content": {
+          "widget": "DualSliderWidget",
+          "caption": "Change p and q — see the rational value p/q.",
+          "params": {
+            "variables": ["p", "q"],
+            "ranges": { "p": [1, 12], "q": [1, 9] },
+            "output": "p / q",
+            "unit": "",
+            "formula": "p / q"
+          },
+          "haptic": "buzz_on_drag",
+          "sound": "tick_per_unit"
+        }
+      },
+      {
+        "step_number": 7,
+        "type": "quiz",
+        "unlock_condition": "answer_correct",
+        "content": {
+          "sound_correct": "chime",
+          "sound_wrong": "thud",
+          "questions": [
+            {
+              "question": "The smallest natural number is…",
+              "answer": 0,
+              "input_type": "multiple_choice",
+              "choices": ["1", "0", "−1"],
+              "hint": "Natural numbers start from 1."
+            },
+            {
+              "question": "Write 0.5 as a decimal check: 1/2 = ?",
+              "answer": 0.5,
+              "tolerance": 0.001,
+              "input_type": "number_pad",
+              "hint": "1 ÷ 2"
+            }
+          ]
+        }
+      },
+      {
+        "step_number": 8,
+        "type": "summary",
+        "unlock_condition": "scroll",
+        "content": {
+          "key_takeaway": "N ⊂ W ⊂ Z ⊂ Q — each set grows to include more numbers.",
+          "points": [
+            "N = counting numbers from 1",
+            "W adds 0; Z adds negatives",
+            "Q = all numbers expressible as p/q"
+          ],
+          "next_lesson_id": "les_ns_irrational",
+          "haptic": "long_rich",
+          "sound": "reward_jingle"
+        }
+      }
+    ]
+  },
+
+  "GET /v1/modules/{module_id}": {
+    "subject": "mathematics",
+    "modules": [
+      {
+        "id": "mod_number_systems",
+        "title": "Number Systems",
+        "grade_band": "9",
+        "icon": "algebra",
+        "chapters": [
+          {
+            "id": "ch_number_systems",
+            "title": "Chapter 1 · Number Systems",
+            "lessons": [
+              {
+                "id": "les_ns_number_sets",
+                "title": "1.1 Natural, Whole, Integers & Rationals",
+                "grade": 9,
+                "estimated_minutes": 9,
+                "mastery_threshold": 80,
+                "steps": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+
+  "POST /v1/auth/verify-otp": {
+    "request": {
+      "phone": "9999999999",
+      "otp": "999"
+    },
+    "response": {
+      "success": true,
+      "is_new_user": true,
+      "requires_signup": true,
+      "token": "jwt-or-session-token"
+    }
+  },
+
+  "POST /v1/auth/signup": {
+    "request": {
+      "phone": "9999999999",
+      "name": "Ajay Kumar",
+      "email": "ajay@school.com",
+      "school_name": "AP Model School",
+      "pin_code": "522001",
+      "grade": "9"
+    },
+    "response": {
+      "success": true,
+      "user": {
+        "phone": "9999999999",
+        "name": "Ajay Kumar",
+        "email": "ajay@school.com",
+        "school_name": "AP Model School",
+        "pin_code": "522001",
+        "grade_band": "9"
+      },
+      "token": "jwt-or-session-token"
+    }
+  },
+
+  "GET /v1/user/profile": {
+    "phone": "9999999999",
+    "name": "Ajay Kumar",
+    "email": "ajay@school.com",
+    "school_name": "AP Model School",
+    "pin_code": "522001",
+    "grade_band": "9"
+  },
+
+  "field_reference": {
+    "lesson": {
+      "id": "string, unique, e.g. les_ns_number_sets",
+      "title": "string",
+      "grade": "integer 6|7|8|9|10",
+      "estimated_minutes": "integer",
+      "mastery_threshold": "integer 0-100, quiz score % to complete",
+      "steps": "array, sorted by step_number"
+    },
+    "step": {
+      "step_number": "integer, 1-based order in lesson feed",
+      "type": "see meta.enums.step_type",
+      "unlock_condition": "scroll | interact | answer_correct",
+      "content": "object, shape depends on type"
+    },
+    "video_content": {
+      "format": "video (16:9 with text) | short (full-screen, no text)",
+      "youtube_id": "string, bare id OR full URL",
+      "youtube_url": "string, watch or shorts URL (preferred for Shorts)",
+      "asset": "optional string path to bundled gif/mp4, e.g. assets/videos/demo.gif",
+      "title": "string, optional",
+      "caption": "string, optional"
+    },
+    "graph_plotter_params": {
+      "curves": [{ "function": "formula string", "color": "#hex", "label": "string" }],
+      "variables": ["slider var names"],
+      "ranges": { "var": [min, max] },
+      "xRange": [min, max],
+      "markers": [
+        { "type": "point|vline|hline", "x": "formula", "y": "formula", "color": "#hex" }
+      ]
+    },
+    "dual_slider_params": {
+      "variables": ["a", "b"],
+      "ranges": { "a": [min, max] },
+      "formula": "expression using PI, sin, cos, sqrt, exp, log",
+      "output": "display label",
+      "unit": "suffix string"
+    }
+  }
+}

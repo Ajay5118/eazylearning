@@ -1,0 +1,108 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_fractions",
+      "title": "Fractions",
+      "grade_band": "3-5",
+      "icon": "fractions",
+      "chapters": [
+        {
+          "id": "ch_understanding_fractions",
+          "title": "Understanding Fractions",
+          "lessons": [
+            {
+              "id": "les_fraction_basics",
+              "title": "What is a Fraction?",
+              "grade": 4,
+              "estimated_minutes": 5,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Parts of a Whole",
+                    "body": "A fraction shows part of a whole that has been split into equal pieces.",
+                    "points": [
+                      "Top number (numerator) = parts we have",
+                      "Bottom number (denominator) = total equal parts"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "fraction = numerator / denominator",
+                    "latex": "\\text{fraction} = \\frac{\\text{numerator}}{\\text{denominator}}",
+                    "caption": "Parts we have, over the total parts.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "FractionVisualizer",
+                    "caption": "Slide to build a fraction and watch the pie fill.",
+                    "params": { "max_denominator": 12 },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "What is 1/2 as a decimal?",
+                        "answer": 0.5,
+                        "tolerance": 0.001,
+                        "input_type": "number_pad",
+                        "hint": "Divide 1 by 2."
+                      },
+                      {
+                        "question": "What is 1/4 as a decimal?",
+                        "answer": 0.25,
+                        "tolerance": 0.001,
+                        "input_type": "number_pad",
+                        "hint": "Divide 1 by 4."
+                      },
+                      {
+                        "question": "Which fraction is the largest?",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": ["1/4", "1/3", "1/2"],
+                        "hint": "Smaller bottom number = bigger piece."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "A fraction shows a part of a whole, split into equal pieces.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

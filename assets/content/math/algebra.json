@@ -1,0 +1,111 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_algebra",
+      "title": "Algebra",
+      "grade_band": "8-10",
+      "icon": "algebra",
+      "chapters": [
+        {
+          "id": "ch_linear_equations",
+          "title": "Linear Equations",
+          "lessons": [
+            {
+              "id": "les_linear_graphs",
+              "title": "Slope and Intercept",
+              "grade": 9,
+              "estimated_minutes": 6,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "The Straight Line",
+                    "body": "Every straight line can be described by how steep it is (slope) and where it crosses the y-axis (intercept).",
+                    "points": [
+                      "m = slope (steepness and direction)",
+                      "b = y-intercept (starting height)"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "y = m x + b",
+                    "latex": "y = mx + b",
+                    "caption": "Slope m, intercept b.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag the sliders and watch the line tilt and shift.",
+                    "params": {
+                      "function": "m * x + b",
+                      "variables": ["m", "b"],
+                      "ranges": { "m": [-5, 5], "b": [-5, 5] },
+                      "xRange": [-10, 10]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "For y = 2x + 1, what is y when x = 3?",
+                        "answer": 7,
+                        "input_type": "number_pad",
+                        "hint": "2 × 3, then add 1."
+                      },
+                      {
+                        "question": "For y = 2x + 1, what is the y-intercept?",
+                        "answer": 1,
+                        "input_type": "number_pad",
+                        "hint": "It is the value of b."
+                      },
+                      {
+                        "question": "A negative slope means the line…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["goes up →", "goes down →", "is flat"],
+                        "hint": "Negative slope falls left-to-right."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Slope sets the steepness; the intercept sets the starting height.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

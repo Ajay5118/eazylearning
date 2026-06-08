@@ -1,0 +1,50 @@
+name: eazylearning
+description: "Interactive, scroll-driven learning platform for Grades 1-12 (Math & Physics)."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State management
+  flutter_riverpod: ^2.5.1
+
+  # Navigation
+  go_router: ^14.2.0
+
+  # Local storage (progress, mastery, settings)
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # Audio
+  audioplayers: ^6.1.0
+
+  # Haptics (richer patterns; degrades gracefully)
+  vibration: ^2.0.0
+
+  # LaTeX rendering for equations
+  flutter_math_fork: ^0.7.4
+
+  # Lesson videos (YouTube embed + external fallback)
+  youtube_player_iframe: ^5.2.1
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/content/manifest.json
+    - assets/content/math/
+    - assets/content/physics/
+    - assets/sounds/

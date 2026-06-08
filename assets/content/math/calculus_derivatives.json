@@ -1,0 +1,509 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_calculus",
+      "title": "Calculus",
+      "grade_band": "11-12",
+      "icon": "algebra",
+      "chapters": [
+        {
+          "id": "ch_derivative_rules",
+          "title": "Differentiation Rules",
+          "lessons": [
+            {
+              "id": "les_rate_of_change",
+              "title": "Rate of Change",
+              "grade": 11,
+              "estimated_minutes": 6,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "What is a Derivative?",
+                    "body": "A derivative measures how fast a quantity changes at an instant. On a graph, it is the slope of the tangent line at a point.",
+                    "points": [
+                      "Average rate of change uses two points",
+                      "Instantaneous rate of change uses one point — the derivative",
+                      "Notation: f'(x) or dy/dx"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "f'(x) = limit of Δy / Δx",
+                    "latex": "f'(x) = \\lim_{h \\to 0} \\frac{\\Delta y}{\\Delta x}",
+                    "caption": "As the interval shrinks, the ratio becomes the slope at one point.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Move the slope m — see how steep the tangent line becomes.",
+                    "params": {
+                      "function": "m * x + 2",
+                      "variables": ["m"],
+                      "ranges": { "m": [-4, 4] },
+                      "xRange": [-6, 6]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "A derivative tells us the ___ at a point.",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["slope", "area", "volume"],
+                        "hint": "Think tangent line steepness."
+                      },
+                      {
+                        "question": "If f(x) = 3x + 1, what is f'(x)?",
+                        "answer": 3,
+                        "input_type": "number_pad",
+                        "hint": "The slope of a line is constant."
+                      },
+                      {
+                        "question": "dy/dx is another way to write…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["integral", "derivative", "limit of sums"],
+                        "hint": "It is the instantaneous rate of change."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "The derivative is the instantaneous rate of change — the slope of the tangent.",
+                    "points": ["f'(x) = slope at x", "Lines have constant derivatives"],
+                    "next_lesson_id": "les_power_rule",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_power_rule",
+              "title": "The Power Rule",
+              "grade": 11,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Differentiating Powers of x",
+                    "body": "For any real number n, the derivative of x raised to n follows a simple pattern: bring the power down, then reduce the power by one.",
+                    "points": [
+                      "Works for positive integer powers first",
+                      "Example: x³ → 3x²",
+                      "Constant terms differentiate to zero"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "d/dx ( x^n ) = n x^(n-1)",
+                    "latex": "\\frac{d}{dx}\\left(x^n\\right) = n x^{n-1}",
+                    "caption": "Multiply by the old power, subtract one from the power.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Pick n and x — watch the power rule output live.",
+                    "params": {
+                      "variables": ["n", "x"],
+                      "ranges": { "n": [1, 6], "x": [1, 5] },
+                      "output": "Derivative",
+                      "unit": "",
+                      "formula": "n * x ^ (n - 1)"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Derivative of x⁴?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["4x³", "x³", "4x⁴"],
+                        "hint": "Use n x^(n-1) with n = 4."
+                      },
+                      {
+                        "question": "If f(x) = x², f'(3) = ?",
+                        "answer": 6,
+                        "input_type": "number_pad",
+                        "hint": "f'(x) = 2x, then plug in x = 3."
+                      },
+                      {
+                        "question": "Derivative of x⁵ at x = 2?",
+                        "answer": 80,
+                        "input_type": "number_pad",
+                        "hint": "5x⁴ at x = 2 → 5 × 16."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Power rule: multiply by n, then reduce the exponent by 1.",
+                    "next_lesson_id": "les_product_quotient",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_product_quotient",
+              "title": "Product & Quotient Rules",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Differentiating Products and Quotients",
+                    "body": "When two functions are multiplied or divided, you cannot simply differentiate each part separately. Special rules combine the derivatives of both factors.",
+                    "points": [
+                      "Product rule: derivative of u·v",
+                      "Quotient rule: derivative of u/v",
+                      "First function × derivative of second, plus second × derivative of first"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "(uv)' = u'v + uv'",
+                    "latex": "(uv)' = u'v + uv'",
+                    "caption": "Product rule: first times derivative of second, plus second times derivative of first.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "For f(x) = x² · x³, drag x to see the product rule in action.",
+                    "params": {
+                      "variables": ["x"],
+                      "ranges": { "x": [1, 4] },
+                      "output": "(x²·x³)'",
+                      "unit": "",
+                      "formula": "2 * x * x ^ 3 + x ^ 2 * 3 * x ^ 2"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Derivative of x² · x³?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["5x⁴", "6x⁵", "x⁵"],
+                        "hint": "Simplify to x⁵ first, or apply the product rule."
+                      },
+                      {
+                        "question": "The product rule formula is (uv)' = ?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["u'v + uv'", "u'v'", "uv + u'v'"],
+                        "hint": "Each part gets differentiated once."
+                      },
+                      {
+                        "question": "Derivative of x / (x + 1) at x = 1?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["1/4", "1/2", "1"],
+                        "hint": "Use quotient rule: (u'v − uv') / v²."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Product rule: (uv)' = u'v + uv'. Quotient rule handles fractions of functions.",
+                    "points": [
+                      "(u/v)' = (u'v − uv') / v²",
+                      "Use product rule when functions are multiplied"
+                    ],
+                    "next_lesson_id": "les_chain_rule",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_chain_rule",
+              "title": "The Chain Rule",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Functions Inside Functions",
+                    "body": "When one function is nested inside another — like sin(x²) or (3x + 1)⁵ — we differentiate the outer function and multiply by the derivative of the inner function.",
+                    "points": [
+                      "Outer function: the big operation",
+                      "Inner function: what is plugged in",
+                      "Chain rule links both rates of change"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "d/dx f(g(x)) = f'(g(x)) · g'(x)",
+                    "latex": "\\frac{d}{dx} f(g(x)) = f'(g(x)) \\cdot g'(x)",
+                    "caption": "Derivative of outside × derivative of inside.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "For (a x + b)², drag a and see how the chain rule scales the result.",
+                    "params": {
+                      "variables": ["a", "x"],
+                      "ranges": { "a": [1, 5], "x": [1, 4] },
+                      "output": "Slope hint",
+                      "unit": "",
+                      "formula": "2 * (a * x + 1) * a"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Derivative of (2x + 1)³?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["6(2x+1)²", "3(2x+1)²", "(2x+1)³"],
+                        "hint": "Outer: 3u², inner: 2 — multiply."
+                      },
+                      {
+                        "question": "For f(g(x)), the chain rule multiplies…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["two areas", "outer and inner derivatives", "two integrals"],
+                        "hint": "f'(g(x)) times g'(x)."
+                      },
+                      {
+                        "question": "Derivative of (x² + 1)² at x = 1?",
+                        "answer": 8,
+                        "input_type": "number_pad",
+                        "hint": "2(x²+1)(2x) at x=1 → 2×2×2."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Chain rule: differentiate the outside, keep the inside, multiply by the inside's derivative.",
+                    "next_lesson_id": "les_trig_derivatives",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_trig_derivatives",
+              "title": "Trigonometric Derivatives",
+              "grade": 12,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Slopes of Sine and Cosine",
+                    "body": "Sine and cosine curves have elegant derivatives that cycle between each other. These are essential for physics, engineering, and any periodic motion.",
+                    "points": [
+                      "sin(x) differentiates to cos(x)",
+                      "cos(x) differentiates to −sin(x)",
+                      "Use the chain rule with trig functions too"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "d/dx sin(x) = cos(x),  d/dx cos(x) = −sin(x)",
+                    "latex": "\\frac{d}{dx}\\sin(x) = \\cos(x), \\quad \\frac{d}{dx}\\cos(x) = -\\sin(x)",
+                    "caption": "Sine becomes cosine; cosine becomes negative sine.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag t to shift the waves — see how cos(x+t) tracks the slope of sin(x).",
+                    "params": {
+                      "curves": [
+                        { "function": "sin(x)", "color": "#FDC333", "label": "sin(x)" },
+                        { "function": "cos(x + t)", "color": "#8C48CD", "label": "cos(x+t)" }
+                      ],
+                      "variables": ["t"],
+                      "ranges": { "t": [-3, 3] },
+                      "xRange": [-6, 6]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Derivative of sin(x)?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["cos(x)", "−cos(x)", "sin(x)"],
+                        "hint": "Sine's slope is given by cosine."
+                      },
+                      {
+                        "question": "Derivative of cos(x)?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["cos(x)", "−sin(x)", "sin(x)"],
+                        "hint": "Cosine differentiates to negative sine."
+                      },
+                      {
+                        "question": "Derivative of sin(2x) at x = 0?",
+                        "answer": 2,
+                        "input_type": "number_pad",
+                        "hint": "Chain rule: cos(2x)·2 at x = 0 → 2."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "sin → cos, cos → −sin. Combine with the chain rule for compositions like sin(3x).",
+                    "points": [
+                      "d/dx sin(x) = cos(x)",
+                      "d/dx cos(x) = −sin(x)"
+                    ],
+                    "next_lesson_id": "les_tangent_lines",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

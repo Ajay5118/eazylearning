@@ -1,0 +1,315 @@
+{
+  "subject": "physics",
+  "modules": [
+    {
+      "id": "mod_kinematics",
+      "title": "Kinematics",
+      "grade_band": "6-12",
+      "icon": "kinematics",
+      "chapters": [
+        {
+          "id": "ch_motion_basics",
+          "title": "Motion Basics",
+          "lessons": [
+            {
+              "id": "les_speed",
+              "title": "Speed = Distance ÷ Time",
+              "grade": 7,
+              "estimated_minutes": 5,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "How Fast?",
+                    "body": "Speed tells us how much distance is covered in a certain amount of time.",
+                    "points": [
+                      "More distance in the same time = faster",
+                      "Common units: metres per second (m/s)"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "speed = distance / time",
+                    "latex": "\\text{speed} = \\frac{\\text{distance}}{\\text{time}}",
+                    "caption": "Distance covered per unit of time.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Change distance and time — see the speed update.",
+                    "params": {
+                      "variables": ["d", "t"],
+                      "ranges": { "d": [1, 100], "t": [1, 20] },
+                      "output": "Speed",
+                      "unit": "m/s",
+                      "formula": "d / t"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "A car travels 100 m in 20 s. Speed (m/s)?",
+                        "answer": 5,
+                        "input_type": "number_pad",
+                        "hint": "100 ÷ 20"
+                      },
+                      {
+                        "question": "Run 50 m in 10 s. Speed (m/s)?",
+                        "answer": 5,
+                        "input_type": "number_pad",
+                        "hint": "50 ÷ 10"
+                      },
+                      {
+                        "question": "If time is smaller for the same distance, speed is…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["higher", "lower", "the same"],
+                        "hint": "Dividing by a smaller number gives a bigger result."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Speed = distance ÷ time.",
+                    "next_lesson_id": "les_velocity",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_velocity",
+              "title": "Velocity & Displacement",
+              "grade": 9,
+              "estimated_minutes": 6,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Direction Matters",
+                    "body": "Velocity is speed with direction. Displacement is the straight-line change in position — not the total path length.",
+                    "points": [
+                      "Velocity is a vector (magnitude + direction)",
+                      "Displacement can be zero even after moving",
+                      "Constant velocity gives a straight s–t graph"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "s = v t",
+                    "latex": "s = vt",
+                    "caption": "Displacement equals velocity times time (constant velocity).",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag v and t — the purple dot slides along the position-time line.",
+                    "params": {
+                      "curves": [
+                        { "function": "v * x", "color": "#FDC333", "label": "s = vt" }
+                      ],
+                      "variables": ["v", "t"],
+                      "ranges": { "v": [1, 8], "t": [1, 10] },
+                      "xRange": [0, 10],
+                      "markers": [
+                        { "type": "vline", "x": "t", "color": "#8C48CD" },
+                        { "type": "point", "x": "t", "y": "v * t", "color": "#8C48CD" }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "v = 4 m/s for 5 s. Displacement?",
+                        "answer": 20,
+                        "input_type": "number_pad",
+                        "hint": "s = vt."
+                      },
+                      {
+                        "question": "Velocity differs from speed because velocity has…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["direction", "mass", "temperature"],
+                        "hint": "Vectors include direction."
+                      },
+                      {
+                        "question": "Walk 10 m east then 10 m west. Displacement?",
+                        "answer": 0,
+                        "input_type": "number_pad",
+                        "hint": "Net change in position."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Constant velocity: displacement grows linearly with time.",
+                    "next_lesson_id": "les_acceleration",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_acceleration",
+              "title": "Uniform Acceleration",
+              "grade": 10,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Changing Velocity",
+                    "body": "Acceleration is the rate at which velocity changes. A car speeding up, slowing down, or turning all involves acceleration.",
+                    "points": [
+                      "a = Δv / Δt",
+                      "Positive a → speeding up (if moving forward)",
+                      "Gravity near Earth: g ≈ 9.8 m/s² downward"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "v = u + a t",
+                    "latex": "v = u + at",
+                    "caption": "Final velocity from initial velocity u, acceleration a, and time t.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag u, a, and t — watch the velocity-time line tilt and the dot move.",
+                    "params": {
+                      "curves": [
+                        { "function": "u + a * x", "color": "#FDC333", "label": "v(t)" },
+                        { "function": "u", "color": "#1D9E75", "label": "u (initial)" }
+                      ],
+                      "variables": ["u", "a", "t"],
+                      "ranges": { "u": [0, 5], "a": [-2, 4], "t": [1, 8] },
+                      "xRange": [0, 10],
+                      "markers": [
+                        { "type": "vline", "x": "t", "color": "#8C48CD" },
+                        { "type": "point", "x": "t", "y": "u + a * t", "color": "#8C48CD" }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "u = 2 m/s, a = 3 m/s², t = 4 s. v = ?",
+                        "answer": 14,
+                        "input_type": "number_pad",
+                        "hint": "v = u + at."
+                      },
+                      {
+                        "question": "Negative acceleration while moving forward means…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["slowing down", "speeding up", "constant speed"],
+                        "hint": "Velocity is decreasing."
+                      },
+                      {
+                        "question": "Acceleration is measured in…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["m/s", "m/s²", "N"],
+                        "hint": "Change in velocity per second."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "v = u + at links initial speed, acceleration, and time.",
+                    "next_lesson_id": "les_st_graph",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

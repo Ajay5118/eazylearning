@@ -1,0 +1,326 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_calculus",
+      "title": "Calculus",
+      "grade_band": "11-12",
+      "icon": "algebra",
+      "chapters": [
+        {
+          "id": "ch_limits",
+          "title": "Limits & Continuity",
+          "lessons": [
+            {
+              "id": "les_limit_intuition",
+              "title": "Intuitive Limits",
+              "grade": 11,
+              "estimated_minutes": 6,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Approaching a Value",
+                    "body": "A limit describes what a function approaches as the input gets closer and closer to a point — even if the function is not defined exactly at that point.",
+                    "points": [
+                      "We ask: what value does f(x) get near as x → a?",
+                      "The limit can exist even when f(a) does not",
+                      "Limits are the foundation of derivatives and integrals"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "lim (x→a) f(x) = L",
+                    "latex": "\\lim_{x \\to a} f(x) = L",
+                    "caption": "As x approaches a, f(x) approaches L.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag the a slider — the purple dot slides along the parabola; the dashed line marks x = a.",
+                    "params": {
+                      "curves": [
+                        { "function": "x * x", "color": "#FDC333", "label": "f(x) = x²" }
+                      ],
+                      "variables": ["a"],
+                      "ranges": { "a": [-3, 3] },
+                      "xRange": [-4, 4],
+                      "markers": [
+                        { "type": "vline", "x": "a", "color": "#8C48CD" },
+                        { "type": "point", "x": "a", "y": "a * a", "color": "#8C48CD" }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "A limit tells us what f(x) ___ as x approaches a value.",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["approaches", "equals exactly", "never reaches"],
+                        "hint": "Limits describe nearby behavior, not always the exact value."
+                      },
+                      {
+                        "question": "lim (x→2) x² = ?",
+                        "answer": 4,
+                        "input_type": "number_pad",
+                        "hint": "Plug in x = 2 into x²."
+                      },
+                      {
+                        "question": "Can a limit exist when f(a) is undefined?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["Yes", "No", "Only for linear functions"],
+                        "hint": "Limits care about approach, not the point itself."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "A limit is the value a function approaches — the starting point for all of calculus.",
+                    "points": [
+                      "lim (x→a) f(x) = L means f(x) gets arbitrarily close to L",
+                      "Limits can exist even at holes or jumps"
+                    ],
+                    "next_lesson_id": "les_limit_laws",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_limit_laws",
+              "title": "Limit Laws",
+              "grade": 11,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Breaking Limits Apart",
+                    "body": "Limit laws let you evaluate complex limits by splitting them into simpler pieces — sums, products, quotients, and powers can each be handled separately.",
+                    "points": [
+                      "Limit of a sum = sum of limits",
+                      "Limit of a product = product of limits",
+                      "Constant multiples factor out of the limit"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "lim [f(x) + g(x)] = lim f(x) + lim g(x)",
+                    "latex": "\\lim_{x \\to a} [f(x) + g(x)] = \\lim_{x \\to a} f(x) + \\lim_{x \\to a} g(x)",
+                    "caption": "Limits distribute over addition, subtraction, multiplication, and division (when the denominator limit ≠ 0).",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "For f(x) = a·x² + b, drag a and b to see how each term's limit contributes.",
+                    "params": {
+                      "variables": ["a", "b"],
+                      "ranges": { "a": [1, 5], "b": [-3, 3] },
+                      "output": "f(2)",
+                      "unit": "",
+                      "formula": "a * 4 + b"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "lim (x→3) (2x + 1) = ?",
+                        "answer": 7,
+                        "input_type": "number_pad",
+                        "hint": "Apply limit laws: 2(3) + 1."
+                      },
+                      {
+                        "question": "lim (x→0) x · sin(x) can be found by…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["dividing by zero", "multiplying the individual limits", "ignoring sin(x)"],
+                        "hint": "Product law: limit of product = product of limits."
+                      },
+                      {
+                        "question": "lim (x→1) (x² − 1)/(x − 1) = ?",
+                        "answer": 2,
+                        "input_type": "number_pad",
+                        "hint": "Factor: (x−1)(x+1)/(x−1) → x + 1 at x = 1."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Limit laws let you split complicated expressions into manageable pieces.",
+                    "points": [
+                      "Sum, product, quotient, and power rules",
+                      "Simplify first when direct substitution gives 0/0"
+                    ],
+                    "next_lesson_id": "les_limit_continuity",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_limit_continuity",
+              "title": "Continuity",
+              "grade": 11,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "No Breaks, No Jumps",
+                    "body": "A function is continuous at a point when you can draw its graph without lifting your pencil. Formally, the limit equals the function value at that point.",
+                    "points": [
+                      "f(a) must be defined",
+                      "lim (x→a) f(x) must exist",
+                      "lim (x→a) f(x) = f(a)"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "f is continuous at a ⟺ lim (x→a) f(x) = f(a)",
+                    "latex": "f \\text{ is continuous at } a \\iff \\lim_{x \\to a} f(x) = f(a)",
+                    "caption": "Three conditions: defined, limit exists, and they match.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Slide c to move the horizontal line — see where it intersects the parabola y = x².",
+                    "params": {
+                      "curves": [
+                        { "function": "x * x", "color": "#FDC333", "label": "f(x) = x²" },
+                        { "function": "c", "color": "#8C48CD", "label": "y = c" }
+                      ],
+                      "variables": ["c"],
+                      "ranges": { "c": [-2, 8] },
+                      "xRange": [-4, 4]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "For continuity at x = a, we need lim f(x) to equal…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["zero", "f(a)", "infinity"],
+                        "hint": "The limit and the actual value must match."
+                      },
+                      {
+                        "question": "Is f(x) = x² continuous everywhere?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["Yes", "No", "Only for x > 0"],
+                        "hint": "Polynomials have no breaks or holes."
+                      },
+                      {
+                        "question": "A removable discontinuity is also called a…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["hole", "jump", "asymptote"],
+                        "hint": "A single missing point that could be filled in."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Continuous functions have no breaks — the limit at a point equals the function value there.",
+                    "points": [
+                      "Polynomials are continuous on all real numbers",
+                      "Discontinuities: holes, jumps, and asymptotes"
+                    ],
+                    "next_lesson_id": "les_rate_of_change",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

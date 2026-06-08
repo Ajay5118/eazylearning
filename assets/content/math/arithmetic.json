@@ -1,0 +1,106 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_arithmetic",
+      "title": "Arithmetic",
+      "grade_band": "1-3",
+      "icon": "arithmetic",
+      "chapters": [
+        {
+          "id": "ch_addition",
+          "title": "Addition",
+          "lessons": [
+            {
+              "id": "les_adding_blocks",
+              "title": "Adding with Blocks",
+              "grade": 2,
+              "estimated_minutes": 4,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "What is Adding?",
+                    "body": "Adding means putting groups together to find how many there are in total.",
+                    "points": [
+                      "The + sign means 'add'",
+                      "The answer is called the total or sum"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "2 + 3 = 5",
+                    "latex": "2 + 3 = 5",
+                    "caption": "Two plus three makes five.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DraggableBlocksWidget",
+                    "caption": "Drag blocks into the basket and count the total.",
+                    "params": { "blocks": [1, 1, 2, 2, 3], "operation": "add" },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "What is 2 + 3?",
+                        "answer": 5,
+                        "input_type": "number_pad",
+                        "hint": "Count all the blocks together."
+                      },
+                      {
+                        "question": "What is 4 + 1?",
+                        "answer": 5,
+                        "input_type": "number_pad",
+                        "hint": "Start at 4, count one more."
+                      },
+                      {
+                        "question": "Which is bigger?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["3 + 1", "2 + 3", "1 + 1"],
+                        "hint": "Add each one and compare."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Addition combines groups into a bigger total.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

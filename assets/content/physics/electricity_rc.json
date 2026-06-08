@@ -1,0 +1,218 @@
+{
+  "subject": "physics",
+  "modules": [
+    {
+      "id": "mod_electricity",
+      "title": "Electricity",
+      "grade_band": "11-12",
+      "icon": "electricity",
+      "chapters": [
+        {
+          "id": "ch_rc_circuits",
+          "title": "RC Circuits",
+          "lessons": [
+            {
+              "id": "les_rc_charging",
+              "title": "Charging a Capacitor",
+              "grade": 12,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Resistor + Capacitor in Series",
+                    "body": "An RC circuit charges gradually — the current is largest at first and then dies away as the capacitor fills up.",
+                    "points": [
+                      "R controls how fast the current falls",
+                      "C controls how much charge can be stored",
+                      "Together they set a time scale τ = R C"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "V_C(t) = V(1 - e^{-t/RC})",
+                    "latex": "V_C(t) = V\\left(1 - e^{-t/RC}\\right)",
+                    "caption": "The capacitor voltage rises exponentially toward the battery voltage.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Drag R, C, and t — the gold curve charges toward 12 V; the dot shows voltage at time t.",
+                    "params": {
+                      "curves": [
+                        {
+                          "function": "12 * (1 - exp(-x / (R * C)))",
+                          "color": "#FDC333",
+                          "label": "Vc(t)"
+                        },
+                        { "function": "12", "color": "#1D9E75", "label": "V battery" }
+                      ],
+                      "variables": ["R", "C", "t"],
+                      "ranges": { "R": [1, 10], "C": [1, 10], "t": [0.5, 5] },
+                      "xRange": [0, 6],
+                      "markers": [
+                        { "type": "vline", "x": "t", "color": "#8C48CD" },
+                        {
+                          "type": "point",
+                          "x": "t",
+                          "y": "12 * (1 - exp(-t / (R * C)))",
+                          "color": "#8C48CD"
+                        }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "The time constant τ of an RC circuit is…",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": ["R/C", "C/R", "R C"],
+                        "hint": "Multiply the resistance and the capacitance."
+                      },
+                      {
+                        "question": "Making R larger makes the charging…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["slower", "faster", "unchanged"],
+                        "hint": "Bigger resistance = harder for charge to flow."
+                      },
+                      {
+                        "question": "At t = τ, the capacitor reaches roughly…",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["10% of V", "63% of V", "100% of V"],
+                        "hint": "1 − e^(−1) ≈ 0.63."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "RC circuits introduce a time constant τ = R C that controls how quickly voltages change.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_rc_time_constant",
+              "title": "Time Constant τ",
+              "grade": 12,
+              "estimated_minutes": 6,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "How Fast Does It Charge?",
+                    "body": "The time constant τ = RC tells you the time scale of charging. After one τ, the capacitor reaches about 63% of the battery voltage.",
+                    "points": [
+                      "Larger R or C → longer τ → slower charging",
+                      "After 5τ the capacitor is nearly full",
+                      "τ has units of seconds"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "τ = R C",
+                    "latex": "\\tau = RC",
+                    "caption": "Time constant in seconds (with SI units).",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Drag R and C — watch τ grow; bigger τ means slower charging.",
+                    "params": {
+                      "variables": ["R", "C"],
+                      "ranges": { "R": [1, 10], "C": [1, 10] },
+                      "output": "τ",
+                      "unit": "s (scaled)",
+                      "formula": "R * C"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "R = 5, C = 2 (scaled units). τ = ?",
+                        "answer": 10,
+                        "input_type": "number_pad",
+                        "hint": "τ = R × C."
+                      },
+                      {
+                        "question": "Doubling both R and C multiplies τ by…",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["4", "2", "8"],
+                        "hint": "τ = R × C."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "τ = RC sets the charging time scale — use it to predict how fast voltages change.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
