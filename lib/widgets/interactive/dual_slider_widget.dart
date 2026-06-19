@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/utils/formula.dart';
+import '../../core/utils/json_coerce.dart';
 
 /// Sliders (one per variable) that drive a live formula output.
 ///
@@ -51,9 +52,9 @@ class DualSliderWidget extends StatefulWidget {
     return DualSliderWidget(
       variables: vars,
       ranges: ranges,
-      formula: (params['formula'] as String?) ?? '0',
-      outputLabel: (params['output'] as String?) ?? 'Result',
-      outputUnit: (params['unit'] as String?) ?? '',
+      formula: jsonStringOr(params['formula'], '0'),
+      outputLabel: jsonStringOr(params['output'], 'Result'),
+      outputUnit: jsonStringOr(params['unit']),
       onInteracted: onInteracted,
       onUnitTick: onUnitTick,
     );

@@ -186,7 +186,7 @@ class _AccountCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'PIN ${profile.pinCode} · ${GradeBands.label(profile.gradeBand)}',
+            GradeBands.label(profile.gradeBand),
             style: TextStyle(
               color: AppColors.lightTextPrimary.withValues(alpha: 0.72),
               fontSize: 13,

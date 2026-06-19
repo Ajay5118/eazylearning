@@ -35,7 +35,10 @@ class LessonProgress {
   /// step_number -> ISO-8601 completion timestamp (analytics-ready).
   final Map<int, String> stepTimestamps;
 
-  bool get started => lastStepIndex > 0 || correctQuestions.isNotEmpty;
+  bool get started =>
+      lastStepIndex > 0 ||
+      correctQuestions.isNotEmpty ||
+      completedSteps.isNotEmpty;
 
   /// Lesson score: (correct quiz answers / total quiz questions) * 100.
   /// Lessons with no quizzes score 100 once finished.

@@ -5,17 +5,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
+import '../../core/config/app_config.dart';
 import '../../core/models/lesson.dart';
+import '../../core/models/lesson_step.dart';
 import '../../core/providers/providers.dart';
+import '../../core/utils/lesson_navigation.dart';
 import '../../widgets/steps/video_step.dart';
 import 'step_renderer.dart';
 import 'unlock_controller.dart';
 
 /// Entry point: loads the lesson, then hands off to the scroll-driven view.
 class LessonFeedScreen extends ConsumerWidget {
-  const LessonFeedScreen({super.key, required this.lessonId});
+  const LessonFeedScreen({
+    super.key,
+    required this.lessonId,
+    this.chapterId,
+  });
 
   final String lessonId;
+  final String? chapterId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,7 +36,7 @@ class LessonFeedScreen extends ConsumerWidget {
           if (lesson == null) {
             return const Center(child: Text('Lesson not found'));
           }
-          return _LessonFeedView(lesson: lesson);
+          return _LessonFeedView(lesson: lesson, chapterId: chapterId);
         },
       ),
     );
@@ -36,36 +44,160 @@ class LessonFeedScreen extends ConsumerWidget {
 }
 
 class _LessonFeedView extends ConsumerStatefulWidget {
-  const _LessonFeedView({required this.lesson});
+  const _LessonFeedView({required this.lesson, this.chapterId});
 
   final Lesson lesson;
+  final String? chapterId;
 
   @override
   ConsumerState<_LessonFeedView> createState() => _LessonFeedViewState();
 }
 
 class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
+  late Lesson _lesson;
   late final UnlockController _controller;
   late final PageController _pageController;
   int _currentIndex = 0;
   bool _showLockedHint = false;
+  final Set<int> _loadingSteps = {};
+  final Set<int> _loadedSteps = {};
+  final Map<int, String> _stepLoadErrors = {};
+  bool _completionNavigated = false;
 
   @override
   void initState() {
     super.initState();
+    _lesson = widget.lesson;
+    final progress = ref.read(progressServiceProvider).getLessonProgress(_lesson.id);
     _controller = UnlockController(
-      lesson: widget.lesson,
+      lesson: _lesson,
       progress: ref.read(progressServiceProvider),
       audio: ref.read(audioServiceProvider),
       haptic: ref.read(hapticServiceProvider),
+      remoteSync: AppConfig.useRemoteApi
+          ? ref.read(remoteProgressSyncProvider)
+          : null,
     );
-    _pageController = PageController();
-    // Refresh progress-dependent tab screens whenever progress changes.
-    _controller.addListener(_bumpProgress);
-    // Reveal the first step after first frame.
+    final startIndex = lessonResumeIndex(
+      lesson: _lesson,
+      progress: progress,
+      frontier: _controller.frontier,
+    );
+    _currentIndex = startIndex;
+    _pageController = PageController(initialPage: startIndex);
+    _controller.addListener(_onControllerUpdate);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _controller.onStepRevealed(0);
+      _prefetchAround(startIndex);
+      if (startIndex == 0) {
+        _controller.onStepRevealed(0);
+      }
     });
+  }
+
+  Future<void> _ensureStepLoaded(int index) async {
+    if (index < 0 || index >= _lesson.steps.length) return;
+    if (_loadedSteps.contains(index)) return;
+    if (_loadingSteps.contains(index)) return;
+    if (_lesson.stepApiIds.isEmpty) {
+      _loadedSteps.add(index);
+      return;
+    }
+
+    _loadingSteps.add(index);
+    try {
+      final stepNumber = _lesson.steps[index].stepNumber;
+      final loaded = await loadStepContent(ref, _lesson, stepNumber);
+      if (!mounted) return;
+      final steps = List<LessonStep>.from(_lesson.steps);
+      steps[index] = loaded;
+      setState(() {
+        _lesson = _lesson.copyWith(steps: steps);
+        _loadedSteps.add(index);
+        _stepLoadErrors.remove(index);
+      });
+      _controller.updateLesson(_lesson);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _stepLoadErrors[index] = e.toString();
+      });
+    } finally {
+      _loadingSteps.remove(index);
+    }
+  }
+
+  Future<void> _retryStep(int index) async {
+    _loadedSteps.remove(index);
+    _stepLoadErrors.remove(index);
+    await _ensureStepLoaded(index);
+  }
+
+  void _prefetchAround(int index) {
+    _ensureStepLoaded(index);
+    _ensureStepLoaded(index + 1);
+    _ensureStepLoaded(index + 2);
+  }
+
+  bool _isStepLoading(int index) =>
+      _lesson.stepApiIds.isNotEmpty &&
+      !_loadedSteps.contains(index) &&
+      _loadingSteps.contains(index);
+
+  void _onControllerUpdate() {
+    _bumpProgress();
+    _maybeNavigateAfterComplete();
+  }
+
+  Future<void> _maybeNavigateAfterComplete() async {
+    if (_completionNavigated || _lesson.steps.isEmpty) return;
+
+    final lastIndex = _lesson.steps.length - 1;
+    if (!_controller.isSatisfied(lastIndex)) return;
+    if (!_controller.progress.completed) return;
+
+    _completionNavigated = true;
+    await Future.delayed(const Duration(milliseconds: 1800));
+    if (!mounted) return;
+
+    await _ensureStepLoaded(lastIndex);
+    if (!mounted) return;
+
+    String? nextId;
+    if (widget.chapterId != null) {
+      final chapter =
+          await ref.read(chapterProvider(widget.chapterId!).future);
+      if (chapter != null) {
+        nextId = resolveNextLessonId(
+          lesson: _lesson,
+          chapterLessons: chapter.lessons,
+        );
+      }
+    } else {
+      for (final step in _lesson.steps) {
+        if (step is SummaryStep && step.nextLessonId != null) {
+          nextId = step.nextLessonId;
+          break;
+        }
+      }
+    }
+
+    if (!mounted) return;
+
+    if (nextId != null) {
+      final chapterQuery = widget.chapterId != null
+          ? '?chapterId=${widget.chapterId}'
+          : '';
+      context.pushReplacement('/lesson/$nextId$chapterQuery');
+      return;
+    }
+
+    if (widget.chapterId != null) {
+      context.go('/chapter/${widget.chapterId}');
+    } else if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/home');
+    }
   }
 
   void _bumpProgress() {
@@ -76,7 +208,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
 
   @override
   void dispose() {
-    _controller.removeListener(_bumpProgress);
+    _controller.removeListener(_onControllerUpdate);
     _controller.dispose();
     _pageController.dispose();
     super.dispose();
@@ -105,7 +237,21 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
 
   @override
   Widget build(BuildContext context) {
-    final steps = widget.lesson.steps;
+    final steps = _lesson.steps;
+    if (steps.isEmpty) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text(
+              'This lesson has no steps yet.\nAsk your teacher to publish content.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.8)),
+            ),
+          ),
+        ),
+      );
+    }
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
@@ -142,9 +288,57 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                     return;
                   }
                   setState(() => _currentIndex = index);
+                  _prefetchAround(index);
                   _controller.onStepRevealed(index);
                 },
                 itemBuilder: (context, index) {
+                  final stepError = _stepLoadErrors[index];
+                  if (stepError != null) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.gradientFor(index),
+                      ),
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text(
+                                'Could not load this step',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                stepError,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.7),
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              FilledButton(
+                                onPressed: () => _retryStep(index),
+                                child: const Text('Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  if (_isStepLoading(index)) {
+                    return Container(
+                      decoration: BoxDecoration(
+                        gradient: AppTheme.gradientFor(index),
+                      ),
+                      child: const Center(child: CircularProgressIndicator()),
+                    );
+                  }
                   final step = steps[index];
                   final immersiveShort = isImmersiveShortStep(step);
                   return Container(
@@ -160,6 +354,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                             index: index,
                             controller: _controller,
                             onAdvance: _advance,
+                            chapterId: widget.chapterId,
                           )
                         : SafeArea(
                             child: StepRenderer(
@@ -167,6 +362,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                               index: index,
                               controller: _controller,
                               onAdvance: _advance,
+                              chapterId: widget.chapterId,
                             ),
                           ),
                   );
@@ -174,7 +370,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
               ),
             ),
             _TopBar(
-              lesson: widget.lesson,
+              lesson: _lesson,
               currentIndex: _currentIndex,
               total: steps.length,
               onClose: () => context.pop(),

@@ -1,0 +1,185 @@
+import '../utils/json_coerce.dart';
+
+/// Builds [GraphPlotterWidget] params from Phase-1 backend interaction content.
+///
+/// Backend can send either full `params` OR a simplified shape:
+/// ```json
+/// { "equation": "A * sin(B * x)", "variables": ["A","B"], "ranges": {...} }
+/// ```
+/// Physics projectile:
+/// ```json
+/// {
+///   "interaction_kind": "physics_projectile",
+///   "variables": ["theta", "v"],
+///   "ranges": { "theta": [15, 75], "v": [10, 30], "g": [9.8, 9.8] }
+/// }
+/// ```
+class InteractionParamsBuilder {
+  InteractionParamsBuilder._();
+
+  static Map<String, dynamic> build(Map<String, dynamic> content) {
+    final existing = content['params'];
+    if (existing is Map && existing.isNotEmpty) {
+      return _normalize(Map<String, dynamic>.from(existing));
+    }
+
+    final kind = jsonStringOr(content['interaction_kind']).toLowerCase();
+    if (kind.contains('projectile') || kind == 'physics_graph') {
+      return _projectileParams(content);
+    }
+
+    final equation = jsonString(content['equation']) ??
+        jsonString(content['function']);
+    if (equation != null && equation.isNotEmpty) {
+      return _cartesianFromEquation(content, equation);
+    }
+
+    final equations = content['equations'];
+    if (equations is Map) {
+      return _parametricFromEquations(content, equations);
+    }
+
+    return const {};
+  }
+
+  static Map<String, dynamic> _cartesianFromEquation(
+    Map<String, dynamic> content,
+    String equation,
+  ) {
+    final variables = _readVariables(content);
+    final ranges = _readRanges(content, variables);
+    final xRange = _readRangePair(content['xRange'], const [-6.28, 6.28]);
+    final yRange = _readRangePair(content['yRange'], const [-2, 2]);
+
+    return _normalize({
+      'mode': 'cartesian',
+      'function': equation,
+      'label': jsonString(content['label']) ?? 'f(x)',
+      'variables': variables,
+      'ranges': ranges,
+      'xRange': xRange,
+      'yRange': yRange,
+      'variable_labels': content['variable_labels'],
+      'variable_units': content['variable_units'],
+    });
+  }
+
+  static Map<String, dynamic> _parametricFromEquations(
+    Map<String, dynamic> content,
+    Map equations,
+  ) {
+    final variables = _readVariables(content);
+    final ranges = _readRanges(content, variables);
+    final tRange = _readRangePair(
+      content['parameter_range'] ?? content['t_range'],
+      const [0, 4],
+    );
+
+    return _normalize({
+      'mode': 'parametric',
+      'parameter': jsonStringOr(content['parameter'], 't'),
+      'parameter_range': tRange,
+      'x_function': jsonFormulaString(equations['x']),
+      'y_function': jsonFormulaString(equations['y']),
+      'variables': variables,
+      'ranges': ranges,
+      'xRange': _readRangePair(content['xRange'], const [0, 80]),
+      'yRange': _readRangePair(content['yRange'], const [0, 25]),
+      'variable_labels': content['variable_labels'] ??
+          const {'theta': 'θ', 't': 't', 'v': 'v', 'g': 'g'},
+      'variable_units': content['variable_units'] ??
+          const {'theta': '°', 'v': 'm/s', 'g': 'm/s²'},
+    });
+  }
+
+  static Map<String, dynamic> _projectileParams(Map<String, dynamic> content) {
+    final variables = List<String>.from(_readVariables(content));
+    if (!variables.contains('g')) {
+      variables.add('g');
+    }
+    final ranges = _readRanges(content, variables);
+    ranges.putIfAbsent('g', () => [9.8, 9.8]);
+    ranges.putIfAbsent('theta', () => [15, 75]);
+    ranges.putIfAbsent('v', () => [10, 30]);
+
+    return _normalize({
+      'mode': 'parametric',
+      'parameter': 't',
+      'parameter_range': _readRangePair(content['parameter_range'], const [0, 5]),
+      'x_function': jsonString(content['x_equation']) ??
+          'v * cos(deg(theta)) * t',
+      'y_function': jsonString(content['y_equation']) ??
+          'v * sin(deg(theta)) * t - 0.5 * g * t * t',
+      'variables': variables,
+      'ranges': ranges,
+      'xRange': _readRangePair(content['xRange'], const [0, 80]),
+      'yRange': _readRangePair(content['yRange'], const [0, 25]),
+      'variable_labels': content['variable_labels'] ??
+          const {'theta': 'θ', 'v': 'v', 'g': 'g', 't': 't'},
+      'variable_units': content['variable_units'] ??
+          const {'theta': '°', 'v': 'm/s', 'g': 'm/s²'},
+    });
+  }
+
+  static List<String> _readVariables(Map<String, dynamic> content) {
+    final fromList = (content['variables'] as List?)
+        ?.map((e) => e.toString())
+        .where((v) => v.isNotEmpty && v != 'x' && v != 't')
+        .toList();
+    if (fromList != null && fromList.isNotEmpty) return fromList;
+
+    final ranges = content['ranges'];
+    if (ranges is Map) {
+      return ranges.keys.map((e) => e.toString()).toList();
+    }
+    return const [];
+  }
+
+  static Map<String, List<double>> _readRanges(
+    Map<String, dynamic> content,
+    List<String> variables,
+  ) {
+    final raw = (content['ranges'] as Map?) ?? const {};
+    final out = <String, List<double>>{};
+    for (final v in variables) {
+      final r = (raw[v] as List?)?.map((e) => (e as num).toDouble()).toList();
+      out[v] = (r != null && r.length == 2) ? r : _defaultRange(v);
+    }
+    return out;
+  }
+
+  static List<double> _defaultRange(String variable) {
+    switch (variable) {
+      case 'theta':
+        return [15, 75];
+      case 'v':
+        return [10, 30];
+      case 'g':
+        return [9.8, 9.8];
+      case 'A':
+        return [0.5, 2];
+      case 'B':
+        return [1, 3];
+      case 'C':
+        return [-3.14, 3.14];
+      default:
+        return [-5, 5];
+    }
+  }
+
+  static List<double> _readRangePair(dynamic raw, List<double> fallback) {
+    if (raw is List && raw.length >= 2) {
+      return [raw[0].toDouble(), raw[1].toDouble()];
+    }
+    return fallback;
+  }
+
+  static Map<String, dynamic> _normalize(Map<String, dynamic> params) {
+    final mode = jsonStringOr(params['mode'], 'cartesian');
+    params['mode'] = mode;
+    if (!params.containsKey('yRange') && params['xRange'] is List) {
+      params['yRange'] = params['xRange'];
+    }
+    return params;
+  }
+}

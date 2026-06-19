@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "164636787051",
+    "project_id": "eazyconcepts",
+    "storage_bucket": "eazyconcepts.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:164636787051:android:86b849ab33dcb6042e4c2e",
+        "android_client_info": {
+          "package_name": "com.eazylearning.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "164636787051-aus3tolmpp644vpua8h7qb4mpqdm83oa.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.eazylearning.app",
+            "certificate_hash": "9af162b787d25eee5b48d4407a9306daaba93a41"
+          }
+        },
+        {
+          "client_id": "164636787051-ouf1avt9ddg1o66q5i8f02f1ukjdc143.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAH69wUXCpfId1ulUpAiriizx5k1F847mg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "164636787051-ouf1avt9ddg1o66q5i8f02f1ukjdc143.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

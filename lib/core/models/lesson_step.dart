@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../utils/json_coerce.dart';
 import '../utils/youtube_video.dart';
 
 /// The kind of content a step renders. Lessons follow this canonical order:
@@ -135,6 +136,7 @@ class VideoStep extends LessonStep {
     this.caption,
     this.youtubeId,
     this.youtubeUrl,
+    this.videoUrl,
     this.format = 'video',
     this.asset,
     this.haptic,
@@ -149,6 +151,9 @@ class VideoStep extends LessonStep {
 
   /// Optional full URL — use for Shorts: `https://youtube.com/shorts/ID`.
   final String? youtubeUrl;
+
+  /// Optional CDN mp4 from API `video` step type.
+  final String? videoUrl;
 
   /// `video` (default, 16:9) or `short` (9:16 vertical).
   final String format;
@@ -176,6 +181,7 @@ class VideoStep extends LessonStep {
       caption: c['caption'] as String?,
       youtubeId: c['youtube_id'] as String?,
       youtubeUrl: c['youtube_url'] as String?,
+      videoUrl: c['video_url'] as String? ?? c['url'] as String?,
       format: (c['format'] as String?) ?? 'video',
       asset: c['asset'] as String?,
       haptic: c['haptic'] as String?,
@@ -283,13 +289,13 @@ class QuizQuestion {
 
   factory QuizQuestion.fromJson(Map<String, dynamic> c) {
     return QuizQuestion(
-      question: (c['question'] as String?) ?? '',
-      answer: (c['answer'] as num?)?.toDouble() ?? 0.0,
-      tolerance: (c['tolerance'] as num?)?.toDouble() ?? 0.0,
-      inputType: (c['input_type'] as String?) ?? 'number_pad',
+      question: jsonStringOr(c['question']),
+      answer: jsonDouble(c['answer']) ?? 0.0,
+      tolerance: jsonDouble(c['tolerance']) ?? 0.0,
+      inputType: jsonStringOr(c['input_type'], 'number_pad'),
       choices:
           (c['choices'] as List?)?.map((e) => e.toString()).toList() ?? const [],
-      hint: c['hint'] as String?,
+      hint: jsonString(c['hint']),
     );
   }
 }

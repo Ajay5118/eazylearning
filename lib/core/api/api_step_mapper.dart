@@ -1,0 +1,265 @@
+import 'dart:convert';
+
+import '../models/lesson_step.dart';
+import '../utils/json_coerce.dart';
+import 'interaction_params_builder.dart';
+
+/// Maps EazyConcepts API step payloads to app [LessonStep] models.
+class ApiStepMapper {
+  ApiStepMapper._();
+
+  static LessonStep placeholderFromStub({
+    required int order,
+    required String stepType,
+    required String unlock,
+  }) {
+    final unlockCondition = _unlock(unlock);
+    final type = _normalizeType(stepType);
+
+    switch (type) {
+      case StepType.theory:
+        return TheoryStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          title: 'Loading…',
+          body: '',
+        );
+      case StepType.video:
+        return VideoStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          title: '',
+        );
+      case StepType.equation:
+        return EquationStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          equation: '',
+        );
+      case StepType.interaction:
+        return InteractionStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          widgetName: 'PlaceholderInteraction',
+          params: const {},
+        );
+      case StepType.quiz:
+        return QuizStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          questions: const [],
+        );
+      case StepType.summary:
+        return SummaryStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          keyTakeaway: '',
+        );
+      default:
+        return UnknownStep(stepNumber: order, unlockCondition: unlockCondition);
+    }
+  }
+
+  static Map<String, dynamic> _parseContent(dynamic raw) {
+    if (raw is Map) {
+      return Map<String, dynamic>.from(raw);
+    }
+    if (raw is String && raw.isNotEmpty) {
+      try {
+        if (raw.startsWith('{')) {
+          final decoded = jsonDecode(raw);
+          if (decoded is Map) {
+            return Map<String, dynamic>.from(decoded);
+          }
+        }
+      } catch (_) {}
+    }
+    return const {};
+  }
+
+  static LessonStep fromApiStep(Map<String, dynamic> json) {
+    final order = jsonInt(json['order']) ??
+        jsonInt(json['step_number']) ??
+        1;
+    final stepType = jsonStringOr(json['step_type'], 'theory');
+    final unlock = jsonStringOr(json['unlock_condition'], 'scroll');
+    final content = _parseContent(json['content']);
+
+    return _fromContent(
+      order: order,
+      stepType: stepType,
+      unlock: unlock,
+      content: content,
+    );
+  }
+
+  static LessonStep _fromContent({
+    required int order,
+    required String stepType,
+    required String unlock,
+    required Map<String, dynamic> content,
+  }) {
+    final unlockCondition = _unlock(unlock);
+    final type = _normalizeType(stepType);
+
+    switch (type) {
+      case StepType.theory:
+      case StepType.visual:
+        if (stepType == 'image') {
+          return TheoryStep(
+            stepNumber: order,
+            unlockCondition: unlockCondition,
+            title: jsonStringOr(content['caption']),
+            body: jsonStringOr(content['alt']),
+            image: jsonString(content['url']),
+            haptic: jsonString(content['haptic']),
+            sound: jsonString(content['sound']),
+          );
+        }
+        return TheoryStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          title: jsonStringOr(content['title']),
+          body: jsonStringOr(content['body']),
+          points: (content['points'] as List?)?.map((e) => e.toString()).toList() ??
+              const [],
+          image: jsonString(content['image']) ?? jsonString(content['url']),
+          haptic: jsonString(content['haptic']),
+          sound: jsonString(content['sound']),
+        );
+
+      case StepType.video:
+        final url = jsonString(content['youtube_url']);
+        final format = jsonString(content['format']);
+        final isShort = stepType == 'youtube' &&
+            (format == 'short' || (url?.contains('/shorts/') ?? false));
+        return VideoStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          title: jsonStringOr(content['title']),
+          caption: jsonString(content['caption']),
+          youtubeId: jsonString(content['youtube_id']),
+          youtubeUrl: url,
+          videoUrl: jsonString(content['url']),
+          format: isShort ? 'short' : (format ?? 'video'),
+          haptic: jsonString(content['haptic']),
+          sound: jsonString(content['sound']),
+        );
+
+      case StepType.equation:
+        return EquationStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          equation: jsonStringOr(content['equation']),
+          latex: jsonString(content['latex']),
+          animation: jsonStringOr(content['animation'], 'token_by_token'),
+          caption: jsonString(content['caption']),
+          haptic: jsonString(content['haptic']),
+          sound: jsonString(content['sound']),
+        );
+
+      case StepType.interaction:
+        final params = InteractionParamsBuilder.build(content);
+        return InteractionStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          widgetName: _mapWidget(content['widget'], params),
+          params: params,
+          caption: jsonString(content['caption']),
+          haptic: jsonString(content['haptic']),
+          sound: jsonString(content['sound']),
+        );
+
+      case StepType.quiz:
+        final questions = (content['questions'] as List?) ?? const [];
+        return QuizStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          questions: questions
+              .whereType<Map>()
+              .map((e) => QuizQuestion.fromJson(Map<String, dynamic>.from(e)))
+              .toList(),
+          hapticCorrect: jsonString(content['haptic_correct']),
+          hapticWrong: jsonString(content['haptic_wrong']),
+          soundCorrect: jsonString(content['sound_correct']),
+          soundWrong: jsonString(content['sound_wrong']),
+        );
+
+      case StepType.summary:
+        return SummaryStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          keyTakeaway: jsonStringOr(content['key_takeaway']),
+          points: (content['points'] as List?)?.map((e) => e.toString()).toList() ??
+              const [],
+          nextLessonId: jsonString(content['next_lesson_id']),
+          haptic: jsonString(content['haptic']),
+          sound: jsonString(content['sound']),
+        );
+
+      default:
+        return UnknownStep(stepNumber: order, unlockCondition: unlockCondition);
+    }
+  }
+
+  static StepType _normalizeType(String raw) {
+    switch (raw) {
+      case 'theory':
+      case 'image':
+        return StepType.theory;
+      case 'video':
+      case 'youtube':
+        return StepType.video;
+      case 'equation':
+        return StepType.equation;
+      case 'interaction':
+        return StepType.interaction;
+      case 'quiz':
+        return StepType.quiz;
+      case 'summary':
+        return StepType.summary;
+      default:
+        return StepType.unknown;
+    }
+  }
+
+  static UnlockCondition _unlock(String raw) {
+    switch (raw) {
+      case 'interact':
+        return UnlockCondition.interact;
+      case 'answer_correct':
+        return UnlockCondition.answerCorrect;
+      case 'scroll':
+      default:
+        return UnlockCondition.scroll;
+    }
+  }
+
+  static String _mapWidget(dynamic name, Map<String, dynamic> params) {
+    final key = jsonString(name);
+    if (key == null || key.isEmpty) {
+      // Phase 1: equation / parametric content → graph widget.
+      if (params.isNotEmpty) return 'GraphPlotterWidget';
+      return 'PlaceholderInteraction';
+    }
+    const map = {
+      'GraphPlotterWidget': 'GraphPlotterWidget',
+      'graph_plotter': 'GraphPlotterWidget',
+      'graph_2d': 'GraphPlotterWidget',
+      'math_graph': 'GraphPlotterWidget',
+      'equation_graph': 'GraphPlotterWidget',
+      'sin_wave': 'GraphPlotterWidget',
+      'physics_graph': 'GraphPlotterWidget',
+      'physics_projectile': 'GraphPlotterWidget',
+      'projectile': 'GraphPlotterWidget',
+      'DualSliderWidget': 'DualSliderWidget',
+      'dual_slider': 'DualSliderWidget',
+      'number_line': 'GraphPlotterWidget',
+      'ProjectileSimulator': 'GraphPlotterWidget',
+      'FractionVisualizer': 'FractionVisualizer',
+      'CylinderExplorer3D': 'CylinderExplorer3D',
+      'DraggableBlocksWidget': 'DraggableBlocksWidget',
+    };
+    return map[key] ?? key;
+  }
+}

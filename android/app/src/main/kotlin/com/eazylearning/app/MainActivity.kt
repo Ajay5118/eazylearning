@@ -1,4 +1,4 @@
-package com.example.eazylearning
+package com.eazylearning.app
 
 import io.flutter.embedding.android.FlutterActivity
 

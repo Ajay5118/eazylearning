@@ -35,6 +35,7 @@ class _VideoStepViewState extends State<VideoStepView> {
   void initState() {
     super.initState();
     final ref = step.youtube;
+    final cdn = step.videoUrl;
     if (ref != null) {
       _yt = YoutubePlayerController.fromVideoId(
         videoId: ref.videoId,
@@ -45,6 +46,8 @@ class _VideoStepViewState extends State<VideoStepView> {
           origin: 'https://www.youtube-nocookie.com',
         ),
       )..listen(_onPlayerEvent);
+    } else if (cdn != null && cdn.isNotEmpty) {
+      _started = false;
     }
   }
 
@@ -64,6 +67,15 @@ class _VideoStepViewState extends State<VideoStepView> {
 
   void _markWatched() {
     if (!widget.satisfied) widget.onInteracted();
+  }
+
+  Future<void> _openCdnVideo() async {
+    final uri = Uri.tryParse(step.videoUrl ?? '');
+    if (uri == null) return;
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      _markWatched();
+    }
   }
 
   Future<void> _openExternal() async {
@@ -131,6 +143,12 @@ class _VideoStepViewState extends State<VideoStepView> {
               onPressed: _openExternal,
               icon: const Icon(Icons.open_in_new_rounded, size: 18),
               label: const Text('Open in YouTube'),
+            ),
+          ] else if (step.videoUrl != null && step.videoUrl!.isNotEmpty) ...[
+            FilledButton.icon(
+              onPressed: _openCdnVideo,
+              icon: const Icon(Icons.play_circle_outline_rounded),
+              label: const Text('Play lesson video'),
             ),
           ] else if (asset != null && asset.isNotEmpty) ...[
             GestureDetector(

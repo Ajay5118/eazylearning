@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
+import '../../core/config/app_config.dart';
 import '../../core/models/chapter.dart';
-import '../../core/models/module.dart';
 import '../../core/models/subject.dart';
 import '../../core/providers/providers.dart';
 import '../../core/services/progress_service.dart';
@@ -17,20 +17,53 @@ import '../../widgets/browse/lesson_path_painter.dart';
 /// Candy Crush-style chapter path: vertical rhombus nodes on a gold-orange
 /// gradient, with active (purple), locked (cream), and complete states.
 class ChaptersScreen extends ConsumerWidget {
-  const ChaptersScreen({super.key, required this.moduleId});
+  const ChaptersScreen({super.key, this.moduleId, this.subjectId})
+      : assert(moduleId != null || subjectId != null);
 
-  final String moduleId;
+  final String? moduleId;
+  final String? subjectId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(progressRefreshProvider);
     final gradeBand = ref.watch(settingsProvider.select((s) => s.gradeBand));
-    final moduleAsync = ref.watch(moduleProvider(moduleId));
-    final catalog = ref.watch(catalogProvider);
     final progress = ref.watch(progressServiceProvider);
 
+    if (subjectId != null) {
+      final chaptersAsync = ref.watch(chaptersForSubjectProvider(subjectId!));
+      final subjectAsync = ref.watch(subjectProvider(subjectId!));
+
+      return Scaffold(
+        extendBodyBehindAppBar: true,
+        body: chaptersAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) => Center(child: Text('Error: $e')),
+          data: (chapters) => _buildChapterPath(
+            context: context,
+            chapters: AppConfig.useRemoteApi
+                ? chapters
+                : chapters
+                    .where((c) =>
+                        c.lessons.any((l) => gradeInBand(l.grade, gradeBand)))
+                    .toList(),
+            progress: progress,
+            gradeBand: gradeBand,
+            headerTitle: subjectAsync.maybeWhen(
+              data: (s) => s.title,
+              orElse: () => 'Chapters',
+            ),
+            headerSubtitle: 'CHAPTERS',
+            moduleIndex: 1,
+          ),
+        ),
+      );
+    }
+
+    final moduleAsync = ref.watch(moduleProvider(moduleId!));
+    final catalog = ref.watch(catalogProvider);
+
     final moduleIndex = catalog.maybeWhen(
-      data: (subjects) => _moduleNumber(subjects, moduleId),
+      data: (subjects) => _moduleNumber(subjects, moduleId!),
       orElse: () => 1,
     );
 
@@ -43,77 +76,99 @@ class ChaptersScreen extends ConsumerWidget {
           if (module == null) {
             return const Center(child: Text('Module not found'));
           }
-          final chapters = module.chapters
-              .where((c) =>
-                  c.lessons.any((l) => gradeInBand(l.grade, gradeBand)))
-              .toList();
+          final chapters = AppConfig.useRemoteApi
+              ? module.chapters
+              : module.chapters
+                  .where((c) =>
+                      c.lessons.any((l) => gradeInBand(l.grade, gradeBand)))
+                  .toList();
 
-          return Stack(
-            children: [
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(gradient: AppColors.cardGradient),
-                ),
-              ),
-              Positioned.fill(
-                child: CustomPaint(painter: ChapterMandalaPainter()),
-              ),
-              SafeArea(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _ModuleHeader(
-                      moduleIndex: moduleIndex,
-                      module: module,
-                      onBack: () => context.pop(),
-                    ),
-                    Expanded(
-                      child: chapters.isEmpty
-                          ? const _EmptyBand()
-                          : ListView.builder(
-                              padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
-                              itemCount: chapters.length * 2 - 1,
-                              itemBuilder: (context, i) {
-                                if (i.isOdd) {
-                                  final above = (i - 1) ~/ 2;
-                                  return CurvedPathConnector(
-                                    fromLeft: above.isEven,
-                                    active: _chapterComplete(
-                                            chapters[above], progress, gradeBand) ||
-                                        _isActiveChapter(
-                                            above, chapters, progress, gradeBand),
-                                    height: 52,
-                                  );
-                                }
-                                final index = i ~/ 2;
-                                final chapter = chapters[index];
-                                final unlocked = _isChapterUnlocked(
-                                    index, chapters, progress, gradeBand);
-                                final complete =
-                                    _chapterComplete(chapter, progress, gradeBand);
-                                final active = _isActiveChapter(
-                                    index, chapters, progress, gradeBand);
-
-                                return _ChapterRhombus(
-                                  chapter: chapter,
-                                  unlocked: unlocked,
-                                  complete: complete,
-                                  active: active,
-                                  onTap: unlocked
-                                      ? () => context
-                                          .push('/chapter/${chapter.id}')
-                                      : null,
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          return _buildChapterPath(
+            context: context,
+            chapters: chapters,
+            progress: progress,
+            gradeBand: gradeBand,
+            headerTitle: module.title,
+            headerSubtitle: 'MODULE $moduleIndex',
+            moduleIndex: moduleIndex,
           );
         },
       ),
+    );
+  }
+
+  Widget _buildChapterPath({
+    required BuildContext context,
+    required List<Chapter> chapters,
+    required ProgressService progress,
+    required String gradeBand,
+    required String headerTitle,
+    required String headerSubtitle,
+    required int moduleIndex,
+  }) {
+    return Stack(
+      children: [
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(gradient: AppColors.cardGradient),
+          ),
+        ),
+        Positioned.fill(
+          child: CustomPaint(painter: ChapterMandalaPainter()),
+        ),
+        SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ModuleHeader(
+                moduleIndex: moduleIndex,
+                moduleTitle: headerTitle,
+                subtitle: headerSubtitle,
+                onBack: () => context.pop(),
+              ),
+              Expanded(
+                child: chapters.isEmpty
+                    ? const _EmptyBand()
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(24, 8, 24, 40),
+                        itemCount: chapters.length * 2 - 1,
+                        itemBuilder: (context, i) {
+                          if (i.isOdd) {
+                            final above = (i - 1) ~/ 2;
+                            return CurvedPathConnector(
+                              fromLeft: above.isEven,
+                              active: _chapterComplete(
+                                      chapters[above], progress, gradeBand) ||
+                                  _isActiveChapter(
+                                      above, chapters, progress, gradeBand),
+                              height: 52,
+                            );
+                          }
+                          final index = i ~/ 2;
+                          final chapter = chapters[index];
+                          final unlocked = _isChapterUnlocked(
+                              index, chapters, progress, gradeBand);
+                          final complete =
+                              _chapterComplete(chapter, progress, gradeBand);
+                          final active = _isActiveChapter(
+                              index, chapters, progress, gradeBand);
+
+                          return _ChapterRhombus(
+                            chapter: chapter,
+                            unlocked: unlocked,
+                            complete: complete,
+                            active: active,
+                            onTap: unlocked
+                                ? () => context.push('/chapter/${chapter.id}')
+                                : null,
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -177,12 +232,14 @@ class ChaptersScreen extends ConsumerWidget {
 class _ModuleHeader extends StatelessWidget {
   const _ModuleHeader({
     required this.moduleIndex,
-    required this.module,
+    required this.moduleTitle,
+    required this.subtitle,
     required this.onBack,
   });
 
   final int moduleIndex;
-  final Module module;
+  final String moduleTitle;
+  final String subtitle;
   final VoidCallback onBack;
 
   static const _serif = TextStyle(
@@ -244,7 +301,7 @@ class _ModuleHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'MODULE $moduleIndex',
+                  subtitle,
                   style: _serif.copyWith(
                     fontSize: 13,
                     letterSpacing: 1.4,
@@ -254,7 +311,7 @@ class _ModuleHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  module.title.toUpperCase(),
+                  moduleTitle.toUpperCase(),
                   style: _serif.copyWith(
                     fontSize: 22,
                     height: 1.15,

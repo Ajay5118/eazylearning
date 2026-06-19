@@ -200,6 +200,10 @@ class _Parser {
         return math.log(arg);
       case 'exp':
         return math.exp(arg);
+      case 'deg':
+        return arg * math.pi / 180;
+      case 'rad':
+        return arg;
       default:
         throw FormatException('unknown function $name');
     }

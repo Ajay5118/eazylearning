@@ -62,7 +62,6 @@ class AuthShell extends StatelessWidget {
                             width: 72,
                             height: 72,
                             decoration: BoxDecoration(
-                              gradient: AppColors.buttonGradient,
                               borderRadius: BorderRadius.circular(20),
                               boxShadow: [
                                 BoxShadow(
@@ -73,13 +72,13 @@ class AuthShell extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            alignment: Alignment.center,
-                            child: const Text(
-                              'EL',
-                              style: TextStyle(
-                                fontSize: 28,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(20),
+                              child: Image.asset(
+                                'assets/img/icon.png',
+                                width: 72,
+                                height: 72,
+                                fit: BoxFit.cover,
                               ),
                             ),
                           ),

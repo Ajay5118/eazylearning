@@ -11,12 +11,14 @@ class SummaryStepView extends StatelessWidget {
   const SummaryStepView({
     super.key,
     required this.step,
+    this.chapterId,
     this.onNext,
     this.stars,
     this.score,
   });
 
   final SummaryStep step;
+  final String? chapterId;
   final VoidCallback? onNext;
   final int? stars;
   final double? score;
@@ -86,8 +88,14 @@ class SummaryStepView extends StatelessWidget {
             SizedBox(
               width: 260,
               child: FilledButton(
-                onPressed: () =>
-                    context.pushReplacement('/lesson/${step.nextLessonId}'),
+                onPressed: () {
+                  final chapterQuery = chapterId != null
+                      ? '?chapterId=$chapterId'
+                      : '';
+                  context.pushReplacement(
+                    '/lesson/${step.nextLessonId}$chapterQuery',
+                  );
+                },
                 style: FilledButton.styleFrom(backgroundColor: AppTheme.accent),
                 child: const Text('Next lesson  →'),
               ),
@@ -96,8 +104,14 @@ class SummaryStepView extends StatelessWidget {
           SizedBox(
             width: 260,
             child: OutlinedButton(
-              onPressed: () => context.go('/home'),
-              child: const Text('Back to home'),
+              onPressed: () {
+                if (chapterId != null) {
+                  context.go('/chapter/$chapterId');
+                } else {
+                  context.go('/home');
+                }
+              },
+              child: Text(chapterId != null ? 'Back to lessons' : 'Back to home'),
             ),
           ),
         ],

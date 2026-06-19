@@ -20,12 +20,14 @@ class StepRenderer extends StatelessWidget {
     required this.index,
     required this.controller,
     this.onAdvance,
+    this.chapterId,
   });
 
   final LessonStep step;
   final int index;
   final UnlockController controller;
   final VoidCallback? onAdvance;
+  final String? chapterId;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +60,7 @@ class StepRenderer extends StatelessWidget {
       case StepType.summary:
         return SummaryStepView(
           step: step as SummaryStep,
+          chapterId: chapterId,
           onNext: onAdvance,
           stars: controller.progress.completed ? controller.progress.stars : null,
           score: controller.progress.completed ? controller.progress.score : null,

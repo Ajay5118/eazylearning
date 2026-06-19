@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
+import '../../core/utils/json_coerce.dart';
 
 /// Drag number blocks into the basket to combine them. The running total
 /// animates as blocks are added (addition) or removed.
@@ -30,7 +31,7 @@ class DraggableBlocksWidget extends StatefulWidget {
             const [1, 2, 3, 4, 5];
     return DraggableBlocksWidget(
       blocks: blocks,
-      operation: (params['operation'] as String?) ?? 'add',
+      operation: jsonStringOr(params['operation'], 'add'),
       onInteracted: onInteracted,
       onUnitTick: onUnitTick,
     );

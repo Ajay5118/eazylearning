@@ -26,6 +26,9 @@ abstract class ContentService {
   /// Look up a module by id across the whole catalog.
   Future<Module?> findModule(String moduleId);
 
+  /// Look up chapters for a subject (API: no module layer).
+  Future<List<Chapter>> loadChaptersForSubject(String subjectId);
+
   /// Look up a chapter by id across the whole catalog.
   Future<Chapter?> findChapter(String chapterId);
 }
@@ -141,6 +144,12 @@ class JsonContentService implements ContentService {
       }
     }
     return null;
+  }
+
+  @override
+  Future<List<Chapter>> loadChaptersForSubject(String subjectId) async {
+    final subject = await loadSubject(subjectId);
+    return subject.modules.expand((m) => m.chapters).toList();
   }
 
   /// Find which chapter a lesson belongs to (used for "next lesson" sequencing

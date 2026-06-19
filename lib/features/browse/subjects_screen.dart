@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
+import '../../core/config/app_config.dart';
 import '../../core/models/subject.dart';
 import '../../core/providers/providers.dart';
 import '../../core/utils/grade_band.dart';
@@ -44,6 +45,7 @@ class SubjectsScreen extends ConsumerWidget {
                   subject: s,
                   lessonsInBand: _countInBand(s, band),
                   onTap: () => context.push('/subject/${s.id}'),
+                  showModuleCount: !AppConfig.useRemoteApi,
                 ),
             ],
           ),
@@ -53,11 +55,13 @@ class SubjectsScreen extends ConsumerWidget {
   }
 
   int _countInBand(Subject s, String band) {
-    return s.modules
+    final fromModules = s.modules
         .expand((m) => m.chapters)
         .expand((c) => c.lessons)
         .where((l) => gradeInBand(l.grade, band))
         .length;
+    if (fromModules > 0) return fromModules;
+    return s.chapterCount ?? 0;
   }
 }
 
@@ -86,10 +90,12 @@ class _SubjectCard extends StatelessWidget {
     required this.subject,
     required this.lessonsInBand,
     required this.onTap,
+    this.showModuleCount = true,
   });
   final Subject subject;
   final int lessonsInBand;
   final VoidCallback onTap;
+  final bool showModuleCount;
 
   @override
   Widget build(BuildContext context) {
@@ -151,8 +157,10 @@ class _SubjectCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '${subject.modules.length} modules · '
-                          '$lessonsInBand lessons in your grade',
+                          showModuleCount
+                              ? '${subject.modules.length} modules · '
+                                  '$lessonsInBand lessons in your grade'
+                              : '${subject.chapterCount ?? lessonsInBand} chapters',
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.72),
                           ),

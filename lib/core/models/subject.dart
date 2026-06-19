@@ -9,12 +9,16 @@ class Subject {
     required this.title,
     required this.modules,
     this.icon = 'book',
+    this.chapterCount,
   });
 
   final String id;
   final String title;
   final String icon;
   final List<Module> modules;
+
+  /// From API summary when modules are not loaded yet.
+  final int? chapterCount;
 
   factory Subject.fromJson(Map<String, dynamic> json) {
     final rawModules = (json['modules'] as List?) ?? const [];
@@ -30,12 +34,13 @@ class Subject {
     );
   }
 
-  Subject copyWith({String? title, String? icon, List<Module>? modules}) {
+  Subject copyWith({String? title, String? icon, List<Module>? modules, int? chapterCount}) {
     return Subject(
       id: id,
       title: title ?? this.title,
       icon: icon ?? this.icon,
       modules: modules ?? this.modules,
+      chapterCount: chapterCount ?? this.chapterCount,
     );
   }
 

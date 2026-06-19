@@ -31,8 +31,8 @@ class ProgressService {
   Future<void> setHapticEnabled(bool value) =>
       _settings.put('hapticEnabled', value);
 
-  /// Selected grade used to filter content. Default "8".
-  String get gradeBand => _settings.get('gradeBand', defaultValue: '8') as String;
+  /// Selected grade used to filter content. Default Class 10.
+  String get gradeBand => _settings.get('gradeBand', defaultValue: '10') as String;
   Future<void> setGradeBand(String value) => _settings.put('gradeBand', value);
 
   /// Parse the band into an inclusive [min, max] grade range.

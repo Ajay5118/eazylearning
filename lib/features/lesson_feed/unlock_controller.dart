@@ -6,6 +6,7 @@ import '../../core/models/lesson_step.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/services/haptic_service.dart';
 import '../../core/services/progress_service.dart';
+import '../../core/services/remote_progress_sync.dart';
 
 /// Drives a single lesson's vertical feed:
 ///  - tracks which steps have satisfied their unlock condition
@@ -20,12 +21,12 @@ class UnlockController extends ChangeNotifier {
     required ProgressService progress,
     required AudioService audio,
     required HapticService haptic,
+    RemoteProgressSync? remoteSync,
   })  : _progress = progress,
         _audio = audio,
-        _haptic = haptic {
+        _haptic = haptic,
+        _remoteSync = remoteSync {
     _state = _progress.getLessonProgress(lesson.id);
-    // Re-satisfy steps the student previously cleared so resume works.
-    // `completedSteps` (positive entries) holds only *satisfied* step numbers.
     for (final s in lesson.steps) {
       final idx = _indexOf(s.stepNumber);
       if (_state.completedSteps.contains(s.stepNumber)) _satisfied.add(idx);
@@ -41,25 +42,34 @@ class UnlockController extends ChangeNotifier {
     }
   }
 
-  final Lesson lesson;
+  Lesson lesson;
   final ProgressService _progress;
   final AudioService _audio;
   final HapticService _haptic;
+  final RemoteProgressSync? _remoteSync;
 
   final Set<int> _satisfied = {};
   late LessonProgress _state;
+  final Map<int, DateTime> _stepEnteredAt = {};
 
   LessonProgress get progress => _state;
 
   List<LessonStep> get steps => lesson.steps;
+
+  void updateLesson(Lesson updated) {
+    lesson = updated;
+    notifyListeners();
+  }
+
+  void markStepEntered(int index) {
+    _stepEnteredAt[index] = DateTime.now();
+  }
 
   int _indexOf(int stepNumber) =>
       lesson.steps.indexWhere((s) => s.stepNumber == stepNumber);
 
   bool isSatisfied(int index) => _satisfied.contains(index);
 
-  /// The furthest index reachable: the length of the satisfied prefix.
-  /// Steps `0..frontier` (inclusive) are accessible; the rest are locked.
   int get frontier {
     var i = 0;
     while (i < steps.length && _satisfied.contains(i)) {
@@ -73,20 +83,19 @@ class UnlockController extends ChangeNotifier {
   bool get isFinished =>
       _satisfied.length >= steps.length || _state.completed;
 
-  /// Called when a step scrolls fully into view. Auto-satisfies scroll-gated
-  /// steps and plays their reveal feedback.
   Future<void> onStepRevealed(int index) async {
     if (index < 0 || index >= steps.length) return;
     final step = steps[index];
+    markStepEntered(index);
 
     _haptic.fire(_revealHaptic(step));
     _audio.play(_revealSound(step));
 
     if (step.unlockCondition == UnlockCondition.scroll) {
-      await _satisfy(index, step);
+      await _satisfy(index, step, completed: true);
     } else {
-      // Record that the student reached this step (not yet satisfied).
       _state = await _progress.markStepReached(lesson.id, step.stepNumber);
+      await _syncStep(step, completed: false);
     }
 
     if (index >= steps.length - 1) {
@@ -95,28 +104,34 @@ class UnlockController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Called by interaction widgets once the student has meaningfully engaged.
   Future<void> onInteracted(int index) async {
     final step = steps[index];
     if (step.unlockCondition != UnlockCondition.interact) return;
     if (_satisfied.contains(index)) return;
-    await _satisfy(index, step);
+    await _satisfy(index, step, completed: true);
     notifyListeners();
   }
 
-  /// Tracks which question indices have been resolved (correct or hinted)
-  /// per quiz step index, so a quiz set unlocks only when all are resolved.
   final Map<int, Set<int>> _quizResolved = {};
 
   bool isQuestionResolved(int index, int questionIndex) =>
       _quizResolved[index]?.contains(questionIndex) ?? false;
 
-  /// Answer one question of a quiz step. Returns whether it was correct.
   Future<bool> onQuizAnswered(int index, int questionIndex, double value) async {
     final step = steps[index];
     if (step is! QuizStep) return false;
     if (questionIndex < 0 || questionIndex >= step.questions.length) return false;
-    final correct = step.questions[questionIndex].isCorrect(value);
+
+    var correct = step.questions[questionIndex].isCorrect(value);
+    final remote = await _remoteSync?.submitQuizAnswer(
+      lesson: lesson,
+      stepNumber: step.stepNumber,
+      questionIndex: questionIndex,
+      selectedAnswer: value,
+    );
+    if (remote != null && remote['is_correct'] is bool) {
+      correct = remote['is_correct'] as bool;
+    }
 
     _state = await _progress.recordQuizAnswer(
       lesson: lesson,
@@ -137,8 +152,6 @@ class UnlockController extends ChangeNotifier {
     return correct;
   }
 
-  /// Skip a question via its hint (counts against the score but lets the
-  /// student progress through the set).
   Future<void> onQuizHint(int index, int questionIndex) async {
     final step = steps[index];
     if (step is! QuizStep) return;
@@ -150,24 +163,35 @@ class UnlockController extends ChangeNotifier {
     final set = _quizResolved.putIfAbsent(index, () => {});
     set.add(questionIndex);
     if (set.length >= step.questions.length && !_satisfied.contains(index)) {
-      await _satisfy(index, step);
+      await _satisfy(index, step, completed: true);
     }
   }
 
-  Future<void> _satisfy(int index, LessonStep step) async {
+  Future<void> _satisfy(int index, LessonStep step, {required bool completed}) async {
     _satisfied.add(index);
     _state = await _progress.markStepComplete(lesson.id, step.stepNumber);
-
-    // Re-evaluate mastery whenever any step is satisfied so completion (and
-    // therefore stars) is awarded as soon as the quiz threshold is met —
-    // not only when the final summary step is reached.
+    await _syncStep(step, completed: completed);
     _state = await _progress.finalizeLesson(lesson);
 
     if (index != steps.length - 1) {
-      // Unlocking the next step earns a subtle reward.
       _haptic.fire('medium_pulse');
       _audio.play('unlock_chime');
     }
+  }
+
+  int _secondsOnStep(int index) {
+    final entered = _stepEnteredAt[index];
+    if (entered == null) return 0;
+    return DateTime.now().difference(entered).inSeconds.clamp(0, 3600);
+  }
+
+  Future<void> _syncStep(LessonStep step, {required bool completed}) async {
+    await _remoteSync?.recordStep(
+      lesson: lesson,
+      stepNumber: step.stepNumber,
+      completed: completed,
+      timeSpentSeconds: _secondsOnStep(_indexOf(step.stepNumber)),
+    );
   }
 
   String? _revealHaptic(LessonStep step) {

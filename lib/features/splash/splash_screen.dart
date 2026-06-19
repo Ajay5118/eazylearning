@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
+import '../../core/config/app_config.dart';
 import '../../core/providers/providers.dart';
 
 /// Animated splash screen shown on app start.
@@ -36,11 +37,21 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     // Pre-load content then navigate based on auth.
     Future.delayed(const Duration(milliseconds: 1800), () async {
-      await ref.read(catalogProvider.future);
+      final auth = ref.read(authServiceProvider);
+      if (auth.isLoggedIn && auth.hasProfile) {
+        try {
+          await ref.read(catalogProvider.future);
+        } catch (_) {
+          // Catalog loads again on the Subjects tab.
+        }
+      } else if (!AppConfig.useRemoteApi) {
+        try {
+          await ref.read(catalogProvider.future);
+        } catch (_) {}
+      }
       if (!mounted || _navigated) return;
       _navigated = true;
 
-      final auth = ref.read(authServiceProvider);
       if (auth.isLoggedIn && auth.hasProfile) {
         await auth.syncGradeToProgress();
         ref.read(settingsProvider.notifier).refreshFromStorage();
@@ -102,7 +113,6 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                         width: 88,
                         height: 88,
                         decoration: BoxDecoration(
-                          gradient: AppColors.buttonGradient,
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: [
                             BoxShadow(
@@ -113,19 +123,19 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                             ),
                           ],
                         ),
-                        alignment: Alignment.center,
-                        child: const Text(
-                          'EC',
-                          style: TextStyle(
-                            fontSize: 32,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: Image.asset(
+                            'assets/img/icon.png',
+                            width: 88,
+                            height: 88,
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
                       const SizedBox(height: 20),
                       const Text(
-                        'EazyLearning',
+                        'EazyConcepts',
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,

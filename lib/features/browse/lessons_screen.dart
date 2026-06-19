@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
+import '../../core/config/app_config.dart';
 import '../../core/models/lesson.dart';
 import '../../core/providers/providers.dart';
 import '../../core/utils/grade_band.dart';
@@ -46,9 +47,11 @@ class LessonsScreen extends ConsumerWidget {
             if (chapter == null) {
               return const Center(child: Text('Chapter not found'));
             }
-            final lessons = chapter.lessons
-                .where((l) => gradeInBand(l.grade, gradeBand))
-                .toList();
+            final lessons = AppConfig.useRemoteApi
+                ? chapter.lessons
+                : chapter.lessons
+                    .where((l) => gradeInBand(l.grade, gradeBand))
+                    .toList();
 
             if (lessons.isEmpty) {
               return const _EmptyBand();
@@ -112,7 +115,9 @@ class LessonsScreen extends ConsumerWidget {
                                 );
                                 return;
                               }
-                              context.push('/lesson/${lessons[i].id}');
+                              context.push(
+                                '/lesson/${lessons[i].id}?chapterId=$chapterId',
+                              );
                             },
                           ),
                       ],

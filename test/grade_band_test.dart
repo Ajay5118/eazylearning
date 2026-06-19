@@ -16,9 +16,10 @@ void main() {
     expect(gradeInBand(10, '8'), isFalse);
   });
 
-  test('signup grades are 6 through 10', () {
-    expect(GradeBands.all, ['6', '7', '8', '9', '10']);
-    expect(GradeBands.defaultBand, '8');
+  test('signup grades — Phase 1 Class 10 only', () {
+    expect(GradeBands.all, ['10']);
+    expect(GradeBands.defaultBand, '10');
+    expect(GradeBands.apiIdForNumber(10), 1);
   });
 
   test('handles legacy range bands', () {

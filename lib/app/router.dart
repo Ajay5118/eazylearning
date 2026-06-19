@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/config/app_config.dart';
 import '../core/providers/providers.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/signup_screen.dart';
@@ -35,10 +36,11 @@ String? _authRedirect(GoRouterState state, AuthControllerState auth) {
   final isAuthRoute = path == '/login' || path == '/signup';
 
   if (!auth.isLoggedIn) {
-    return path == '/login' ? null : '/login';
+    if (path == '/login' || path == '/signup') return null;
+    return '/login';
   }
 
-  if (!auth.hasProfile) {
+  if (!auth.hasProfile && !AppConfig.useRemoteApi) {
     return path == '/signup' ? null : '/signup';
   }
 
@@ -97,8 +99,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/subject/:subjectId',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) =>
-            ModulesScreen(subjectId: state.pathParameters['subjectId']!),
+        builder: (context, state) {
+          if (AppConfig.useRemoteApi) {
+            return ChaptersScreen(subjectId: state.pathParameters['subjectId']!);
+          }
+          return ModulesScreen(subjectId: state.pathParameters['subjectId']!);
+        },
       ),
       GoRoute(
         path: '/module/:moduleId',
@@ -117,8 +123,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/lesson/:lessonId',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) =>
-            LessonFeedScreen(lessonId: state.pathParameters['lessonId']!),
+        builder: (context, state) => LessonFeedScreen(
+          lessonId: state.pathParameters['lessonId']!,
+          chapterId: state.uri.queryParameters['chapterId'],
+        ),
       ),
     ],
   );

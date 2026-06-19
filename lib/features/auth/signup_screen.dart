@@ -4,11 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
+import '../../core/config/app_config.dart';
 import '../../core/constants/grade_bands.dart';
+import '../../core/network/api_client.dart';
 import '../../core/providers/providers.dart';
 import 'widgets/auth_shell.dart';
 
-/// Collects name, email, school, pin code, and grade after OTP verification.
+/// Student registration — JWT API or mock profile after OTP.
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
 
@@ -17,27 +19,35 @@ class SignupScreen extends ConsumerStatefulWidget {
 }
 
 class _SignupScreenState extends ConsumerState<SignupScreen> {
+  final _phoneCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _schoolCtrl = TextEditingController();
   final _pinCtrl = TextEditingController();
-  String _gradeBand = GradeBands.defaultBand;
+  int? _gradeId;
+  int? _schoolId;
   bool _loading = false;
   String? _error;
+
+  bool get _remote => AppConfig.useRemoteApi;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final auth = ref.read(authServiceProvider);
-      if (!auth.isLoggedIn) {
-        context.go('/login');
-      }
-    });
+    _gradeId = GradeBands.apiIdForNumber(int.parse(GradeBands.defaultBand));
+    if (!_remote) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final auth = ref.read(authServiceProvider);
+        if (!auth.isLoggedIn) context.go('/login');
+      });
+    }
   }
 
   @override
   void dispose() {
+    _phoneCtrl.dispose();
+    _passwordCtrl.dispose();
     _nameCtrl.dispose();
     _emailCtrl.dispose();
     _schoolCtrl.dispose();
@@ -48,24 +58,43 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   Future<void> _submit() async {
     final name = _nameCtrl.text.trim();
     final email = _emailCtrl.text.trim();
-    final school = _schoolCtrl.text.trim();
     final pin = _pinCtrl.text.trim();
+
+    if (_remote) {
+      final phone = _phoneCtrl.text.trim();
+      final password = _passwordCtrl.text;
+      if (phone.length != 10) {
+        setState(() => _error = 'Enter a valid 10-digit phone number.');
+        return;
+      }
+      if (password.length < 6) {
+        setState(() => _error = 'Password must be at least 6 characters.');
+        return;
+      }
+      if (_gradeId == null) {
+        setState(() => _error = 'Please select your grade.');
+        return;
+      }
+    }
 
     if (name.isEmpty) {
       setState(() => _error = 'Please enter your name.');
       return;
     }
-    if (email.isEmpty || !email.contains('@')) {
+    if (!_remote && (email.isEmpty || !email.contains('@'))) {
       setState(() => _error = 'Please enter a valid email.');
       return;
     }
-    if (school.isEmpty) {
+    if (!_remote && _schoolCtrl.text.trim().isEmpty) {
       setState(() => _error = 'Please enter your school name.');
       return;
     }
-    if (!RegExp(r'^\d{6}$').hasMatch(pin)) {
+    if (!_remote && !RegExp(r'^\d{6}$').hasMatch(pin)) {
       setState(() => _error = 'Please enter a valid 6-digit pin code.');
       return;
+    }
+    if (!_remote && _gradeId == null) {
+      _gradeId = int.tryParse(GradeBands.defaultBand);
     }
 
     setState(() {
@@ -74,23 +103,43 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     });
 
     try {
-      await ref.read(authServiceProvider).completeSignup(
-            name: name,
-            email: email,
-            schoolName: school,
-            pinCode: pin,
-            gradeBand: _gradeBand,
-          );
+      final auth = ref.read(authServiceProvider);
+      if (_remote) {
+        await auth.registerStudent(
+          phone: _phoneCtrl.text,
+          password: _passwordCtrl.text,
+          fullName: name,
+          gradeId: _gradeId!,
+          schoolId: _schoolId,
+          pincode: pin.isNotEmpty ? pin : null,
+          email: email.isNotEmpty ? email : null,
+        );
+      } else {
+        await auth.completeSignup(
+          name: name,
+          email: email,
+          schoolName: _schoolCtrl.text.trim(),
+          pinCode: pin,
+          gradeBand: (_gradeId ?? int.parse(GradeBands.defaultBand)).toString(),
+        );
+      }
+
       ref.read(authControllerProvider.notifier).refresh();
       ref.read(settingsProvider.notifier).refreshFromStorage();
       ref.read(progressRefreshProvider.notifier).state++;
       if (!mounted) return;
       context.go('/home');
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = e.message;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'Could not create account. Try logging in again.';
+        _error = 'Could not create account. Try again.';
       });
     }
   }
@@ -98,16 +147,46 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     final phone = ref.watch(authServiceProvider).phone;
+    final schoolsAsync = _remote ? ref.watch(schoolsProvider) : null;
+    final gradesAsync = ref.watch(gradesProvider);
+    final grades = gradesAsync.value ?? GradeBands.apiFallbackList();
+    final enabledGrades = GradeBands.filterEnabledGrades(grades);
+    final schools = schoolsAsync?.value ?? const <Map<String, dynamic>>[];
 
     return AuthShell(
       title: 'Create your account',
-      subtitle: phone != null
-          ? 'Almost done! Tell us a bit about you.\n+$phone'
-          : 'Almost done! Tell us a bit about you.',
+      subtitle: _remote
+          ? 'Phone, password, name — Class 10 launch.'
+          : phone != null
+              ? 'Almost done! Tell us a bit about you.\n+$phone'
+              : 'Almost done! Tell us a bit about you.',
       child: AuthCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (_remote) ...[
+              TextField(
+                controller: _phoneCtrl,
+                keyboardType: TextInputType.phone,
+                maxLength: 10,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'Phone number',
+                  prefixIcon: Icon(Icons.phone_outlined),
+                  counterText: '',
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _passwordCtrl,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Password (min 6 characters)',
+                  prefixIcon: Icon(Icons.lock_outline_rounded),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             TextField(
               controller: _nameCtrl,
               textCapitalization: TextCapitalization.words,
@@ -116,36 +195,59 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 prefixIcon: Icon(Icons.person_outline_rounded),
               ),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.email_outlined),
+            if (_remote && schools.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              DropdownButtonFormField<int>(
+                value: _schoolId,
+                decoration: const InputDecoration(
+                  labelText: 'School (optional)',
+                  prefixIcon: Icon(Icons.school_outlined),
+                ),
+                items: [
+                  for (final s in schools)
+                    DropdownMenuItem<int>(
+                      value: (s['id'] as num).toInt(),
+                      child: Text(
+                        s['name']?.toString() ?? 'School',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _schoolId = v),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _schoolCtrl,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'School name',
-                prefixIcon: Icon(Icons.school_outlined),
+            ],
+            if (!_remote) ...[
+              const SizedBox(height: 16),
+              TextField(
+                controller: _emailCtrl,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  prefixIcon: Icon(Icons.email_outlined),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _pinCtrl,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: const InputDecoration(
-                labelText: 'Pin code',
-                prefixIcon: Icon(Icons.pin_drop_outlined),
-                counterText: '',
+              const SizedBox(height: 16),
+              TextField(
+                controller: _schoolCtrl,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(
+                  labelText: 'School name',
+                  prefixIcon: Icon(Icons.school_outlined),
+                ),
               ),
-            ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _pinCtrl,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                decoration: const InputDecoration(
+                  labelText: 'Pin code',
+                  prefixIcon: Icon(Icons.pin_drop_outlined),
+                  counterText: '',
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             Text(
               'Your grade',
@@ -154,33 +256,55 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                 color: Colors.white.withValues(alpha: 0.85),
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              'We’ll show lessons matched to your grade.',
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.white.withValues(alpha: 0.55),
-              ),
-            ),
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final grade in GradeBands.all)
-                  ChoiceChip(
-                    label: Text(GradeBands.label(grade)),
-                    selected: _gradeBand == grade,
-                    onSelected: (_) => setState(() => _gradeBand = grade),
-                    selectedColor: AppColors.cardGoldStart,
-                    labelStyle: TextStyle(
-                      color: _gradeBand == grade ? Colors.black : Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    backgroundColor: Colors.white.withValues(alpha: 0.08),
+            if (gradesAsync.isLoading && enabledGrades.isEmpty)
+              const LinearProgressIndicator()
+            else if (enabledGrades.length == 1)
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.cardGoldStart.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: AppColors.cardGoldStart.withValues(alpha: 0.45),
                   ),
-              ],
-            ),
+                ),
+                child: Text(
+                  enabledGrades.first['display_name']?.toString() ?? 'Class 10',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+              )
+            else
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final g in enabledGrades)
+                    ChoiceChip(
+                      label: Text(
+                        g['display_name']?.toString() ??
+                            'Grade ${g['number']}',
+                      ),
+                      selected: _gradeId == (g['id'] as num).toInt(),
+                      onSelected: (_) => setState(
+                        () => _gradeId = (g['id'] as num).toInt(),
+                      ),
+                      selectedColor: AppColors.cardGoldStart,
+                      labelStyle: TextStyle(
+                        color: _gradeId == (g['id'] as num).toInt()
+                            ? Colors.black
+                            : Colors.white,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      backgroundColor: Colors.white.withValues(alpha: 0.08),
+                    ),
+                ],
+              ),
             if (_error != null) ...[
               const SizedBox(height: 12),
               Text(

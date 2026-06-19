@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../config/app_config.dart';
+
 @immutable
 class UserProfile {
   const UserProfile({
@@ -9,6 +11,8 @@ class UserProfile {
     required this.schoolName,
     required this.pinCode,
     required this.gradeBand,
+    this.gradeId,
+    this.schoolId,
   });
 
   final String phone;
@@ -17,12 +21,12 @@ class UserProfile {
   final String schoolName;
   final String pinCode;
   final String gradeBand;
+  final int? gradeId;
+  final int? schoolId;
 
-  bool get isComplete =>
-      phone.isNotEmpty &&
-      name.isNotEmpty &&
-      email.isNotEmpty &&
-      schoolName.isNotEmpty &&
-      pinCode.isNotEmpty &&
-      gradeBand.isNotEmpty;
+  bool get isComplete {
+    if (phone.isEmpty || name.isEmpty || gradeBand.isEmpty) return false;
+    if (AppConfig.useRemoteApi) return gradeId != null;
+    return schoolName.isNotEmpty && pinCode.isNotEmpty;
+  }
 }

@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
 import '../../app/theme.dart';
-import '../../core/models/subject.dart';
 import '../../core/providers/providers.dart';
 
 /// Home tab: daily streak + score at the top, and a "Continue" section that
@@ -14,77 +13,50 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(progressRefreshProvider); // rebuild after lessons change progress
+    ref.watch(progressRefreshProvider);
     final progress = ref.watch(progressServiceProvider);
-    final catalog = ref.watch(catalogProvider);
+    final resumeIds = progress.inProgressLessonIds();
 
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
       child: SafeArea(
-        child: catalog.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Could not load content:\n$e')),
-        data: (subjects) {
-          final titles = _lessonTitles(subjects);
-          final inProgress = progress
-              .inProgressLessonIds()
-              .where(titles.containsKey)
-              .toList();
-
-          return ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              const SizedBox(height: 8),
-              Text('Hey there 👋',
-                  style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      fontSize: 15)),
-              const SizedBox(height: 2),
-              const Text('Ready to learn?',
-                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 18),
-              _StatsRow(
-                streak: progress.streak,
-                stars: progress.totalStars,
-                completed: progress.lessonsCompleted,
-              ),
-              const SizedBox(height: 26),
-              Text('Continue learning',
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white.withValues(alpha: 0.85))),
-              const SizedBox(height: 10),
-              if (inProgress.isEmpty)
-                _EmptyContinue(onBrowse: () => context.go('/subjects'))
-              else
-                for (final id in inProgress)
-                  _ContinueCard(
-                    title: titles[id]!,
-                    progressPct:
-                        (progress.getLessonProgress(id).score).clamp(0, 100),
-                    onTap: () => context.push('/lesson/$id'),
-                  ),
-            ],
-          );
-          },
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            const SizedBox(height: 8),
+            Text('Hey there 👋',
+                style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.6), fontSize: 15)),
+            const SizedBox(height: 2),
+            const Text('Ready to learn?',
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 18),
+            _StatsRow(
+              streak: progress.streak,
+              stars: progress.totalStars,
+              completed: progress.lessonsCompleted,
+            ),
+            const SizedBox(height: 26),
+            Text('Continue learning',
+                style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white.withValues(alpha: 0.85))),
+            const SizedBox(height: 10),
+            if (resumeIds.isEmpty)
+              _EmptyContinue(onBrowse: () => context.go('/subjects'))
+            else
+              for (final id in resumeIds)
+                _ResumeLessonCard(
+                  lessonId: id,
+                  progressPct:
+                      progress.getLessonProgress(id).score.clamp(0, 100),
+                  onTap: () => context.push('/lesson/$id'),
+                ),
+          ],
         ),
       ),
     );
-  }
-
-  Map<String, String> _lessonTitles(List<Subject> subjects) {
-    final map = <String, String>{};
-    for (final s in subjects) {
-      for (final m in s.modules) {
-        for (final c in m.chapters) {
-          for (final l in c.lessons) {
-            map[l.id] = l.title;
-          }
-        }
-      }
-    }
-    return map;
   }
 }
 
@@ -160,18 +132,25 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-class _ContinueCard extends StatelessWidget {
-  const _ContinueCard({
-    required this.title,
+class _ResumeLessonCard extends ConsumerWidget {
+  const _ResumeLessonCard({
+    required this.lessonId,
     required this.progressPct,
     required this.onTap,
   });
-  final String title;
+
+  final String lessonId;
   final num progressPct;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lessonAsync = ref.watch(lessonProvider(lessonId));
+    final title = lessonAsync.maybeWhen(
+      data: (lesson) => lesson?.title ?? 'Lesson $lessonId',
+      orElse: () => 'Resume lesson',
+    );
+
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(

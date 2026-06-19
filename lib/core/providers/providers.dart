@@ -1,20 +1,44 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../config/app_config.dart';
 import '../constants/grade_bands.dart';
 import '../models/chapter.dart';
 import '../models/lesson.dart';
+import '../models/lesson_step.dart';
 import '../models/module.dart';
 import '../models/subject.dart';
+import '../api/eazy_concepts_api.dart';
+import '../services/api_content_service.dart';
 import '../services/audio_service.dart';
 import '../services/auth_service.dart';
 import '../services/content_service.dart';
 import '../services/haptic_service.dart';
 import '../services/progress_service.dart';
+import '../services/remote_progress_sync.dart';
 
-/// The content source. Swap [JsonContentService] for an API-backed
-/// implementation in Phase 2 — this is the ONLY line that changes.
+final eazyConceptsApiProvider = Provider<EazyConceptsApi>((ref) {
+  final api = ref.watch(authServiceProvider).api;
+  if (api == null) {
+    throw UnsupportedError('EazyConcepts API is only available when USE_REMOTE_API=true');
+  }
+  return api;
+});
+
 final contentServiceProvider = Provider<ContentService>((ref) {
+  if (AppConfig.useRemoteApi) {
+    return ApiContentService(
+      ref.watch(eazyConceptsApiProvider),
+      ref.watch(authServiceProvider),
+    );
+  }
   return JsonContentService();
+});
+
+final remoteProgressSyncProvider = Provider<RemoteProgressSync>((ref) {
+  return RemoteProgressSync(
+    ref.watch(eazyConceptsApiProvider),
+    ref.watch(authServiceProvider),
+  );
 });
 
 /// These three depend on async initialization, so they are overridden with
@@ -52,6 +76,11 @@ final subjectProvider = FutureProvider.family<Subject, String>((ref, subjectId) 
   return ref.watch(contentServiceProvider).loadSubject(subjectId);
 });
 
+final chaptersForSubjectProvider =
+    FutureProvider.family<List<Chapter>, String>((ref, subjectId) {
+  return ref.watch(contentServiceProvider).loadChaptersForSubject(subjectId);
+});
+
 final moduleProvider = FutureProvider.family<Module?, String>((ref, moduleId) {
   return ref.watch(contentServiceProvider).findModule(moduleId);
 });
@@ -59,6 +88,36 @@ final moduleProvider = FutureProvider.family<Module?, String>((ref, moduleId) {
 final chapterProvider = FutureProvider.family<Chapter?, String>((ref, chapterId) {
   return ref.watch(contentServiceProvider).findChapter(chapterId);
 });
+
+final schoolsProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  if (!AppConfig.useRemoteApi) return const [];
+  try {
+    return await ref.watch(eazyConceptsApiProvider).listSchools();
+  } catch (_) {
+    return const [];
+  }
+});
+
+final gradesProvider = FutureProvider<List<Map<String, dynamic>>>((ref) async {
+  if (!AppConfig.useRemoteApi) {
+    return GradeBands.apiFallbackList();
+  }
+  try {
+    final rows = await ref.watch(eazyConceptsApiProvider).listGrades();
+    final filtered = GradeBands.filterEnabledGrades(rows);
+    return filtered.isNotEmpty ? filtered : GradeBands.apiFallbackList();
+  } catch (_) {
+    return GradeBands.apiFallbackList();
+  }
+});
+
+Future<LessonStep> loadStepContent(WidgetRef ref, Lesson lesson, int stepNumber) {
+  final service = ref.read(contentServiceProvider);
+  if (service is ApiContentService) {
+    return service.loadStepContent(lesson, stepNumber);
+  }
+  return Future.value(lesson.steps.firstWhere((s) => s.stepNumber == stepNumber));
+}
 
 // ---------------------------------------------------------------------------
 // Settings (sound / haptic toggles + selected grade band).
@@ -143,7 +202,7 @@ final settingsProvider =
 });
 
 // ---------------------------------------------------------------------------
-// Auth (phone + OTP, local session until API in Phase 2).
+// Auth session.
 // ---------------------------------------------------------------------------
 
 class AuthControllerState {
