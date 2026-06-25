@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/lesson_step.dart';
+import '../../widgets/common/html_content.dart';
 import 'step_frame.dart';
 
 /// Stage 4 — a quiz set of 3–5 questions answered in sequence. The step is
@@ -85,61 +86,90 @@ class _QuizStepViewState extends State<QuizStepView> {
     final q = step.questions[_current];
     return StepFrame(
       badge: 'Quiz · ${_current + 1} of $total',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _ProgressDots(total: total, isResolved: widget.isResolved),
-          const SizedBox(height: 20),
-          Text(
-            q.question,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 22, fontWeight: FontWeight.w700, height: 1.3),
-          ),
-          const SizedBox(height: 24),
-          if (_lastCorrect == true)
-            const Icon(Icons.check_circle, color: AppTheme.accent, size: 48)
-          else if (q.inputType == 'multiple_choice')
-            _MultipleChoice(
-              choices: q.choices,
-              onSelected: (i) => _submit(i.toDouble()),
-            )
-          else
-            _NumberPadInput(
-              input: _input,
-              lastCorrect: _lastCorrect,
-              onKey: (k) => setState(() {
-                if (k == '<') {
-                  if (_input.isNotEmpty) {
-                    _input = _input.substring(0, _input.length - 1);
-                  }
-                } else if (k == '.' && _input.contains('.')) {
-                  // ignore extra dot
-                } else {
-                  _input += k;
-                }
-                _lastCorrect = null;
-              }),
-              onSubmit: () {
-                final v = double.tryParse(_input);
-                if (v != null) _submit(v);
-              },
-            ),
-          const SizedBox(height: 16),
-          if (_lastCorrect == false)
-            const Text('Not quite — try again',
-                style: TextStyle(color: AppTheme.warn)),
-          if (q.hint != null)
-            _HintArea(
-              hint: q.hint!,
-              expanded: _showHint,
-              onToggle: () => setState(() => _showHint = !_showHint),
-              onUseHint: () {
-                widget.onHint(_current);
-                setState(_resetForNext);
-              },
-            ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = MediaQuery.sizeOf(context).height < 760;
+          final padWidth = (constraints.maxWidth - 8).clamp(220.0, 320.0);
+
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (q.hint != null) const SizedBox(height: 40),
+                  _ProgressDots(total: total, isResolved: widget.isResolved),
+                  SizedBox(height: compact ? 12 : 20),
+                  Text(
+                    q.question,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: compact ? 19 : 22,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                    ),
+                  ),
+                  SizedBox(height: compact ? 16 : 24),
+                  if (_lastCorrect == true)
+                    Icon(
+                      Icons.check_circle,
+                      color: AppTheme.accent,
+                      size: compact ? 40 : 48,
+                    )
+                  else if (q.inputType == 'multiple_choice')
+                    _MultipleChoice(
+                      choices: q.choices,
+                      maxWidth: constraints.maxWidth,
+                      onSelected: (i) => _submit(i.toDouble()),
+                    )
+                  else
+                    _NumberPadInput(
+                      input: _input,
+                      lastCorrect: _lastCorrect,
+                      padWidth: padWidth,
+                      compact: compact,
+                      onKey: (k) => setState(() {
+                        if (k == '<') {
+                          if (_input.isNotEmpty) {
+                            _input = _input.substring(0, _input.length - 1);
+                          }
+                        } else if (k == '.' && _input.contains('.')) {
+                          // ignore extra dot
+                        } else {
+                          _input += k;
+                        }
+                        _lastCorrect = null;
+                      }),
+                      onSubmit: () {
+                        final v = double.tryParse(_input);
+                        if (v != null) _submit(v);
+                      },
+                    ),
+                  SizedBox(height: compact ? 10 : 16),
+                  if (_lastCorrect == false)
+                    const Text('Not quite — try again',
+                        style: TextStyle(color: AppTheme.warn)),
+                  const SizedBox(height: StepFrame.scrollBottomClearance),
+                ],
+              ),
+              if (q.hint != null)
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: _HintCorner(
+                    hint: q.hint!,
+                    expanded: _showHint,
+                    highlight: _attempts >= 2,
+                    onToggle: () => setState(() => _showHint = !_showHint),
+                    onUseHint: () {
+                      widget.onHint(_current);
+                      setState(_resetForNext);
+                    },
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -198,12 +228,16 @@ class _NumberPadInput extends StatelessWidget {
     required this.lastCorrect,
     required this.onKey,
     required this.onSubmit,
+    required this.padWidth,
+    this.compact = false,
   });
 
   final String input;
   final bool? lastCorrect;
   final ValueChanged<String> onKey;
   final VoidCallback onSubmit;
+  final double padWidth;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -211,8 +245,8 @@ class _NumberPadInput extends StatelessWidget {
     return Column(
       children: [
         Container(
-          width: 220,
-          padding: const EdgeInsets.symmetric(vertical: 14),
+          width: padWidth,
+          padding: EdgeInsets.symmetric(vertical: compact ? 10 : 14),
           decoration: BoxDecoration(
             color: Colors.black.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(14),
@@ -223,27 +257,35 @@ class _NumberPadInput extends StatelessWidget {
             ),
           ),
           alignment: Alignment.center,
-          child: Text(input.isEmpty ? '0' : input,
-              style:
-                  const TextStyle(fontSize: 32, fontWeight: FontWeight.w700)),
+          child: Text(
+            input.isEmpty ? '0' : input,
+            style: TextStyle(
+              fontSize: compact ? 28 : 32,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 8 : 12),
         SizedBox(
-          width: 240,
+          width: padWidth,
           child: GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            childAspectRatio: 1.6,
+            mainAxisSpacing: compact ? 6 : 8,
+            crossAxisSpacing: compact ? 6 : 8,
+            childAspectRatio: compact ? 1.85 : 1.6,
             children: [
               for (final k in keys)
-                _Key(label: k == '<' ? '⌫' : k, onTap: () => onKey(k)),
+                _Key(
+                  label: k == '<' ? '⌫' : k,
+                  compact: compact,
+                  onTap: () => onKey(k),
+                ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 8 : 12),
         FilledButton(onPressed: onSubmit, child: const Text('Check answer')),
       ],
     );
@@ -251,9 +293,14 @@ class _NumberPadInput extends StatelessWidget {
 }
 
 class _Key extends StatelessWidget {
-  const _Key({required this.label, required this.onTap});
+  const _Key({
+    required this.label,
+    required this.onTap,
+    this.compact = false,
+  });
   final String label;
   final VoidCallback onTap;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -264,9 +311,13 @@ class _Key extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Center(
-          child: Text(label,
-              style:
-                  const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: compact ? 20 : 22,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
       ),
     );
@@ -274,10 +325,15 @@ class _Key extends StatelessWidget {
 }
 
 class _MultipleChoice extends StatelessWidget {
-  const _MultipleChoice({required this.choices, required this.onSelected});
+  const _MultipleChoice({
+    required this.choices,
+    required this.onSelected,
+    required this.maxWidth,
+  });
 
   final List<String> choices;
   final ValueChanged<int> onSelected;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +343,7 @@ class _MultipleChoice extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: SizedBox(
-              width: 280,
+              width: maxWidth.clamp(220.0, 320.0),
               child: OutlinedButton(
                 onPressed: () => onSelected(i),
                 style: OutlinedButton.styleFrom(
@@ -303,43 +359,88 @@ class _MultipleChoice extends StatelessWidget {
   }
 }
 
-class _HintArea extends StatelessWidget {
-  const _HintArea({
+class _HintCorner extends StatelessWidget {
+  const _HintCorner({
     required this.hint,
     required this.expanded,
+    required this.highlight,
     required this.onToggle,
     required this.onUseHint,
   });
 
   final String hint;
   final bool expanded;
+  final bool highlight;
   final VoidCallback onToggle;
   final VoidCallback onUseHint;
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        TextButton.icon(
-          onPressed: onToggle,
-          icon: Icon(expanded ? Icons.lightbulb : Icons.lightbulb_outline,
-              size: 18),
-          label: Text(expanded ? 'Hide hint' : 'Need a hint?'),
+        Material(
+          color: highlight
+              ? AppTheme.accent.withValues(alpha: 0.25)
+              : Colors.black.withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    expanded ? Icons.lightbulb : Icons.lightbulb_outline,
+                    size: 20,
+                    color: highlight ? AppTheme.accent : Colors.white,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    expanded ? 'Hide' : 'Hint',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: highlight ? AppTheme.accent : Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
         if (expanded) ...[
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(hint, textAlign: TextAlign.center),
-          ),
           const SizedBox(height: 8),
-          TextButton(
-              onPressed: onUseHint,
-              child: const Text('Use hint & skip →')),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 280),
+            child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.82),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppTheme.accent.withValues(alpha: 0.45),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  HtmlContent(data: hint, fontSize: 15),
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: onUseHint,
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppTheme.accent,
+                      padding: EdgeInsets.zero,
+                    ),
+                    child: const Text('Use hint & skip →'),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
       ],
     );

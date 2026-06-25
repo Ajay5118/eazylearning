@@ -96,6 +96,7 @@ class TheoryStep extends LessonStep {
     required this.title,
     required this.body,
     this.points = const [],
+    this.latexBlocks = const [],
     this.image,
     this.haptic,
     this.sound,
@@ -104,6 +105,9 @@ class TheoryStep extends LessonStep {
   final String title;
   final String body;
   final List<String> points;
+
+  /// Inline LaTeX formulas rendered below the body (e.g. ["W = F \\cdot d"]).
+  final List<String> latexBlocks;
   final String? image;
   final String? haptic;
   final String? sound;
@@ -120,9 +124,12 @@ class TheoryStep extends LessonStep {
       body: (c['body'] as String?) ?? '',
       points: (c['points'] as List?)?.map((e) => e.toString()).toList() ??
           const [],
+      latexBlocks:
+          (c['latex_blocks'] as List?)?.map((e) => e.toString()).toList() ??
+              const [],
       image: c['image'] as String?,
-      haptic: c['haptic'] as String?,
-      sound: c['sound'] as String?,
+      haptic: jsonString(c['haptic']),   // safe: API sends false (bool) sometimes
+      sound: jsonString(c['sound']),
     );
   }
 }

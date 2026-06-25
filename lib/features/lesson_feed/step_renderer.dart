@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/models/lesson_step.dart';
+import '../../core/utils/browse_navigation.dart';
 import '../../widgets/steps/video_step.dart';
 import '../../widgets/steps/equation_step.dart';
 import '../../widgets/steps/interaction_step.dart';
@@ -20,14 +21,14 @@ class StepRenderer extends StatelessWidget {
     required this.index,
     required this.controller,
     this.onAdvance,
-    this.chapterId,
+    this.browseContext = LessonBrowseContext.empty,
   });
 
   final LessonStep step;
   final int index;
   final UnlockController controller;
   final VoidCallback? onAdvance;
-  final String? chapterId;
+  final LessonBrowseContext browseContext;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +61,7 @@ class StepRenderer extends StatelessWidget {
       case StepType.summary:
         return SummaryStepView(
           step: step as SummaryStep,
-          chapterId: chapterId,
+          browseContext: browseContext,
           onNext: onAdvance,
           stars: controller.progress.completed ? controller.progress.stars : null,
           score: controller.progress.completed ? controller.progress.score : null,

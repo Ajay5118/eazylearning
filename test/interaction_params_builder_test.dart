@@ -43,5 +43,41 @@ void main() {
 
       expect(params['function'], 'x * x');
     });
+
+    test('builds coordinate point params', () {
+      final params = InteractionParamsBuilder.build({
+        'interaction_kind': 'coordinate_plane',
+        'mode': 'point',
+        'points': [
+          {'id': 'P', 'x': 8, 'y': 9},
+        ],
+      });
+
+      expect(params['mode'], 'point');
+      expect(params['points'], isA<List>());
+      expect((params['points'] as List).first['x'], 8);
+      expect(params['allowInput'], true);
+    });
+
+    test('builds line segment params', () {
+      final params = InteractionParamsBuilder.build({
+        'interaction_kind': 'line_segment',
+      });
+
+      expect(params['mode'], 'segment');
+      expect(params['showSegment'], true);
+      expect((params['points'] as List).length, 2);
+    });
+    test('builds two_points params with distance', () {
+      final params = InteractionParamsBuilder.build({
+        'interaction_kind': 'coordinate_geometry',
+        'mode': 'two_points',
+      });
+
+      expect(params['mode'], 'two_points');
+      expect(params['showDistance'], true);
+      expect(params['showSegment'], true);
+      expect((params['points'] as List).length, 2);
+    });
   });
 }

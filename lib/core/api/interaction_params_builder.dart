@@ -28,6 +28,12 @@ class InteractionParamsBuilder {
       return _projectileParams(content);
     }
 
+    if (kind.contains('coordinate') ||
+        kind == 'plot_point' ||
+        kind == 'line_segment') {
+      return _coordinateParams(content);
+    }
+
     final equation = jsonString(content['equation']) ??
         jsonString(content['function']);
     if (equation != null && equation.isNotEmpty) {
@@ -40,6 +46,60 @@ class InteractionParamsBuilder {
     }
 
     return const {};
+  }
+
+  static Map<String, dynamic> _coordinateParams(Map<String, dynamic> content) {
+    final kind = jsonStringOr(content['interaction_kind']).toLowerCase();
+    final mode = jsonStringOr(content['mode'], 'point');
+
+    if (mode == 'two_points' || kind.contains('two_point')) {
+      return {
+        'mode': 'two_points',
+        'xRange': content['xRange'] ?? [-10, 10],
+        'yRange': content['yRange'] ?? [-10, 10],
+        'points': content['points'] ??
+            [
+              {'id': 'A', 'label': 'A', 'x': 1, 'y': 2},
+              {'id': 'B', 'label': 'B', 'x': 5, 'y': 6},
+            ],
+        'showGrid': true,
+        'showSegment': true,
+        'showDistance': true,
+        'allowInput': true,
+        'animateOnChange': true,
+      };
+    }
+
+    if (mode == 'segment' || kind.contains('segment')) {
+      return {
+        'mode': 'segment',
+        'xRange': content['xRange'] ?? [-10, 10],
+        'yRange': content['yRange'] ?? [-10, 10],
+        'points': content['points'] ??
+            [
+              {'id': 'A', 'label': 'A', 'x': 1, 'y': 2},
+              {'id': 'B', 'label': 'B', 'x': 5, 'y': 6},
+            ],
+        'showGrid': true,
+        'showSegment': true,
+        'allowInput': true,
+        'animateOnChange': true,
+      };
+    }
+
+    return {
+      'mode': 'point',
+      'xRange': content['xRange'] ?? [-10, 10],
+      'yRange': content['yRange'] ?? [-10, 10],
+      'points': content['points'] ??
+          [
+            {'id': 'P', 'label': 'P', 'x': 0, 'y': 0, 'draggable': true},
+          ],
+      'showGrid': true,
+      'showSegment': false,
+      'allowInput': true,
+      'animateOnChange': true,
+    };
   }
 
   static Map<String, dynamic> _cartesianFromEquation(

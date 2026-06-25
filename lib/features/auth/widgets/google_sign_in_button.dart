@@ -26,23 +26,10 @@ class GoogleSignInButton extends StatelessWidget {
               height: 20,
               child: CircularProgressIndicator(strokeWidth: 2),
             )
-          : Container(
+          : Image.asset(
+              'assets/img/google.png',
               width: 22,
               height: 22,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: const Text(
-                'G',
-                style: TextStyle(
-                  color: Color(0xFF4285F4),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 14,
-                  height: 1,
-                ),
-              ),
             ),
       label: const Text('Continue with Google'),
     );

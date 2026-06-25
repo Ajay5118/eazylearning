@@ -7,6 +7,9 @@ import '../../core/models/module.dart';
 import '../../core/providers/providers.dart';
 import '../../core/utils/grade_band.dart';
 import '../../widgets/common/icon_map.dart';
+import '../../widgets/common/tap_scale.dart';
+import '../../widgets/common/staggered_item.dart';
+import '../../widgets/common/shimmer_loading.dart';
 
 /// Lists the modules of a subject (e.g. Geometry, Algebra), filtered to the
 /// selected grade band.
@@ -31,8 +34,8 @@ class ModulesScreen extends ConsumerWidget {
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
         child: subjectAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Error: $e')),
+          loading: () => const ShimmerCardList(count: 3, cardHeight: 128),
+          error: (e, _) => const AppErrorState(message: 'Could not load modules'),
           data: (subject) {
             final modules = subject.modules
                 .where((m) => m.chapters
@@ -44,19 +47,26 @@ class ModulesScreen extends ConsumerWidget {
               return const _EmptyBand();
             }
 
-            return ListView(
+            return ListView.builder(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-              children: [
-                Text(
-                  'Choose a module',
-                  style: TextStyle(
-                    color: AppColors.darkTextSecondary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 14),
-                for (final m in modules)
-                  _ModuleCard(
+              itemCount: modules.length + 1,
+              itemBuilder: (context, i) {
+                if (i == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: Text(
+                      'Choose a module',
+                      style: TextStyle(
+                        color: AppColors.darkTextSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  );
+                }
+                final m = modules[i - 1];
+                return StaggeredItem(
+                  index: i - 1,
+                  child: _ModuleCard(
                     module: m,
                     lessonsInBand: m.chapters
                         .expand((c) => c.lessons)
@@ -64,7 +74,8 @@ class ModulesScreen extends ConsumerWidget {
                         .length,
                     onTap: () => context.push('/module/${m.id}'),
                   ),
-              ],
+                );
+              },
             );
           },
         ),
@@ -87,80 +98,74 @@ class _ModuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(24),
-          onTap: onTap,
-          child: Ink(
-            height: 128,
-            decoration: BoxDecoration(
-              gradient: AppColors.cardGradient,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.cardOrangeEnd.withValues(alpha: 0.32),
-                  blurRadius: 22,
-                  offset: const Offset(0, 12),
+      child: TapScale(
+        onTap: onTap,
+        child: Container(
+          height: 128,
+          decoration: BoxDecoration(
+            gradient: AppColors.cardGradient,
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.cardOrangeEnd.withValues(alpha: 0.32),
+                blurRadius: 22,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.20),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.24),
+                  ),
                 ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.20),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.24),
+                child: Icon(
+                  iconForName(module.icon),
+                  color: AppColors.lightTextPrimary,
+                  size: 32,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      module.title,
+                      style: const TextStyle(
+                        color: AppColors.lightTextPrimary,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
-                    child: Icon(
-                      iconForName(module.icon),
-                      color: AppColors.lightTextPrimary,
-                      size: 32,
+                    const SizedBox(height: 4),
+                    Text(
+                      '${module.chapters.length} chapters · '
+                      '$lessonsInBand lessons'
+                      '${module.gradeBand.isNotEmpty ? ' · Grades ${module.gradeBand}' : ''}',
+                      style: TextStyle(
+                        color: AppColors.lightTextPrimary
+                            .withValues(alpha: 0.72),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          module.title,
-                          style: const TextStyle(
-                            color: AppColors.lightTextPrimary,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${module.chapters.length} chapters · '
-                          '$lessonsInBand lessons'
-                          '${module.gradeBand.isNotEmpty ? ' · Grades ${module.gradeBand}' : ''}',
-                          style: TextStyle(
-                            color: AppColors.lightTextPrimary
-                                .withValues(alpha: 0.72),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.lightTextPrimary,
-                    size: 32,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.lightTextPrimary,
+                size: 32,
+              ),
+            ],
           ),
         ),
       ),

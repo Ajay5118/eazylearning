@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../config/app_config.dart';
 import '../constants/grade_bands.dart';
 import '../models/chapter.dart';
+import '../models/content_source.dart';
 import '../models/lesson.dart';
 import '../models/lesson_step.dart';
 import '../models/module.dart';
@@ -24,14 +25,29 @@ final eazyConceptsApiProvider = Provider<EazyConceptsApi>((ref) {
   return api;
 });
 
-final contentServiceProvider = Provider<ContentService>((ref) {
-  if (AppConfig.useRemoteApi) {
-    return ApiContentService(
-      ref.watch(eazyConceptsApiProvider),
-      ref.watch(authServiceProvider),
-    );
-  }
+final _jsonContentServiceProvider = Provider<JsonContentService>((ref) {
   return JsonContentService();
+});
+
+/// Active catalog source when [AppConfig.useRemoteApi] is true (Learn vs Testing tab).
+final contentSourceProvider = StateProvider<ContentSource>(
+  (ref) => AppConfig.useRemoteApi ? ContentSource.api : ContentSource.local,
+);
+
+/// True when screens should read bundled JSON instead of the API.
+final isLocalContentProvider = Provider<bool>((ref) {
+  if (!AppConfig.useRemoteApi) return true;
+  return ref.watch(contentSourceProvider) == ContentSource.local;
+});
+
+final contentServiceProvider = Provider<ContentService>((ref) {
+  if (ref.watch(isLocalContentProvider)) {
+    return ref.watch(_jsonContentServiceProvider);
+  }
+  return ApiContentService(
+    ref.watch(eazyConceptsApiProvider),
+    ref.watch(authServiceProvider),
+  );
 });
 
 final remoteProgressSyncProvider = Provider<RemoteProgressSync>((ref) {

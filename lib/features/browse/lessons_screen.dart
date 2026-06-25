@@ -3,12 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
-import '../../core/config/app_config.dart';
 import '../../core/models/lesson.dart';
 import '../../core/providers/providers.dart';
 import '../../core/utils/grade_band.dart';
+import '../../core/utils/browse_navigation.dart';
 import '../../core/utils/lesson_path_logic.dart';
 import '../../widgets/browse/lesson_path_painter.dart';
+import '../../widgets/common/tap_scale.dart';
+import '../../widgets/common/shimmer_loading.dart';
 
 /// Candy Crush-style lesson path: circular nodes on a curved zig-zag trail,
 /// with lock / active / complete states and star display.
@@ -24,15 +26,29 @@ class LessonsScreen extends ConsumerWidget {
   static const _bottomPadding = 36.0;
   static const _horizontalInset = 48.0;
 
+  void _popToChapters(BuildContext context) {
+    final params = GoRouterState.of(context).uri.queryParameters;
+    exitToChapters(
+      context,
+      LessonBrowseContext.fromQuery(params),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(progressRefreshProvider);
     final gradeBand = ref.watch(settingsProvider.select((s) => s.gradeBand));
     final chapterAsync = ref.watch(chapterProvider(chapterId));
     final progress = ref.watch(progressServiceProvider);
+    final isLocal = ref.watch(isLocalContentProvider);
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () => _popToChapters(context),
+        ),
+        automaticallyImplyLeading: false,
         title: chapterAsync.maybeWhen(
           data: (c) => Text(c?.title ?? 'Lessons'),
           orElse: () => const Text('Lessons'),
@@ -41,17 +57,17 @@ class LessonsScreen extends ConsumerWidget {
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
         child: chapterAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Error: $e')),
+          loading: () => const Center(child: ShimmerCardList(count: 4, cardHeight: 100)),
+          error: (e, _) => const AppErrorState(message: 'Could not load lessons'),
           data: (chapter) {
             if (chapter == null) {
               return const Center(child: Text('Chapter not found'));
             }
-            final lessons = AppConfig.useRemoteApi
+            final lessons = isLocal
                 ? chapter.lessons
-                : chapter.lessons
                     .where((l) => gradeInBand(l.grade, gradeBand))
-                    .toList();
+                    .toList()
+                : chapter.lessons;
 
             if (lessons.isEmpty) {
               return const _EmptyBand();
@@ -115,8 +131,11 @@ class LessonsScreen extends ConsumerWidget {
                                 );
                                 return;
                               }
+                              final browse = LessonBrowseContext.fromQuery(
+                                GoRouterState.of(context).uri.queryParameters,
+                              ).merge(LessonBrowseContext(chapterId: chapterId));
                               context.push(
-                                '/lesson/${lessons[i].id}?chapterId=$chapterId',
+                                lessonPath(lessons[i].id, browse),
                               );
                             },
                           ),
@@ -183,7 +202,7 @@ class _LessonNode extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Center(
-          child: GestureDetector(
+          child: TapScale(
             onTap: onTap,
             child: AnimatedContainer(
             duration: const Duration(milliseconds: 280),

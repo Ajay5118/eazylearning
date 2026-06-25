@@ -5,14 +5,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
-import '../../core/config/app_config.dart';
 import '../../core/models/chapter.dart';
 import '../../core/models/subject.dart';
 import '../../core/providers/providers.dart';
 import '../../core/services/progress_service.dart';
 import '../../core/utils/grade_band.dart';
+import '../../core/utils/browse_navigation.dart';
 import '../../widgets/browse/chapter_path_painter.dart';
 import '../../widgets/browse/lesson_path_painter.dart';
+import '../../widgets/common/tap_scale.dart';
+import '../../widgets/common/shimmer_loading.dart';
 
 /// Candy Crush-style chapter path: vertical rhombus nodes on a gold-orange
 /// gradient, with active (purple), locked (cream), and complete states.
@@ -28,6 +30,7 @@ class ChaptersScreen extends ConsumerWidget {
     ref.watch(progressRefreshProvider);
     final gradeBand = ref.watch(settingsProvider.select((s) => s.gradeBand));
     final progress = ref.watch(progressServiceProvider);
+    final isLocal = ref.watch(isLocalContentProvider);
 
     if (subjectId != null) {
       final chaptersAsync = ref.watch(chaptersForSubjectProvider(subjectId!));
@@ -36,16 +39,16 @@ class ChaptersScreen extends ConsumerWidget {
       return Scaffold(
         extendBodyBehindAppBar: true,
         body: chaptersAsync.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Error: $e')),
+          loading: () => const Center(child: ShimmerCardList(count: 4, cardHeight: 140)),
+          error: (e, _) => const AppErrorState(message: 'Could not load chapters'),
           data: (chapters) => _buildChapterPath(
             context: context,
-            chapters: AppConfig.useRemoteApi
+            chapters: isLocal
                 ? chapters
-                : chapters
                     .where((c) =>
                         c.lessons.any((l) => gradeInBand(l.grade, gradeBand)))
-                    .toList(),
+                    .toList()
+                : chapters,
             progress: progress,
             gradeBand: gradeBand,
             headerTitle: subjectAsync.maybeWhen(
@@ -54,6 +57,7 @@ class ChaptersScreen extends ConsumerWidget {
             ),
             headerSubtitle: 'CHAPTERS',
             moduleIndex: 1,
+            parentSubjectId: subjectId,
           ),
         ),
       );
@@ -70,18 +74,18 @@ class ChaptersScreen extends ConsumerWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       body: moduleAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        loading: () => const Center(child: ShimmerCardList(count: 4, cardHeight: 140)),
+        error: (e, _) => const AppErrorState(message: 'Could not load module'),
         data: (module) {
           if (module == null) {
             return const Center(child: Text('Module not found'));
           }
-          final chapters = AppConfig.useRemoteApi
+          final chapters = isLocal
               ? module.chapters
-              : module.chapters
                   .where((c) =>
                       c.lessons.any((l) => gradeInBand(l.grade, gradeBand)))
-                  .toList();
+                  .toList()
+              : module.chapters;
 
           return _buildChapterPath(
             context: context,
@@ -91,6 +95,7 @@ class ChaptersScreen extends ConsumerWidget {
             headerTitle: module.title,
             headerSubtitle: 'MODULE $moduleIndex',
             moduleIndex: moduleIndex,
+            parentModuleId: moduleId,
           );
         },
       ),
@@ -105,6 +110,8 @@ class ChaptersScreen extends ConsumerWidget {
     required String headerTitle,
     required String headerSubtitle,
     required int moduleIndex,
+    String? parentModuleId,
+    String? parentSubjectId,
   }) {
     return Stack(
       children: [
@@ -159,7 +166,12 @@ class ChaptersScreen extends ConsumerWidget {
                             complete: complete,
                             active: active,
                             onTap: unlocked
-                                ? () => context.push('/chapter/${chapter.id}')
+                                ? () {
+                                    context.push(chapterPath(chapter.id, LessonBrowseContext(
+                                      moduleId: parentModuleId,
+                                      subjectId: parentSubjectId,
+                                    )));
+                                  }
                                 : null,
                           );
                         },
@@ -393,7 +405,7 @@ class _ChapterRhombus extends StatelessWidget {
         : Colors.white;
 
     return Center(
-      child: GestureDetector(
+      child: TapScale(
         onTap: onTap,
         child: SizedBox(
           width: 220,

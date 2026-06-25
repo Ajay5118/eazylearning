@@ -30,6 +30,35 @@ void main() {
     );
   });
 
+  test('lessonResumeIndex opens at step 1 when lesson is completed', () {
+    final lesson = Lesson(
+      id: '1',
+      title: 'Test',
+      grade: 8,
+      estimatedMinutes: 5,
+      masteryThreshold: 80,
+      steps: [
+        for (var i = 1; i <= 5; i++)
+          TheoryStep(
+            stepNumber: i,
+            unlockCondition: UnlockCondition.scroll,
+            title: 'Step $i',
+            body: 'Body',
+          ),
+      ],
+    );
+    const progress = LessonProgress(
+      lessonId: '1',
+      lastStepIndex: 5,
+      completed: true,
+    );
+
+    expect(
+      lessonResumeIndex(lesson: lesson, progress: progress, frontier: 4),
+      0,
+    );
+  });
+
   test('nextLessonIdInChapter returns following lesson', () {
     final lessons = [
       Lesson(id: '10', title: 'A', grade: 8, estimatedMinutes: 5, masteryThreshold: 80, steps: const []),

@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_math_fork/flutter_math.dart';
 
 import '../../core/models/lesson_step.dart';
 import '../../core/providers/providers.dart';
 import '../../core/utils/equation_latex.dart';
+import '../../widgets/common/responsive_latex.dart';
 import 'step_frame.dart';
 
 /// Renders an equation with LaTeX. Optional token-by-token reveal animates
@@ -73,65 +73,17 @@ class _EquationStepViewState extends ConsumerState<EquationStepView> {
         child: AnimatedScale(
           duration: const Duration(milliseconds: 280),
           scale: 0.92 + 0.08 * opacity,
-          child: Center(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: _LatexEquation(latex: _latex),
-            ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return ResponsiveLatex(
+                latex: _latex,
+                maxWidth: constraints.maxWidth,
+                fontSize: 36,
+              );
+            },
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LatexEquation extends StatelessWidget {
-  const _LatexEquation({required this.latex});
-
-  final String latex;
-
-  static const _style = TextStyle(
-    fontSize: 36,
-    color: Colors.white,
-    fontWeight: FontWeight.w600,
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    try {
-      return Math.tex(
-        latex,
-        mathStyle: MathStyle.display,
-        textStyle: _style,
-        onErrorFallback: (err) => _fallback(err.message),
-      );
-    } catch (e) {
-      return _fallback(e.toString());
-    }
-  }
-
-  Widget _fallback(String message) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          latex,
-          textAlign: TextAlign.center,
-          style: _style.copyWith(fontSize: 28),
-        ),
-        if (message.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11,
-                color: Colors.white.withValues(alpha: 0.45),
-              ),
-            ),
-          ),
-      ],
     );
   }
 }

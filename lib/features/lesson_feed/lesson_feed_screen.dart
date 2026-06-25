@@ -5,12 +5,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
-import '../../core/config/app_config.dart';
 import '../../core/models/lesson.dart';
 import '../../core/models/lesson_step.dart';
 import '../../core/providers/providers.dart';
+import '../../core/utils/browse_navigation.dart';
 import '../../core/utils/lesson_navigation.dart';
+import '../../widgets/common/shimmer_loading.dart';
 import '../../widgets/steps/video_step.dart';
+import '../../widgets/steps/step_scroll_handoff.dart';
 import 'step_renderer.dart';
 import 'unlock_controller.dart';
 
@@ -19,24 +21,29 @@ class LessonFeedScreen extends ConsumerWidget {
   const LessonFeedScreen({
     super.key,
     required this.lessonId,
-    this.chapterId,
+    this.browseContext = LessonBrowseContext.empty,
   });
 
   final String lessonId;
-  final String? chapterId;
+  final LessonBrowseContext browseContext;
+
+  String? get chapterId => browseContext.chapterId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(lessonProvider(lessonId));
     return Scaffold(
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Failed to load lesson:\n$e')),
+        loading: () => const Center(child: ShimmerCardList(count: 3, cardHeight: 120)),
+        error: (e, _) => AppErrorState(message: 'Failed to load lesson', onRetry: () => ref.invalidate(lessonProvider(lessonId))),
         data: (lesson) {
           if (lesson == null) {
             return const Center(child: Text('Lesson not found'));
           }
-          return _LessonFeedView(lesson: lesson, chapterId: chapterId);
+          return _LessonFeedView(
+            lesson: lesson,
+            browseContext: browseContext,
+          );
         },
       ),
     );
@@ -44,10 +51,10 @@ class LessonFeedScreen extends ConsumerWidget {
 }
 
 class _LessonFeedView extends ConsumerStatefulWidget {
-  const _LessonFeedView({required this.lesson, this.chapterId});
+  const _LessonFeedView({required this.lesson, required this.browseContext});
 
   final Lesson lesson;
-  final String? chapterId;
+  final LessonBrowseContext browseContext;
 
   @override
   ConsumerState<_LessonFeedView> createState() => _LessonFeedViewState();
@@ -63,20 +70,22 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
   final Set<int> _loadedSteps = {};
   final Map<int, String> _stepLoadErrors = {};
   bool _completionNavigated = false;
+  bool _openedAsCompleted = false;
 
   @override
   void initState() {
     super.initState();
     _lesson = widget.lesson;
     final progress = ref.read(progressServiceProvider).getLessonProgress(_lesson.id);
+    _openedAsCompleted = progress.completed;
     _controller = UnlockController(
       lesson: _lesson,
       progress: ref.read(progressServiceProvider),
       audio: ref.read(audioServiceProvider),
       haptic: ref.read(hapticServiceProvider),
-      remoteSync: AppConfig.useRemoteApi
-          ? ref.read(remoteProgressSyncProvider)
-          : null,
+      remoteSync: ref.read(isLocalContentProvider)
+          ? null
+          : ref.read(remoteProgressSyncProvider),
     );
     final startIndex = lessonResumeIndex(
       lesson: _lesson,
@@ -88,9 +97,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
     _controller.addListener(_onControllerUpdate);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _prefetchAround(startIndex);
-      if (startIndex == 0) {
-        _controller.onStepRevealed(0);
-      }
+      _controller.onStepRevealed(startIndex);
     });
   }
 
@@ -149,7 +156,9 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
   }
 
   Future<void> _maybeNavigateAfterComplete() async {
-    if (_completionNavigated || _lesson.steps.isEmpty) return;
+    if (_openedAsCompleted || _completionNavigated || _lesson.steps.isEmpty) {
+      return;
+    }
 
     final lastIndex = _lesson.steps.length - 1;
     if (!_controller.isSatisfied(lastIndex)) return;
@@ -163,9 +172,9 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
     if (!mounted) return;
 
     String? nextId;
-    if (widget.chapterId != null) {
-      final chapter =
-          await ref.read(chapterProvider(widget.chapterId!).future);
+    if (widget.browseContext.chapterId != null) {
+      final chapter = await ref
+          .read(chapterProvider(widget.browseContext.chapterId!).future);
       if (chapter != null) {
         nextId = resolveNextLessonId(
           lesson: _lesson,
@@ -184,20 +193,11 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
     if (!mounted) return;
 
     if (nextId != null) {
-      final chapterQuery = widget.chapterId != null
-          ? '?chapterId=${widget.chapterId}'
-          : '';
-      context.pushReplacement('/lesson/$nextId$chapterQuery');
+      context.pushReplacement(lessonPath(nextId, widget.browseContext));
       return;
     }
 
-    if (widget.chapterId != null) {
-      context.go('/chapter/${widget.chapterId}');
-    } else if (context.canPop()) {
-      context.pop();
-    } else {
-      context.go('/home');
-    }
+    exitLesson(context, widget.browseContext);
   }
 
   void _bumpProgress() {
@@ -220,8 +220,19 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
       _flashLockedHint();
       return;
     }
+    _goToStep(target);
+  }
+
+  void _goToPreviousStep() {
+    if (_currentIndex <= 0) return;
+    _goToStep(_currentIndex - 1);
+  }
+
+  void _goToStep(int index) {
+    if (index < 0 || index > _controller.frontier) return;
+    if (index == _currentIndex) return;
     _pageController.animateToPage(
-      target,
+      index,
       duration: const Duration(milliseconds: 420),
       curve: Curves.easeOutCubic,
     );
@@ -252,7 +263,12 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
         ),
       );
     }
-    return AnimatedBuilder(
+    return PopScope(
+      canPop: GoRouter.of(context).canPop(),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) exitLesson(context, widget.browseContext);
+      },
+      child: AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
         return Stack(
@@ -294,11 +310,12 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                 itemBuilder: (context, index) {
                   final stepError = _stepLoadErrors[index];
                   if (stepError != null) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        gradient: AppTheme.gradientFor(index),
-                      ),
-                      child: Center(
+                    return SizedBox.expand(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.gradientFor(index),
+                        ),
+                        child: Center(
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Column(
@@ -329,42 +346,57 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                           ),
                         ),
                       ),
-                    );
+                    ),
+                  );
                   }
                   if (_isStepLoading(index)) {
-                    return Container(
-                      decoration: BoxDecoration(
-                        gradient: AppTheme.gradientFor(index),
+                    return SizedBox.expand(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: AppTheme.gradientFor(index),
+                        ),
+                        child: const Center(child: CircularProgressIndicator()),
                       ),
-                      child: const Center(child: CircularProgressIndicator()),
                     );
                   }
                   final step = steps[index];
                   final immersiveShort = isImmersiveShortStep(step);
-                  return Container(
-                    color: immersiveShort ? Colors.black : null,
-                    decoration: immersiveShort
-                        ? null
-                        : BoxDecoration(
-                            gradient: AppTheme.gradientFor(index),
-                          ),
-                    child: immersiveShort
-                        ? StepRenderer(
-                            step: step,
-                            index: index,
-                            controller: _controller,
-                            onAdvance: _advance,
-                            chapterId: widget.chapterId,
-                          )
-                        : SafeArea(
+                  return SizedBox.expand(
+                    child: Container(
+                      color: immersiveShort ? Colors.black : null,
+                      decoration: immersiveShort
+                          ? null
+                          : BoxDecoration(
+                              gradient: AppTheme.gradientFor(index),
+                            ),
+                      child: immersiveShort
+                        ? StepScrollHandoff(
+                            onPreviousStep: index > 0 && index == _currentIndex
+                                ? _goToPreviousStep
+                                : null,
                             child: StepRenderer(
                               step: step,
                               index: index,
                               controller: _controller,
                               onAdvance: _advance,
-                              chapterId: widget.chapterId,
+                              browseContext: widget.browseContext,
+                            ),
+                          )
+                        : SafeArea(
+                            child: StepScrollHandoff(
+                              onPreviousStep: index > 0 && index == _currentIndex
+                                  ? _goToPreviousStep
+                                  : null,
+                              child: StepRenderer(
+                                step: step,
+                                index: index,
+                                controller: _controller,
+                                onAdvance: _advance,
+                                browseContext: widget.browseContext,
+                              ),
                             ),
                           ),
+                    ),
                   );
                 },
               ),
@@ -372,8 +404,10 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
             _TopBar(
               lesson: _lesson,
               currentIndex: _currentIndex,
+              frontier: _controller.frontier,
               total: steps.length,
-              onClose: () => context.pop(),
+              onClose: () => exitLesson(context, widget.browseContext),
+              onJumpToStep: _goToStep,
               minimal: isImmersiveShortStep(steps[_currentIndex]),
             ),
             _ScrollAffordance(
@@ -386,6 +420,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
           ],
         );
       },
+    ),
     );
   }
 }
@@ -395,15 +430,19 @@ class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.lesson,
     required this.currentIndex,
+    required this.frontier,
     required this.total,
     required this.onClose,
+    required this.onJumpToStep,
     this.minimal = false,
   });
 
   final Lesson lesson;
   final int currentIndex;
+  final int frontier;
   final int total;
   final VoidCallback onClose;
+  final ValueChanged<int> onJumpToStep;
   final bool minimal;
 
   @override
@@ -438,16 +477,28 @@ class _TopBar extends StatelessWidget {
             Expanded(
               child: Row(
                 children: List.generate(total, (i) {
-                  final done = i <= currentIndex;
+                  final visited = i <= currentIndex;
+                  final unlocked = i <= frontier;
+                  final canJump = unlocked && i != currentIndex;
                   return Expanded(
-                    child: Container(
-                      height: 4,
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      decoration: BoxDecoration(
-                        color: done
-                            ? AppTheme.accent
-                            : Colors.white.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(2),
+                    child: GestureDetector(
+                      onTap: canJump ? () => onJumpToStep(i) : null,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        height: 28,
+                        alignment: Alignment.center,
+                        child: Container(
+                          height: 4,
+                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          decoration: BoxDecoration(
+                            color: visited
+                                ? AppTheme.accent
+                                : unlocked
+                                    ? Colors.white.withValues(alpha: 0.45)
+                                    : Colors.white.withValues(alpha: 0.25),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
                       ),
                     ),
                   );

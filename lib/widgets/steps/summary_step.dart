@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/lesson_step.dart';
+import '../../core/utils/browse_navigation.dart';
+import '../../widgets/common/html_content.dart';
 import 'step_frame.dart';
 
 /// Renders the closing "summary" step: the key takeaway and a CTA to the next
@@ -11,14 +13,14 @@ class SummaryStepView extends StatelessWidget {
   const SummaryStepView({
     super.key,
     required this.step,
-    this.chapterId,
+    this.browseContext = LessonBrowseContext.empty,
     this.onNext,
     this.stars,
     this.score,
   });
 
   final SummaryStep step;
-  final String? chapterId;
+  final LessonBrowseContext browseContext;
   final VoidCallback? onNext;
   final int? stars;
   final double? score;
@@ -74,12 +76,11 @@ class SummaryStepView extends StatelessWidget {
                         fontSize: 12,
                         color: Colors.white.withValues(alpha: 0.6))),
                 const SizedBox(height: 10),
-                Text(step.keyTakeaway,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: 22,
-                        height: 1.35,
-                        fontWeight: FontWeight.w700)),
+                HtmlContent(
+                  data: step.keyTakeaway,
+                  fontSize: 22,
+                  color: Colors.white,
+                ),
               ],
             ),
           ),
@@ -89,11 +90,8 @@ class SummaryStepView extends StatelessWidget {
               width: 260,
               child: FilledButton(
                 onPressed: () {
-                  final chapterQuery = chapterId != null
-                      ? '?chapterId=$chapterId'
-                      : '';
                   context.pushReplacement(
-                    '/lesson/${step.nextLessonId}$chapterQuery',
+                    lessonPath(step.nextLessonId!, browseContext),
                   );
                 },
                 style: FilledButton.styleFrom(backgroundColor: AppTheme.accent),
@@ -104,14 +102,12 @@ class SummaryStepView extends StatelessWidget {
           SizedBox(
             width: 260,
             child: OutlinedButton(
-              onPressed: () {
-                if (chapterId != null) {
-                  context.go('/chapter/$chapterId');
-                } else {
-                  context.go('/home');
-                }
-              },
-              child: Text(chapterId != null ? 'Back to lessons' : 'Back to home'),
+              onPressed: () => exitLesson(context, browseContext),
+              child: Text(
+                browseContext.chapterId != null
+                    ? 'Back to lessons'
+                    : 'Back to home',
+              ),
             ),
           ),
         ],

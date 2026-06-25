@@ -74,6 +74,100 @@ Default equations (if `x_equation` / `y_equation` omitted):
 
 Use `deg(theta)` because θ sliders are in **degrees**. Parameter `t` is time (seconds); `parameter_range` defaults to `[0, 5]`.
 
+### Math — coordinate plane (Class 10 / AP)
+
+Plot points, draw animated line segments, and explore distance between two points on a Cartesian grid.
+
+**Plot a point** — student enters (x, y) or drags the point:
+
+```json
+{
+  "step_type": "interaction",
+  "unlock_condition": "interact",
+  "content": {
+    "widget": "coordinate_geometry",
+    "caption": "Enter (8, 9) or drag the point on the plane.",
+    "interaction_kind": "coordinate_plane",
+    "mode": "point",
+    "xRange": [-10, 10],
+    "yRange": [-10, 10],
+    "points": [
+      { "id": "P", "label": "P", "x": 0, "y": 0, "draggable": true }
+    ],
+    "showGrid": true,
+    "showSegment": false,
+    "allowInput": true,
+    "animateOnChange": true
+  }
+}
+```
+
+**Line segment** — animated segment from A to B:
+
+```json
+{
+  "step_type": "interaction",
+  "unlock_condition": "interact",
+  "content": {
+    "widget": "line_segment",
+    "caption": "Draw the segment from (1, 2) to (5, 6).",
+    "interaction_kind": "line_segment",
+    "mode": "segment",
+    "xRange": [-2, 8],
+    "yRange": [-2, 8],
+    "points": [
+      { "id": "A", "label": "A", "x": 1, "y": 2, "draggable": true },
+      { "id": "B", "label": "B", "x": 5, "y": 6, "draggable": true, "color": "#8C48CD" }
+    ],
+    "showGrid": true,
+    "showSegment": true,
+    "allowInput": true,
+    "animateOnChange": true
+  }
+}
+```
+
+| Field | Required | Default | Notes |
+|-------|----------|---------|-------|
+| `mode` | No | `"point"` | `"point"`, `"segment"`, or `"two_points"` |
+| `xRange` | No | `[-10, 10]` | X-axis bounds `[min, max]` |
+| `yRange` | No | `[-10, 10]` | Y-axis bounds `[min, max]` |
+| `points` | No | mode-dependent | Array of point objects (see below) |
+| `showGrid` | No | `true` | Draw unit grid and axes |
+| `showSegment` | No | `true` for segment/two_points | Animated line between first two points |
+| `showDistance` | No | `true` for `two_points` | Show distance label using distance formula |
+| `allowInput` | No | `true` | Show coordinate text fields + action button |
+| `animateOnChange` | No | `true` | Animate segment draw / point pop on change |
+
+**Point object** (each entry in `points[]`):
+
+| Key | Type | Required | Description |
+|-----|------|----------|-------------|
+| `id` | `string` | No | Stable id for drag hit-testing. Default `P0`, `P1`, … |
+| `label` | `string` | No | Label on plane. Defaults to `id` |
+| `x` | `number` | No | X-coordinate. Default `0` |
+| `y` | `number` | No | Y-coordinate. Default `0` |
+| `draggable` | `boolean` | No | Default `true` |
+| `color` | `string` | No | Hex color, e.g. `"#8C48CD"` |
+
+For **full control**, send explicit `params` instead of the Phase-1 shorthand:
+
+```json
+{
+  "content": {
+    "widget": "CoordinateGeometryWidget",
+    "params": {
+      "mode": "two_points",
+      "points": [
+        { "id": "A", "x": 1, "y": 2 },
+        { "id": "B", "x": 4, "y": 6, "color": "#8C48CD" }
+      ],
+      "showDistance": true
+    }
+  }
+}
+```
+
 ### Custom parametric path
 
 ```json
@@ -98,6 +192,7 @@ Use `deg(theta)` because θ sliders are in **degrees**. Parameter `t` is time (s
 |------------------|--------------|
 | `math_graph`, `equation_graph`, `sin_wave`, `graph_2d` | Cartesian y = f(x) |
 | `physics_projectile`, `projectile`, `physics_graph` | Parametric trajectory |
+| `coordinate_geometry`, `coordinate_plane`, `plot_point`, `line_segment`, `CoordinateGeometryWidget` | Coordinate plane — plot points, segments, distance |
 | *(omit widget)* + `equation` | Auto → graph |
 | *(omit widget)* + `interaction_kind: physics_projectile` | Auto → projectile graph |
 
@@ -196,6 +291,7 @@ Use the **canonical name** in new content. Aliases are accepted for backward com
 | `ProjectileSimulator` | — | Physics projectile motion |
 | `CylinderExplorer3D` | — | 3D cylinder volume explorer |
 | `DraggableBlocksWidget` | — | Drag number blocks into a basket |
+| `CoordinateGeometryWidget` | `coordinate_geometry`, `coordinate_plane`, `plot_point`, `line_segment` | AP / Class 10 coordinate plane |
 
 If an unknown `widget` is sent, the app shows a placeholder but **progress still works** (student can tap “Mark as explored”).
 
@@ -434,6 +530,67 @@ Drag numbered blocks into a basket; running total updates.
   "params": {
     "blocks": [1, 1, 2, 2, 3],
     "operation": "add"
+  }
+}
+```
+
+---
+
+### 4.7 `CoordinateGeometryWidget`
+
+Interactive Cartesian plane for plotting points, drawing line segments, and exploring distance.
+
+#### Params
+
+| Key | Type | Required | Default | Description |
+|-----|------|----------|---------|-------------|
+| `mode` | `string` | No | `"point"` | `"point"`, `"segment"`, or `"two_points"` |
+| `xRange` | `[number, number]` | No | `[-10, 10]` | X-axis bounds |
+| `yRange` | `[number, number]` | No | `[-10, 10]` | Y-axis bounds |
+| `points` | `object[]` | No | See modes | Point definitions (id, label, x, y, draggable, color) |
+| `showGrid` | `boolean` | No | `true` | Unit grid and axes |
+| `showSegment` | `boolean` | No | `true` except point mode | Animated segment between first two points |
+| `showDistance` | `boolean` | No | `true` for `two_points` | Distance formula label |
+| `allowInput` | `boolean` | No | `true` | Coordinate input fields |
+| `animateOnChange` | `boolean` | No | `true` | Animate on drag or input |
+
+#### Example — plot point (8, 9)
+
+```json
+{
+  "widget": "CoordinateGeometryWidget",
+  "caption": "Enter (8, 9) or drag the point.",
+  "params": {
+    "mode": "point",
+    "xRange": [-10, 10],
+    "yRange": [-10, 10],
+    "points": [{ "id": "P", "label": "P", "x": 0, "y": 0, "draggable": true }],
+    "showGrid": true,
+    "showSegment": false,
+    "allowInput": true,
+    "animateOnChange": true
+  }
+}
+```
+
+#### Example — segment (1, 2) to (5, 6)
+
+```json
+{
+  "widget": "line_segment",
+  "caption": "Draw the segment from (1, 2) to (5, 6).",
+  "params": {
+    "mode": "segment",
+    "xRange": [-2, 8],
+    "yRange": [-2, 8],
+    "points": [
+      { "id": "A", "label": "A", "x": 1, "y": 2, "draggable": true },
+      { "id": "B", "label": "B", "x": 5, "y": 6, "draggable": true, "color": "#8C48CD" }
+    ],
+    "showGrid": true,
+    "showSegment": true,
+    "allowInput": true,
+    "animateOnChange": true
   }
 }
 ```

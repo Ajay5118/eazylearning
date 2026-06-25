@@ -238,7 +238,13 @@ class ApiStepMapper {
   static String _mapWidget(dynamic name, Map<String, dynamic> params) {
     final key = jsonString(name);
     if (key == null || key.isEmpty) {
-      // Phase 1: equation / parametric content → graph widget.
+      final mode = jsonString(params['mode']);
+      if (mode == 'point' ||
+          mode == 'segment' ||
+          mode == 'two_points' ||
+          params['points'] is List) {
+        return 'CoordinateGeometryWidget';
+      }
       if (params.isNotEmpty) return 'GraphPlotterWidget';
       return 'PlaceholderInteraction';
     }
@@ -252,6 +258,14 @@ class ApiStepMapper {
       'physics_graph': 'GraphPlotterWidget',
       'physics_projectile': 'GraphPlotterWidget',
       'projectile': 'GraphPlotterWidget',
+      'CoordinateGeometryWidget': 'CoordinateGeometryWidget',
+      'coordinate_geometry': 'CoordinateGeometryWidget',
+      'coordinate_plane': 'CoordinateGeometryWidget',
+      'plot_point': 'CoordinateGeometryWidget',
+      'line_segment': 'CoordinateGeometryWidget',
+      'DivisionBeesWidget': 'DivisionBeesWidget',
+      'division_bees': 'DivisionBeesWidget',
+      'bees_puzzle': 'DivisionBeesWidget',
       'DualSliderWidget': 'DualSliderWidget',
       'dual_slider': 'DualSliderWidget',
       'number_line': 'GraphPlotterWidget',

@@ -4,11 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../core/config/app_config.dart';
 import '../core/providers/providers.dart';
+import '../core/utils/browse_navigation.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/signup_screen.dart';
 import '../features/browse/chapters_screen.dart';
 import '../features/browse/lessons_screen.dart';
-import '../features/browse/modules_screen.dart';
+import '../features/browse/subject_detail_screen.dart';
 import '../features/browse/subjects_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/lesson_feed/lesson_feed_screen.dart';
@@ -75,7 +76,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SignupScreen(),
       ),
 
-      // Bottom-tab shell: Home / Subjects / Profile.
+      // Bottom-tab shell: Home / Subjects / Testing / Profile.
       ShellRoute(
         navigatorKey: _shellKey,
         builder: (context, state, child) => MainScaffold(child: child),
@@ -88,6 +89,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/subjects',
             builder: (context, state) => const SubjectsScreen(),
           ),
+          if (AppConfig.useRemoteApi)
+            GoRoute(
+              path: '/testing',
+              builder: (context, state) => const SubjectsScreen(),
+            ),
           GoRoute(
             path: '/profile',
             builder: (context, state) => const ProfileScreen(),
@@ -99,12 +105,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/subject/:subjectId',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) {
-          if (AppConfig.useRemoteApi) {
-            return ChaptersScreen(subjectId: state.pathParameters['subjectId']!);
-          }
-          return ModulesScreen(subjectId: state.pathParameters['subjectId']!);
-        },
+        builder: (context, state) => SubjectDetailScreen(
+          subjectId: state.pathParameters['subjectId']!,
+        ),
       ),
       GoRoute(
         path: '/module/:moduleId',
@@ -123,10 +126,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/lesson/:lessonId',
         parentNavigatorKey: _rootKey,
-        builder: (context, state) => LessonFeedScreen(
-          lessonId: state.pathParameters['lessonId']!,
-          chapterId: state.uri.queryParameters['chapterId'],
-        ),
+        builder: (context, state) {
+          final q = state.uri.queryParameters;
+          return LessonFeedScreen(
+            lessonId: state.pathParameters['lessonId']!,
+            browseContext: LessonBrowseContext.fromQuery(q),
+          );
+        },
       ),
     ],
   );

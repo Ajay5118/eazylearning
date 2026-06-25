@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Consistent full-viewport layout for a single lesson step: an optional
-/// type badge at the top, the step body centered, and an optional caption.
+/// type badge at the top, the step body centered (scrollable when tall),
+/// and an optional caption.
 class StepFrame extends StatelessWidget {
   const StepFrame({
     super.key,
@@ -9,17 +10,30 @@ class StepFrame extends StatelessWidget {
     this.badge,
     this.caption,
     this.footer,
+    /// When false, vertical drag passes through to the lesson page swipe.
+    this.scrollable = true,
   });
 
   final Widget child;
   final String? badge;
   final String? caption;
   final Widget? footer;
+  final bool scrollable;
+
+  /// Extra space so content clears the lesson "scroll up" affordance.
+  static const scrollBottomClearance = 72.0;
 
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 64, 24, 80),
+      padding: EdgeInsets.fromLTRB(
+        24,
+        64,
+        24,
+        24 + scrollBottomClearance + bottomInset,
+      ),
       child: Column(
         children: [
           if (badge != null)
@@ -40,11 +54,21 @@ class StepFrame extends StatelessWidget {
               ),
             ),
           Expanded(
-            child: Center(
-              child: SingleChildScrollView(
-                physics: const NeverScrollableScrollPhysics(),
-                child: child,
-              ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  physics: scrollable
+                      ? const ClampingScrollPhysics()
+                      : const NeverScrollableScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: child,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           if (caption != null)

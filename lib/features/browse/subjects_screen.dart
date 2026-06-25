@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
-import '../../core/config/app_config.dart';
 import '../../core/models/subject.dart';
 import '../../core/providers/providers.dart';
 import '../../core/utils/grade_band.dart';
 import '../../widgets/common/icon_map.dart';
+import '../../widgets/common/tap_scale.dart';
+import '../../widgets/common/staggered_item.dart';
+import '../../widgets/common/shimmer_loading.dart';
 
 /// Subjects tab: choose a subject. Lesson counts respect the selected grade
 /// band (set in Profile).
@@ -18,37 +20,74 @@ class SubjectsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final catalog = ref.watch(catalogProvider);
     final band = ref.watch(settingsProvider).gradeBand;
+    final isLocal = ref.watch(isLocalContentProvider);
 
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
       child: SafeArea(
         child: catalog.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (e, _) => Center(child: Text('Could not load content:\n$e')),
-          data: (subjects) => ListView(
-            padding: const EdgeInsets.all(20),
-            children: [
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Subjects',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+          loading: () => const ShimmerCardList(count: 3, cardHeight: 100),
+          error: (e, _) => const AppErrorState(message: 'Could not load content'),
+          data: (subjects) {
+            if (subjects.isEmpty) {
+              return const AppEmptyState(
+                message: 'No subjects available yet',
+                icon: Icons.school_rounded,
+              );
+            }
+            return ListView.builder(
+              padding: const EdgeInsets.all(20),
+              itemCount: subjects.length + 2,
+              itemBuilder: (context, i) {
+                if (i == 0) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16, top: 8),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          isLocal ? 'Testing' : 'Subjects',
+                          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                        ),
+                        if (isLocal)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              color: AppColors.cardGoldStart.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: AppColors.cardGoldStart.withValues(alpha: 0.25),
+                              ),
+                            ),
+                            child: const Text(
+                              'Local',
+                              style: TextStyle(
+                                color: AppColors.cardGoldStart,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          )
+                        else
+                          _BandChip(band: band),
+                      ],
+                    ),
+                  );
+                }
+                if (i > subjects.length) return const SizedBox(height: 20);
+                final s = subjects[i - 1];
+                return StaggeredItem(
+                  index: i - 1,
+                  child: _SubjectCard(
+                    subject: s,
+                    lessonsInBand: _countInBand(s, band),
+                    onTap: () => context.push('/subject/${s.id}'),
+                    showModuleCount: isLocal,
                   ),
-                  _BandChip(band: band),
-                ],
-              ),
-              const SizedBox(height: 16),
-              for (final s in subjects)
-                _SubjectCard(
-                  subject: s,
-                  lessonsInBand: _countInBand(s, band),
-                  onTap: () => context.push('/subject/${s.id}'),
-                  showModuleCount: !AppConfig.useRemoteApi,
-                ),
-            ],
-          ),
+                );
+              },
+            );
+          },
         ),
       ),
     );
@@ -105,76 +144,71 @@ class _SubjectCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Ink(
-            decoration: BoxDecoration(
-              gradient: gradient,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-              boxShadow: [
-                BoxShadow(
-                  color: gradient.colors.first.withValues(alpha: 0.30),
-                  blurRadius: 24,
-                  offset: const Offset(0, 12),
+      child: TapScale(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: gradient,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+            boxShadow: [
+              BoxShadow(
+                color: gradient.colors.first.withValues(alpha: 0.30),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.18),
+                  ),
                 ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.18),
+                child: Icon(
+                  iconForName(subject.icon),
+                  color: Colors.white,
+                  size: 30,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      subject.title,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    child: Icon(
-                      iconForName(subject.icon),
-                      color: Colors.white,
-                      size: 30,
+                    const SizedBox(height: 4),
+                    Text(
+                      showModuleCount
+                          ? '${subject.modules.length} modules · '
+                              '$lessonsInBand lessons in your grade'
+                          : '${subject.chapterCount ?? lessonsInBand} chapters',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.72),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          subject.title,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          showModuleCount
-                              ? '${subject.modules.length} modules · '
-                                  '$lessonsInBand lessons in your grade'
-                              : '${subject.chapterCount ?? lessonsInBand} chapters',
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.72),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded),
-                ],
+                  ],
+                ),
               ),
-            ),
+              const Icon(Icons.chevron_right_rounded),
+            ],
           ),
         ),
       ),
     );
   }
 }
+

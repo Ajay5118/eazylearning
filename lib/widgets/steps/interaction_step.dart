@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../core/models/lesson_step.dart';
 import '../../core/providers/providers.dart';
+import '../interactive/division_bees_widget.dart';
+import '../interactive/coordinate_geometry_widget.dart';
 import '../interactive/cylinder_explorer_3d.dart';
 import '../interactive/draggable_blocks_widget.dart';
 import '../interactive/dual_slider_widget.dart';
@@ -67,6 +69,12 @@ class InteractionStepView extends ConsumerWidget {
             onInteracted: onInteracted, onUnitTick: onTick);
       case 'GraphPlotterWidget':
         return GraphPlotterWidget.fromParams(params,
+            onInteracted: onInteracted, onUnitTick: onTick);
+      case 'CoordinateGeometryWidget':
+        return CoordinateGeometryWidget.fromParams(params,
+            onInteracted: onInteracted, onUnitTick: onTick);
+      case 'DivisionBeesWidget':
+        return DivisionBeesWidget.fromParams(params,
             onInteracted: onInteracted, onUnitTick: onTick);
       case 'ProjectileSimulator':
         return ProjectileSimulator.fromParams(params,

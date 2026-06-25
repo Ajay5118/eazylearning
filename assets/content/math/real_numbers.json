@@ -1,0 +1,301 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_real_numbers",
+      "title": "Real Numbers",
+      "grade_band": "10",
+      "icon": "looks_one",
+      "chapters": [
+        {
+          "id": "ch_real_numbers",
+          "title": "Chapter 1 · Real Numbers",
+          "lessons": [
+            {
+              "id": "les_rn_intro_bees",
+              "title": "1.1 Numbers & the Bees Puzzle",
+              "grade": 10,
+              "estimated_minutes": 10,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Numbers in Our Lives",
+                    "body": "\"God made the integers. All else is the work of man.\" — Leopold Kronecker.\n\nLife is full of numbers. From the moment you were born — time, weight, length, fingers and toes — numbers accompany you throughout life. We use them for age, income, savings, and to measure wealth.\n\nIn this chapter we explore the notion of numbers: their richness and surprising traits. Some collections fit together so well they lead to notions of beauty.",
+                    "points": [
+                      "Numbers appear in birth records, money, and measurement",
+                      "Mathematics begins by understanding what numbers are",
+                      "Some number puzzles reveal deep structure — like the one ahead"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "The Garden Puzzle",
+                    "body": "In a garden of flowers, a swarm of bees settles in equal number on flowers.\n\n• On **2 flowers** → 1 bee left out\n• On **3 flowers** → 2 bees left out\n• On **4 flowers** → 3 bees left out\n• On **5 flowers** → no bee left out\n\nThere are **at most 50 bees**. How many bees are in the swarm?",
+                    "points": [
+                      "Let the number of bees be x, with x ≤ 50",
+                      "Each case is a division with a specific remainder",
+                      "We will discover the Division Algorithm through this puzzle"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DivisionBeesWidget",
+                    "caption": "Change bees & flowers, tap Assign — see equal groups on flowers and leftovers in the bees box.",
+                    "params": {
+                      "maxBees": 50,
+                      "initialBees": 20,
+                      "initialFlowers": 5,
+                      "solution": 35,
+                      "constraints": [
+                        { "divisor": 2, "remainder": 1 },
+                        { "divisor": 3, "remainder": 2 },
+                        { "divisor": 4, "remainder": 3 },
+                        { "divisor": 5, "remainder": 0 }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Writing the Conditions",
+                    "body": "Working backwards from the puzzle, each condition translates to an equation of the form x = yq + r, where y is the divisor and r is the remainder (smaller than y).",
+                    "points": [
+                      "x = 5a + 0  (divided by 5, remainder 0)",
+                      "x = 4b + 3  (divided by 4, remainder 3)",
+                      "x = 3c + 2  (divided by 3, remainder 2)",
+                      "x = 2d + 1  (divided by 2, remainder 1)"
+                    ],
+                    "latexBlocks": [
+                      "x = 5a + 0",
+                      "x = 4b + 3",
+                      "x = 3c + 2",
+                      "x = 2d + 1"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Finding the Answer",
+                    "body": "Start with multiples of 5 (since x = 5a): 5, 15, 25, 35, 45. Remainder 1 when divided by 2 means we need **odd** multiples only.\n\nChecking the remaining conditions leaves **35** as the only number ≤ 50 that works.",
+                    "points": [
+                      "35 ÷ 2 → remainder 1  →  35 = 2 × 17 + 1",
+                      "35 ÷ 3 → remainder 2  →  35 = 3 × 11 + 2",
+                      "35 ÷ 4 → remainder 3  →  35 = 4 × 8 + 3",
+                      "35 ÷ 5 → remainder 0  →  35 = 5 × 7 + 0"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 6,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DivisionBeesWidget",
+                    "caption": "Set 35 bees and 5 flowers — assign and verify the division.",
+                    "params": {
+                      "maxBees": 50,
+                      "initialBees": 35,
+                      "initialFlowers": 5,
+                      "solution": 35,
+                      "constraints": [
+                        { "divisor": 2, "remainder": 1 },
+                        { "divisor": 3, "remainder": 2 },
+                        { "divisor": 4, "remainder": 3 },
+                        { "divisor": 5, "remainder": 0 }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 7,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "How many bees are in the swarm (at most 50)?",
+                        "answer": 35,
+                        "input_type": "number_pad",
+                        "hint": "Try odd multiples of 5: 5, 15, 25, 35, 45 — then check ÷3 and ÷4."
+                      },
+                      {
+                        "question": "When 35 is divided by 4, what is the remainder?",
+                        "answer": 3,
+                        "input_type": "number_pad",
+                        "hint": "35 = 4 × 8 + 3"
+                      },
+                      {
+                        "question": "Which condition tells us x is a multiple of 5?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Remainder 0 when divided by 5",
+                          "Remainder 1 when divided by 2",
+                          "Remainder 3 when divided by 4",
+                          "Remainder 2 when divided by 3"
+                        ],
+                        "hint": "No bee left out on 5 flowers means remainder 0."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 8,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "The bees puzzle shows how division with remainders works — the swarm has 35 bees.",
+                    "points": [
+                      "Each puzzle clue is x = divisor × quotient + remainder",
+                      "Multiples of 5 with remainder 1 on ÷2 must be odd",
+                      "35 is the unique answer ≤ 50"
+                    ],
+                    "next_lesson_id": "les_rn_division_algorithm",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_rn_division_algorithm",
+              "title": "1.2 The Division Algorithm",
+              "grade": 10,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Division Algorithm",
+                    "body": "For each pair of positive integers **a** (dividend) and **b** (divisor), we can find whole numbers **q** (quotient) and **r** (remainder) satisfying the relation below. The remainder is always smaller than the divisor.",
+                    "points": [
+                      "a = bq + r",
+                      "0 ≤ r < b",
+                      "Used unconsciously in the bees puzzle",
+                      "Foundation for Euclid's algorithm and HCF"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "a = bq + r,  0 ≤ r < b",
+                    "latex": "a = bq + r, \\quad 0 \\leq r < b",
+                    "caption": "The Division Algorithm — every positive division can be written this way.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DivisionBeesWidget",
+                    "caption": "Try different bees & flowers — the equation a = bq + r always holds after Assign.",
+                    "params": {
+                      "maxBees": 99,
+                      "initialBees": 35,
+                      "initialFlowers": 4,
+                      "constraints": [
+                        { "divisor": 2, "remainder": 1 },
+                        { "divisor": 3, "remainder": 2 },
+                        { "divisor": 4, "remainder": 3 },
+                        { "divisor": 5, "remainder": 0 }
+                      ]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "When 17 is divided by 5, what is the remainder r?",
+                        "answer": 2,
+                        "input_type": "number_pad",
+                        "hint": "17 = 5 × 3 + 2"
+                      },
+                      {
+                        "question": "In a = bq + r, which must always be true?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "r > b",
+                          "0 ≤ r < b",
+                          "r = b",
+                          "q < 0"
+                        ],
+                        "hint": "Remainder is smaller than the divisor."
+                      },
+                      {
+                        "question": "Write 35 = 5 × 7 + 0. What is q?",
+                        "answer": 7,
+                        "input_type": "number_pad",
+                        "hint": "q is the quotient."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Every division of positive integers fits a = bq + r with 0 ≤ r < b.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

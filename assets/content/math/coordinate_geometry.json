@@ -1,0 +1,658 @@
+{
+  "subject": "mathematics",
+  "modules": [
+    {
+      "id": "mod_coordinate_geometry",
+      "title": "Coordinate Geometry",
+      "grade_band": "9-10",
+      "icon": "grid_on",
+      "chapters": [
+        {
+          "id": "ch_coordinate_plane",
+          "title": "The Coordinate Plane",
+          "lessons": [
+            {
+              "id": "les_coordinate_plane_intro",
+              "title": "Introduction to the Coordinate Plane",
+              "grade": 9,
+              "estimated_minutes": 5,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "The Cartesian Coordinate System",
+                    "body": "The coordinate plane allows us to precisely locate points using two numbers: an x-coordinate (horizontal position) and a y-coordinate (vertical position).",
+                    "points": [
+                      "The x-axis runs horizontally; the y-axis runs vertically",
+                      "The origin (0,0) is where the axes intersect",
+                      "Coordinates are written as ordered pairs (x, y)"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "CoordinateGeometryWidget",
+                    "caption": "Enter (x, y) — e.g. (8, 9) — or drag the point on the plane.",
+                    "params": {
+                      "mode": "point",
+                      "xRange": [-10, 10],
+                      "yRange": [-10, 10],
+                      "points": [
+                        { "id": "P", "label": "P", "x": 0, "y": 0, "draggable": true }
+                      ],
+                      "showGrid": true,
+                      "showSegment": false,
+                      "allowInput": true,
+                      "animateOnChange": true
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "CoordinateGeometryWidget",
+                    "caption": "Draw the segment from (1, 2) to (5, 6). Change the coordinates and watch the line animate.",
+                    "params": {
+                      "mode": "segment",
+                      "xRange": [-2, 8],
+                      "yRange": [-2, 8],
+                      "points": [
+                        { "id": "A", "label": "A", "x": 1, "y": 2, "draggable": true },
+                        { "id": "B", "label": "B", "x": 5, "y": 6, "draggable": true, "color": "#8C48CD" }
+                      ],
+                      "showGrid": true,
+                      "showSegment": true,
+                      "allowInput": true,
+                      "animateOnChange": true
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "What are the coordinates of the origin?",
+                        "answer": [0, 0],
+                        "input_type": "coordinate_pad",
+                        "hint": "It's where the x-axis and y-axis cross."
+                      },
+                      {
+                        "question": "Which point is located at (-3, 4)?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["Point A", "Point B", "Point C", "Point D"],
+                        "hint": "Go left 3, then up 4 from the origin."
+                      },
+                      {
+                        "question": "If a point has coordinates (5, -2), which quadrant is it in?",
+                        "answer": 3,
+                        "input_type": "multiple_choice",
+                        "choices": ["Quadrant I", "Quadrant II", "Quadrant III", "Quadrant IV"],
+                        "hint": "Quadrant IV has positive x and negative y."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "The coordinate plane uses ordered pairs (x, y) to locate points precisely.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch_line_segments",
+          "title": "Line Segments and Distance",
+          "lessons": [
+            {
+              "id": "les_distance_formula",
+              "title": "Distance Formula",
+              "grade": 10,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Distance Between Two Points",
+                    "body": "We can calculate the distance between any two points in the coordinate plane using the Pythagorean Theorem.",
+                    "points": [
+                      "Create a right triangle with the segment as the hypotenuse",
+                      "The legs are the differences in x-coordinates and y-coordinates",
+                      "Apply: distance = √((x₂ - x₁)² + (y₂ - y₁)²)"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "d = √((x₂ - x₁)² + (y₂ - y₁)²)",
+                    "latex": "d = \\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}",
+                    "caption": "The distance formula derived from the Pythagorean Theorem.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "CoordinateGeometryWidget",
+                    "caption": "Drag A and B — see the segment and distance update.",
+                    "params": {
+                      "mode": "two_points",
+                      "xRange": [-8, 8],
+                      "yRange": [-8, 8],
+                      "points": [
+                        { "id": "A", "label": "A", "x": 1, "y": 2, "draggable": true },
+                        { "id": "B", "label": "B", "x": 4, "y": 6, "draggable": true, "color": "#8C48CD" }
+                      ],
+                      "showGrid": true,
+                      "showSegment": true,
+                      "showDistance": true,
+                      "allowInput": true,
+                      "animateOnChange": true
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "What is the distance between (1, 2) and (4, 6)?",
+                        "answer": 5,
+                        "input_type": "number_pad",
+                        "hint": "√((4-1)² + (6-2)²) = √(9 + 16) = √25 = 5"
+                      },
+                      {
+                        "question": "If the distance between (3, y) and (7, 1) is 5, what is y?",
+                        "answer": 5,
+                        "input_type": "number_pad",
+                        "hint": "√((7-3)² + (1-y)²) = 5 → 16 + (1-y)² = 25 → (1-y)² = 9 → 1-y = ±3"
+                      },
+                      {
+                        "question": "The distance formula is derived from which theorem?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["Pythagorean Theorem", "Triangle Sum Theorem", "Parallel Postulate", "Similar Triangles Theorem"],
+                        "hint": "We create a right triangle to find the distance."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "The distance formula calculates the length of any line segment in the coordinate plane.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch_slope",
+          "title": "Slope and Linear Equations",
+          "lessons": [
+            {
+              "id": "les_slope",
+              "title": "Slope of a Line",
+              "grade": 10,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Understanding Slope",
+                    "body": "Slope measures the steepness and direction of a line. It's the ratio of vertical change (rise) to horizontal change (run).",
+                    "points": [
+                      "Slope m = (y₂ - y₁) / (x₂ - x₁) = rise/run",
+                      "Positive slope: line rises from left to right",
+                      "Negative slope: line falls from left to right",
+                      "Zero slope: horizontal line",
+                      "Undefined slope: vertical line"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "m = (y₂ - y₁) / (x₂ - x₁)",
+                    "latex": "m = \\frac{y_2 - y_1}{x_2 - x_1}",
+                    "caption": "Slope formula: change in y over change in x.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Adjust the points to change the slope and see how the line tilts.",
+                    "params": {
+                      "function": "points_to_line",
+                      "variables": ["x1", "y1", "x2", "y2"],
+                      "ranges": {
+                        "x1": [-5, 5], "y1": [-5, 5],
+                        "x2": [-5, 5], "y2": [-5, 5]
+                      },
+                      "showPoints": true,
+                      "showSlopeTriangle": true,
+                      "xRange": [-10, 10],
+                      "yRange": [-10, 10]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "What is the slope of the line through (2, 3) and (5, 9)?",
+                        "answer": 2,
+                        "input_type": "number_pad",
+                        "hint": "(9-3)/(5-2) = 6/3 = 2"
+                      },
+                      {
+                        "question": "A line has slope -3/4. If it passes through (4, 1) and (x, 7), what is x?",
+                        "answer": 0,
+                        "input_type": "number_pad",
+                        "hint": "-3/4 = (7-1)/(x-4) = 6/(x-4) → -3(x-4) = 24 → x-4 = -8 → x = -4"
+                      },
+                      {
+                        "question": "Which line is steeper: slope = 2 or slope = -3/2?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": ["slope = 2", "slope = -3/2", "They are equally steep"],
+                        "hint": "Compare absolute values: |2| = 2 vs |-3/2| = 1.5"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Slope quantifies the steepness and direction of a line as rise over run.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "les_line_equations",
+              "title": "Equations of Lines",
+              "grade": 10,
+              "estimated_minutes": 7,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Forms of Linear Equations",
+                    "body": "Lines can be expressed in different algebraic forms, each useful for different situations.",
+                    "points": [
+                      "Slope-intercept form: y = mx + b (m = slope, b = y-intercept)",
+                      "Point-slope form: y - y₁ = m(x - x₁)",
+                      "Standard form: Ax + By = C",
+                      "Choose the form based on what information you have"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "y = mx + b",
+                    "latex": "y = mx + b",
+                    "caption": "Slope-intercept form: slope m, y-intercept b.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "y - y₁ = m(x - x₁)",
+                    "latex": "y - y_1 = m(x - x_1)",
+                    "caption": "Point-slope form: uses a point (x₁, y₁) and slope m.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Adjust slope and intercept to see how the line changes.",
+                    "params": {
+                      "function": "m * x + b",
+                      "variables": ["m", "b"],
+                      "ranges": { "m": [-5, 5], "b": [-5, 5] },
+                      "xRange": [-10, 10]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "What is the equation of a line with slope 2 and y-intercept -3?",
+                        "answer": "y = 2x - 3",
+                        "input_type": "equation_pad",
+                        "hint": "Use y = mx + b with m = 2, b = -3"
+                      },
+                      {
+                        "question": "A line passes through (1, 4) with slope 3. What is its point-slope equation?",
+                        "answer": "y - 4 = 3(x - 1)",
+                        "input_type": "equation_pad",
+                        "hint": "Use y - y₁ = m(x - x₁) with (x₁, y₁) = (1, 4), m = 3"
+                      },
+                      {
+                        "question": "Convert y = 2x + 5 to standard form.",
+                        "answer": "2x - y = -5",
+                        "input_type": "equation_pad",
+                        "hint": "Bring all terms to one side: y - 2x - 5 = 0, then rearrange"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 6,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Different forms of linear equations highlight different aspects of the same line.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch_parallel_perpendicular",
+          "title": "Parallel and Perpendicular Lines",
+          "lessons": [
+            {
+              "id": "les_parallel_perpendicular",
+              "title": "Parallel and Perpendicular Lines",
+              "grade": 10,
+              "estimated_minutes": 6,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Relationships Between Lines",
+                    "body": "Parallel lines never intersect and have the same slope. Perpendicular lines intersect at right angles and have slopes that are negative reciprocals.",
+                    "points": [
+                      "Parallel lines: m₁ = m₂",
+                      "Perpendicular lines: m₁ × m₂ = -1 (or m₁ = -1/m₂)",
+                      "Horizontal lines (slope 0) are perpendicular to vertical lines (undefined slope)",
+                      "To find a parallel/perpendicular line through a point, use point-slope form"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "m₁ = m₂ (parallel), m₁ × m₂ = -1 (perpendicular)",
+                    "latex": "m_1 = m_2 \\text{ (parallel)}, \\quad m_1 \\times m_2 = -1 \\text{ (perpendicular)}",
+                    "caption": "Conditions for parallel and perpendicular lines.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "GraphPlotterWidget",
+                    "caption": "Adjust the slopes to create parallel and perpendicular line pairs.",
+                    "params": {
+                      "function": "lines",
+                      "variables": ["m1", "b1", "m2", "b2"],
+                      "ranges": {
+                        "m1": [-3, 3], "b1": [-5, 5],
+                        "m2": [-3, 3], "b2": [-5, 5]
+                      },
+                      "showRelationship": true,
+                      "xRange": [-10, 10]
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Line 1 has slope 3/4. What is the slope of a line parallel to it?",
+                        "answer": "3/4",
+                        "input_type": "number_pad",
+                        "hint": "Parallel lines have equal slopes."
+                      },
+                      {
+                        "question": "Line 1 has slope 2/3. What is the slope of a line perpendicular to it?",
+                        "answer": "-3/2",
+                        "input_type": "number_pad",
+                        "hint": "The negative reciprocal: -1/(2/3) = -3/2"
+                      },
+                      {
+                        "question": "Are the lines y = 2x + 1 and y = 2x - 5 parallel, perpendicular, or neither?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["Parallel", "Perpendicular", "Neither"],
+                        "hint": "Both have slope 2, so they are parallel."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Parallel lines share slopes; perpendicular lines have slopes that are negative reciprocals.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ch_midpoint_partition",
+          "title": "Midpoint and Partitioning Segments",
+          "lessons": [
+            {
+              "id": "les_midpoint",
+              "title": "Midpoint of a Segment",
+              "grade": 10,
+              "estimated_minutes": 5,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Finding the Midpoint",
+                    "body": "The midpoint of a segment is the point exactly halfway between its endpoints. Its coordinates are the averages of the endpoints' coordinates.",
+                    "points": [
+                      "Midpoint formula: ((x₁ + x₂)/2, (y₁ + y₂)/2)",
+                      "Find the average of the x-coordinates for the x-midpoint",
+                      "Find the average of the y-coordinates for the y-midpoint",
+                      "The midpoint divides the segment into two congruent segments"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "M = ((x₁ + x₂)/2, (y₁ + y₂)/2)",
+                    "latex": "M = \\left(\\frac{x_1 + x_2}{2}, \\frac{y_1 + y_2}{2}\\right)",
+                    "caption": "Midpoint formula: average the x's and average the y's.",
+                    "animation": "token_by_token"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "DualSliderWidget",
+                    "caption": "Move the endpoints and watch the midpoint update in real time.",
+                    "params": {
+                      "variables": ["x1", "y1", "x2", "y2"],
+                      "ranges": {
+                        "x1": [-5, 5], "y1": [-5, 5],
+                        "x2": [-5, 5], "y2": [-5, 5]
+                      },
+                      "output": "Midpoint",
+                      "unit": "coordinate pair",
+                      "formula": "((x1 + x2)/2, (y1 + y2)/2)"
+                    },
+                    "haptic": "buzz_on_drag",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "What is the midpoint of the segment joining (2, 6) and (8, 10)?",
+                        "answer": [5, 8],
+                        "input_type": "coordinate_pad",
+                        "hint": "x: (2+8)/2 = 5, y: (6+10)/2 = 8"
+                      },
+                      {
+                        "question": "If (3, 5) is the midpoint of a segment and one endpoint is (1, 2), what is the other endpoint?",
+                        "answer": [5, 8],
+                        "input_type": "coordinate_pad",
+                        "hint": "Let (x,y) be the unknown endpoint: (1+x)/2 = 3 → x=5, (2+y)/2 = 5 → y=8"
+                      },
+                      {
+                        "question": "The midpoint formula is essentially finding the _______ of two numbers.",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": ["sum", "difference", "product", "average"],
+                        "hint": "We add the coordinates and divide by 2."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "The midpoint divides a segment into two equal parts and is found by averaging coordinates.",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

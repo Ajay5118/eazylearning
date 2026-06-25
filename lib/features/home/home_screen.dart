@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../app/app_colors.dart';
 import '../../app/theme.dart';
 import '../../core/providers/providers.dart';
+import '../../core/utils/browse_navigation.dart';
+import '../../widgets/common/tap_scale.dart';
+import '../../widgets/common/staggered_item.dart';
 
 /// Home tab: daily streak + score at the top, and a "Continue" section that
 /// jumps the student straight back into any paused lesson.
@@ -16,6 +19,7 @@ class HomeScreen extends ConsumerWidget {
     ref.watch(progressRefreshProvider);
     final progress = ref.watch(progressServiceProvider);
     final resumeIds = progress.inProgressLessonIds();
+    final catalogAsync = ref.watch(catalogProvider);
 
     return Container(
       decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
@@ -47,11 +51,22 @@ class HomeScreen extends ConsumerWidget {
               _EmptyContinue(onBrowse: () => context.go('/subjects'))
             else
               for (final id in resumeIds)
-                _ResumeLessonCard(
-                  lessonId: id,
-                  progressPct:
-                      progress.getLessonProgress(id).score.clamp(0, 100),
-                  onTap: () => context.push('/lesson/$id'),
+                catalogAsync.maybeWhen(
+                  data: (subjects) => _ResumeLessonCard(
+                    lessonId: id,
+                    progressPct:
+                        progress.getLessonProgress(id).score.clamp(0, 100),
+                    onTap: () {
+                      final ctx = browseContextForLesson(subjects, id);
+                      context.push(lessonPath(id, ctx));
+                    },
+                  ),
+                  orElse: () => _ResumeLessonCard(
+                    lessonId: id,
+                    progressPct:
+                        progress.getLessonProgress(id).score.clamp(0, 100),
+                    onTap: () => context.push(lessonPath(id)),
+                  ),
                 ),
           ],
         ),
@@ -72,25 +87,34 @@ class _StatsRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-            child: _StatCard(
+            child: StaggeredItem(
+              index: 0,
+              child: _StatCard(
                 icon: Icons.local_fire_department_rounded,
                 color: const Color(0xFFFF6B6B),
                 value: '$streak',
-                label: streak == 1 ? 'day streak' : 'day streak')),
+                label: streak == 1 ? 'day streak' : 'day streak'),
+            )),
         const SizedBox(width: 12),
         Expanded(
-            child: _StatCard(
+            child: StaggeredItem(
+              index: 1,
+              child: _StatCard(
                 icon: Icons.star_rounded,
                 color: const Color(0xFFFFD166),
                 value: '$stars',
-                label: 'stars')),
+                label: 'stars'),
+            )),
         const SizedBox(width: 12),
         Expanded(
-            child: _StatCard(
+            child: StaggeredItem(
+              index: 2,
+              child: _StatCard(
                 icon: Icons.check_circle_rounded,
                 color: AppTheme.accent,
                 value: '$completed',
-                label: 'done')),
+                label: 'done'),
+            )),
       ],
     );
   }
@@ -151,11 +175,10 @@ class _ResumeLessonCard extends ConsumerWidget {
       orElse: () => 'Resume lesson',
     );
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
+    return TapScale(
+      onTap: onTap,
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 12),
         child: Padding(
           padding: const EdgeInsets.all(18),
           child: Row(
@@ -181,12 +204,17 @@ class _ResumeLessonCard extends ConsumerWidget {
                     const SizedBox(height: 8),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: (progressPct / 100).clamp(0, 1).toDouble(),
-                        minHeight: 6,
-                        backgroundColor: Colors.white.withValues(alpha: 0.1),
-                        valueColor:
-                            const AlwaysStoppedAnimation(AppTheme.accent),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: (progressPct / 100).clamp(0, 1).toDouble()),
+                        duration: const Duration(milliseconds: 800),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, _) => LinearProgressIndicator(
+                          value: value,
+                          minHeight: 6,
+                          backgroundColor: Colors.white.withValues(alpha: 0.1),
+                          valueColor:
+                              const AlwaysStoppedAnimation(AppTheme.accent),
+                        ),
                       ),
                     ),
                   ],

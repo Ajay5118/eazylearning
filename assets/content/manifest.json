@@ -13,7 +13,9 @@
         "math/calculus_limits.json",
         "math/calculus_derivatives.json",
         "math/calculus_applications.json",
-        "math/calculus_integrals.json"
+        "math/calculus_integrals.json",
+        "math/coordinate_geometry.json",
+        "math/real_numbers.json"
       ]
     },
     {

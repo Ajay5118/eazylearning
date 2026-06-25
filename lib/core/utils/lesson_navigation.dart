@@ -3,11 +3,15 @@ import '../models/lesson_progress.dart';
 import '../models/lesson_step.dart';
 
 /// Index to open when resuming a lesson (clamped to the unlocked frontier).
+///
+/// Completed lessons always reopen at step 1 so students can review from the start.
 int lessonResumeIndex({
   required Lesson lesson,
   required LessonProgress progress,
   required int frontier,
 }) {
+  if (progress.completed) return 0;
+
   if (progress.lastStepIndex <= 0) return 0;
   final idx = lesson.steps.indexWhere((s) => s.stepNumber == progress.lastStepIndex);
   if (idx < 0) return 0;

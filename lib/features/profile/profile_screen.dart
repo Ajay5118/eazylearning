@@ -6,6 +6,7 @@ import '../../app/app_colors.dart';
 import '../../core/constants/grade_bands.dart';
 import '../../core/models/user_profile.dart';
 import '../../core/providers/providers.dart';
+import '../../widgets/common/staggered_item.dart';
 
 /// Profile tab: account info, stats, sound/haptics, and logout.
 class ProfileScreen extends ConsumerWidget {
@@ -38,25 +39,34 @@ class ProfileScreen extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                    child: _Stat(
+                    child: StaggeredItem(
+                      index: 0,
+                      child: _Stat(
                         icon: Icons.local_fire_department_rounded,
                         color: AppColors.error,
                         value: '${progress.streak}',
-                        label: 'Streak')),
+                        label: 'Streak'),
+                    )),
                 const SizedBox(width: 12),
                 Expanded(
-                    child: _Stat(
+                    child: StaggeredItem(
+                      index: 1,
+                      child: _Stat(
                         icon: Icons.star_rounded,
                         color: AppColors.starGold,
                         value: '${progress.totalStars}',
-                        label: 'Stars')),
+                        label: 'Stars'),
+                    )),
                 const SizedBox(width: 12),
                 Expanded(
-                    child: _Stat(
+                    child: StaggeredItem(
+                      index: 2,
+                      child: _Stat(
                         icon: Icons.check_circle_rounded,
                         color: AppColors.success,
                         value: '${progress.lessonsCompleted}',
-                        label: 'Lessons')),
+                        label: 'Lessons'),
+                    )),
               ],
             ),
             const SizedBox(height: 26),
