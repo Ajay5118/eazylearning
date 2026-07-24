@@ -11,14 +11,64 @@ import '../utils/grade_band.dart';
 class ProgressService {
   static const String _progressBox = 'progress';
   static const String _settingsBox = 'settings';
+  static const String _pendingSyncBox = 'pending_step_sync';
 
   late final Box _progress;
   late final Box _settings;
+  late final Box _pendingSync;
 
   Future<void> init() async {
     await Hive.initFlutter();
     _progress = await Hive.openBox(_progressBox);
     _settings = await Hive.openBox(_settingsBox);
+    _pendingSync = await Hive.openBox(_pendingSyncBox);
+  }
+
+  // ---- Pending remote step syncs (retry queue) ---------------------------
+  //
+  // `POST /api/progress/` can fail transiently (network hiccup, momentary
+  // auth issue). Without a retry, a single failed push permanently leaves
+  // the backend showing that step — and therefore the whole lesson — as
+  // not completed, even though the student genuinely finished it locally.
+  // Keyed by stepId, so a later push for the same step just overwrites the
+  // queued one rather than sending stale/duplicate state.
+
+  Future<void> enqueuePendingStepSync({
+    required int stepId,
+    required bool completed,
+    required int timeSpentSeconds,
+  }) {
+    return _pendingSync.put('$stepId', {
+      'stepId': stepId,
+      'completed': completed,
+      'timeSpentSeconds': timeSpentSeconds,
+    });
+  }
+
+  Future<void> clearPendingStepSync(int stepId) =>
+      _pendingSync.delete('$stepId');
+
+  List<Map<String, dynamic>> get pendingStepSyncs => _pendingSync.values
+      .map((e) => Map<String, dynamic>.from(e as Map))
+      .toList();
+
+  // ---- One-time resync guard ---------------------------------------------
+
+  /// Whether [lessonId] has already had a full step-completion resync
+  /// pushed to the backend (see `UnlockController._resyncAllSteps`) — so
+  /// reopening an already-finished lesson doesn't re-push every step on
+  /// every visit, just the first time this device catches it up.
+  bool hasResyncedLesson(String lessonId) {
+    final ids = (_settings.get('resyncedLessonIds') as List?) ?? const [];
+    return ids.contains(lessonId);
+  }
+
+  Future<void> markLessonResynced(String lessonId) async {
+    final ids = ((_settings.get('resyncedLessonIds') as List?) ?? const [])
+        .map((e) => e.toString())
+        .toSet()
+      ..add(lessonId);
+    await _settings.put('resyncedLessonIds', ids.toList());
   }
 
   // ---- Settings ---------------------------------------------------------
@@ -76,12 +126,35 @@ class ProgressService {
     await registerActivityToday();
   }
 
-  /// Total stars earned across all lessons (each lesson 0–3).
+  /// Total stars earned across all lessons (each lesson 0–3). Only reflects
+  /// lessons whose progress has been merged locally (i.e. subjects/chapters
+  /// the student has browsed into this session/device) — the backend's
+  /// aggregate summary has no per-lesson star breakdown to backstop this
+  /// with, unlike [lessonsCompleted] below.
   int get totalStars =>
       allProgress().values.fold(0, (sum, p) => sum + p.stars);
 
-  int get lessonsCompleted =>
-      allProgress().values.where((p) => p.completed).length;
+  /// Backend's exact `lessons_completed` total (from `/api/progress/me/`),
+  /// merged in via [mergeServerLessonsCompleted] right after login/app
+  /// start. Never regresses: always the higher of what's locally known vs
+  /// what the server last reported.
+  int get _serverLessonsCompleted =>
+      _settings.get('serverLessonsCompleted', defaultValue: 0) as int;
+
+  Future<void> mergeServerLessonsCompleted(int count) async {
+    if (count > _serverLessonsCompleted) {
+      await _settings.put('serverLessonsCompleted', count);
+    }
+  }
+
+  /// The higher of what's stored locally (from lessons actually browsed
+  /// into on this device) and the backend's aggregate total — so a fresh
+  /// install/new device shows real progress immediately at login instead
+  /// of 0 until every chapter has been revisited.
+  int get lessonsCompleted {
+    final local = allProgress().values.where((p) => p.completed).length;
+    return local > _serverLessonsCompleted ? local : _serverLessonsCompleted;
+  }
 
   // ---- Lesson progress --------------------------------------------------
 
@@ -92,6 +165,29 @@ class ProgressService {
   }
 
   Future<void> _save(LessonProgress p) => _progress.put(p.lessonId, p.toMap());
+
+  /// Merges progress pulled from the backend (`listLessons`' per-lesson
+  /// `user_progress`) into local storage — restores resume position on a
+  /// fresh device/login, where local Hive storage otherwise has no history
+  /// at all. Only ever moves state forward: unions completed step numbers,
+  /// takes the higher `lastStepIndex`/`quizTotal`, and OR's the `completed`
+  /// flag, so it can never overwrite further-along local progress (e.g. from
+  /// play that hasn't synced up yet) with older server data.
+  Future<LessonProgress> mergeRemoteLessonProgress(LessonProgress remote) async {
+    final current = getLessonProgress(remote.lessonId);
+    final updated = current.copyWith(
+      completedSteps: {...current.completedSteps, ...remote.completedSteps},
+      correctQuestions: {...current.correctQuestions, ...remote.correctQuestions},
+      quizTotal: remote.quizTotal > current.quizTotal ? remote.quizTotal : current.quizTotal,
+      lastStepIndex: remote.lastStepIndex > current.lastStepIndex
+          ? remote.lastStepIndex
+          : current.lastStepIndex,
+      completed: current.completed || remote.completed,
+    );
+    await _save(updated);
+    if (updated.started) await _touchRecent(remote.lessonId);
+    return updated;
+  }
 
   /// Record that a step was reached (resume + analytics) without satisfying it.
   Future<LessonProgress> markStepReached(String lessonId, int stepNumber) async {
@@ -143,6 +239,12 @@ class ProgressService {
   }
 
   /// Finalize the lesson: completion is decided by the mastery threshold.
+  ///
+  /// This runs after *every* step (not just the last), so `completed` is a
+  /// one-way ratchet: once true, it stays true. Without that, a lesson that
+  /// legitimately finished could flip back to "in progress" (and reappear
+  /// under Continue Learning) if this recomputes with a momentarily lower
+  /// score — e.g. `quizTotal` shifting as more quiz content lazy-loads.
   Future<LessonProgress> finalizeLesson(Lesson lesson) async {
     final current =
         getLessonProgress(lesson.id).copyWith(quizTotal: lesson.totalQuizQuestions);
@@ -154,7 +256,9 @@ class ProgressService {
         .every((s) => current.completedSteps.contains(s.stepNumber));
 
     final passed = current.score >= lesson.masteryThreshold;
-    final updated = current.copyWith(completed: allStepsSatisfied || passed);
+    final updated = current.copyWith(
+      completed: current.completed || allStepsSatisfied || passed,
+    );
     await _save(updated);
     return updated;
   }

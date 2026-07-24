@@ -2,10 +2,9 @@
 class GradeBands {
   GradeBands._();
 
-  /// Phase 1 launch: Class 10 only.
   /// Re-enable more grades when content is ready:
   /// static const List<String> all = ['6', '7', '8', '9', '10'];
-  static const List<String> all = ['10'];
+  static const List<String> all = ['9', '10'];
 
   static const String defaultBand = '10';
 
@@ -19,7 +18,7 @@ class GradeBands {
     // {'id': 3, 'number': 6, 'display_name': 'Grade 6'},
     // {'id': 4, 'number': 7, 'display_name': 'Grade 7'},
     // {'id': 5, 'number': 8, 'display_name': 'Grade 8'},
-    // {'id': 6, 'number': 9, 'display_name': 'Grade 9'},
+    {'id': 6, 'number': 9, 'display_name': 'Grade 9'},
     {'id': 1, 'number': 10, 'display_name': 'Class 10'},
   ];
 

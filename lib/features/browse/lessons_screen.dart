@@ -176,7 +176,7 @@ class LessonsScreen extends ConsumerWidget {
   }
 }
 
-class _LessonNode extends StatelessWidget {
+class _LessonNode extends StatefulWidget {
   const _LessonNode({
     required this.index,
     required this.lesson,
@@ -190,12 +190,51 @@ class _LessonNode extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_LessonNode> createState() => _LessonNodeState();
+}
+
+class _LessonNodeState extends State<_LessonNode>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _glow;
+
+  @override
+  void initState() {
+    super.initState();
+    _glow = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    );
+    if (widget.state.active) _glow.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant _LessonNode oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.state.active && !oldWidget.state.active) {
+      _glow.repeat(reverse: true);
+    } else if (!widget.state.active && oldWidget.state.active) {
+      _glow
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _glow.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
+    final index = widget.index;
+    final lesson = widget.lesson;
     final gradient = _nodeGradient(state);
     final glow = state.completed
         ? AppColors.cardGoldStart
         : state.active
-            ? AppColors.buttonPurpleStart
+            ? AppColors.cardGoldStart
             : AppColors.starEmpty;
 
     return Column(
@@ -203,77 +242,127 @@ class _LessonNode extends StatelessWidget {
       children: [
         Center(
           child: TapScale(
-            onTap: onTap,
-            child: AnimatedContainer(
-            duration: const Duration(milliseconds: 280),
-            width: 104,
-            height: 104,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: gradient,
-              border: Border.all(
-                color: state.active
-                    ? Colors.white.withValues(alpha: 0.55)
-                    : Colors.white.withValues(alpha: 0.18),
-                width: state.active ? 3.5 : 2.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: glow.withValues(alpha: state.unlocked ? 0.45 : 0.15),
-                  blurRadius: state.active ? 28 : 18,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(
-                  !state.unlocked
-                      ? Icons.lock_rounded
-                      : state.completed
-                          ? Icons.check_rounded
-                          : Icons.play_arrow_rounded,
-                  color: state.unlocked
-                      ? (state.completed
-                          ? AppColors.lightTextPrimary
-                          : AppColors.darkTextPrimary)
-                      : AppColors.darkTextSecondary,
-                  size: 40,
-                ),
-                if (state.active)
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.cardGoldStart.withValues(alpha: 0.55),
-                          width: 2,
+            onTap: widget.onTap,
+            child: SizedBox(
+              width: 124,
+              height: 124,
+              child: AnimatedBuilder(
+                animation: _glow,
+                builder: (context, child) {
+                  final t = state.active ? _glow.value : 0.0;
+                  final ringAlpha = 0.45 + 0.55 * t;
+                  final softAlpha = 0.18 + 0.32 * t;
+                  final blur = 10.0 + 18.0 * t;
+                  final spread = 1.0 + 3.0 * t;
+
+                  return Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      if (state.active) ...[
+                        // Soft outer bloom that pulses outward.
+                        Container(
+                          width: 118 + 6 * t,
+                          height: 118 + 6 * t,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.cardGoldStart
+                                    .withValues(alpha: softAlpha),
+                                blurRadius: blur,
+                                spreadRadius: spread,
+                              ),
+                              BoxShadow(
+                                color: AppColors.buttonPurpleStart
+                                    .withValues(alpha: softAlpha * 0.55),
+                                blurRadius: blur * 0.8,
+                                spreadRadius: spread * 0.5,
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Crisp 3px glowing outer ring.
+                        Container(
+                          width: 116,
+                          height: 116,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppColors.cardGoldStart
+                                  .withValues(alpha: ringAlpha),
+                              width: 3,
+                            ),
+                          ),
+                        ),
+                      ],
+                      child!,
+                    ],
+                  );
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 280),
+                  width: 104,
+                  height: 104,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: gradient,
+                    border: Border.all(
+                      color: state.active
+                          ? Colors.white.withValues(alpha: 0.7)
+                          : Colors.white.withValues(alpha: 0.18),
+                      width: state.active ? 3 : 2.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: glow.withValues(
+                          alpha: state.active
+                              ? 0.55
+                              : (state.unlocked ? 0.45 : 0.15),
+                        ),
+                        blurRadius: state.active ? 28 : 18,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Icon(
+                        !state.unlocked
+                            ? Icons.lock_rounded
+                            : state.completed
+                                ? Icons.check_rounded
+                                : Icons.play_arrow_rounded,
+                        color: state.unlocked
+                            ? (state.completed
+                                ? AppColors.lightTextPrimary
+                                : AppColors.darkTextPrimary)
+                            : AppColors.darkTextSecondary,
+                        size: 40,
+                      ),
+                      Positioned(
+                        top: 10,
+                        left: 0,
+                        right: 0,
+                        child: Text(
+                          '${index + 1}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: (state.unlocked
+                                    ? AppColors.lightTextPrimary
+                                    : AppColors.darkTextSecondary)
+                                .withValues(alpha: 0.75),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-                Positioned(
-                  top: 10,
-                  left: 0,
-                  right: 0,
-                  child: Text(
-                    '${index + 1}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: (state.unlocked
-                              ? AppColors.lightTextPrimary
-                              : AppColors.darkTextSecondary)
-                          .withValues(alpha: 0.75),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                    ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
         ),
         const SizedBox(height: 8),
         _Stars(stars: state.completed ? state.stars : 0),
@@ -289,9 +378,11 @@ class _LessonNode extends StatelessWidget {
               fontSize: 14,
               height: 1.15,
               fontWeight: FontWeight.w800,
-              color: state.unlocked
-                  ? AppColors.darkTextPrimary
-                  : AppColors.darkTextSecondary,
+              color: state.active
+                  ? AppColors.cardGoldStart
+                  : state.unlocked
+                      ? AppColors.darkTextPrimary
+                      : AppColors.darkTextSecondary,
             ),
           ),
         ),

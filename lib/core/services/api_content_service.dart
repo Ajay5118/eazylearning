@@ -7,15 +7,29 @@ import '../models/module.dart';
 import '../models/subject.dart';
 import 'auth_service.dart';
 import 'content_service.dart';
+import 'progress_service.dart';
 
 /// Fetches catalog and lessons from the EazyConcepts Django API.
 class ApiContentService implements ContentService {
-  ApiContentService(this._api, this._auth);
+  ApiContentService(this._api, this._auth, this._progress);
 
   final EazyConceptsApi _api;
   final AuthService _auth;
+  final ProgressService _progress;
 
   final Map<String, Chapter> _chapterCache = {};
+
+  /// `listLessons` embeds each lesson's server-side progress for the current
+  /// user — merge it into local storage so a fresh device/login resumes
+  /// where the student actually left off instead of restarting every lesson.
+  Future<void> _mergeLessonsProgress(List<Map<String, dynamic>> lessonsRaw) async {
+    for (final row in lessonsRaw) {
+      final lessonId = row['id'];
+      if (lessonId == null) continue;
+      final remote = _api.mapLessonProgress('$lessonId', row);
+      if (remote != null) await _progress.mergeRemoteLessonProgress(remote);
+    }
+  }
 
   int get _gradeNumber =>
       int.tryParse(_auth.profile?.gradeBand ?? '') ?? 10;
@@ -58,6 +72,7 @@ class ApiContentService implements ContentService {
     for (final row in rows) {
       final chapter = _api.mapChapterSummary(row);
       final lessonsRaw = await _api.listLessons(int.parse(chapter.id));
+      await _mergeLessonsProgress(lessonsRaw);
       final lessons = lessonsRaw
           .map((j) => _api.mapLessonSummary(j, gradeNumber: _gradeNumber))
           .toList();
@@ -65,6 +80,9 @@ class ApiContentService implements ContentService {
         id: chapter.id,
         title: chapter.title,
         lessons: lessons,
+        serverCompleted: chapter.serverCompleted,
+        lessonsCompleted: chapter.lessonsCompleted,
+        totalLessons: chapter.totalLessons,
       );
       _chapterCache[full.id] = full;
       chapters.add(full);
@@ -102,6 +120,7 @@ class ApiContentService implements ContentService {
   Future<Chapter?> findChapter(String chapterId) async {
     final cached = _chapterCache[chapterId];
     final lessonsRaw = await _api.listLessons(int.parse(chapterId));
+    await _mergeLessonsProgress(lessonsRaw);
     final lessons = lessonsRaw
         .map((j) => _api.mapLessonSummary(j, gradeNumber: _gradeNumber))
         .toList();
@@ -110,6 +129,9 @@ class ApiContentService implements ContentService {
       id: chapterId,
       title: cached?.title ?? 'Chapter',
       lessons: lessons,
+      serverCompleted: cached?.serverCompleted,
+      lessonsCompleted: cached?.lessonsCompleted,
+      totalLessons: cached?.totalLessons,
     );
   }
 }

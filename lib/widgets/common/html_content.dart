@@ -57,6 +57,11 @@ class HtmlContent extends StatelessWidget {
           margin: Margins.only(bottom: 6),
           color: textColor,
         ),
+        'code': Style(
+          fontFamily: 'monospace',
+          backgroundColor: Colors.white.withValues(alpha: 0.1),
+          padding: HtmlPaddings.symmetric(horizontal: 4),
+        ),
       },
     );
   }

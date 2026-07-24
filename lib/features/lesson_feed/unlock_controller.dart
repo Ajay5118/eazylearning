@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/models/lesson.dart';
@@ -22,10 +24,10 @@ class UnlockController extends ChangeNotifier {
     required AudioService audio,
     required HapticService haptic,
     RemoteProgressSync? remoteSync,
-  })  : _progress = progress,
-        _audio = audio,
-        _haptic = haptic,
-        _remoteSync = remoteSync {
+  }) : _progress = progress,
+       _audio = audio,
+       _haptic = haptic,
+       _remoteSync = remoteSync {
     _state = _progress.getLessonProgress(lesson.id);
     for (final s in lesson.steps) {
       final idx = _indexOf(s.stepNumber);
@@ -40,6 +42,23 @@ class UnlockController extends ChangeNotifier {
         if (resolved.isNotEmpty) _quizResolved[idx] = resolved;
       }
     }
+    // Snapshot which steps were already done *before* any interaction this
+    // session — lets step views tell "just finished live" (show the
+    // celebration) apart from "revisiting something already complete"
+    // (show a plain recap instead).
+    _satisfiedOnOpen.addAll(_satisfied);
+
+    // Self-heal: if this lesson is already complete locally (from this or
+    // an earlier session) but a step's original push silently failed
+    // before the retry queue existed, the backend can be stuck showing
+    // `completed: false` forever with no other trigger to fix it. Opening
+    // an already-finished lesson is a free opportunity to catch that up —
+    // only once per device though, not on every revisit.
+    if (_state.completed && !_progress.hasResyncedLesson(lesson.id)) {
+      unawaited(
+        _resyncAllSteps().then((_) => _progress.markLessonResynced(lesson.id)),
+      );
+    }
   }
 
   Lesson lesson;
@@ -49,6 +68,7 @@ class UnlockController extends ChangeNotifier {
   final RemoteProgressSync? _remoteSync;
 
   final Set<int> _satisfied = {};
+  final Set<int> _satisfiedOnOpen = {};
   late LessonProgress _state;
   final Map<int, DateTime> _stepEnteredAt = {};
 
@@ -70,6 +90,21 @@ class UnlockController extends ChangeNotifier {
 
   bool isSatisfied(int index) => _satisfied.contains(index);
 
+  /// True if [index] was already satisfied before this session started
+  /// (i.e. the student is revisiting something they finished earlier),
+  /// as opposed to just completing it live right now.
+  bool wasSatisfiedOnOpen(int index) => _satisfiedOnOpen.contains(index);
+
+  /// Whether the question at [questionIndex] within the quiz step at
+  /// [index] was answered correctly (as opposed to resolved via hint).
+  bool isQuestionCorrect(int index, int questionIndex) {
+    final step = steps[index];
+    if (step is! QuizStep) return false;
+    return _state.correctQuestions.contains(
+      '${step.stepNumber}:$questionIndex',
+    );
+  }
+
   int get frontier {
     var i = 0;
     while (i < steps.length && _satisfied.contains(i)) {
@@ -80,8 +115,7 @@ class UnlockController extends ChangeNotifier {
 
   bool isUnlocked(int index) => index <= frontier;
 
-  bool get isFinished =>
-      _satisfied.length >= steps.length || _state.completed;
+  bool get isFinished => _satisfied.length >= steps.length || _state.completed;
 
   Future<void> onStepRevealed(int index) async {
     if (index < 0 || index >= steps.length) return;
@@ -117,10 +151,16 @@ class UnlockController extends ChangeNotifier {
   bool isQuestionResolved(int index, int questionIndex) =>
       _quizResolved[index]?.contains(questionIndex) ?? false;
 
-  Future<bool> onQuizAnswered(int index, int questionIndex, double value) async {
+  Future<bool> onQuizAnswered(
+    int index,
+    int questionIndex,
+    double value,
+  ) async {
     final step = steps[index];
     if (step is! QuizStep) return false;
-    if (questionIndex < 0 || questionIndex >= step.questions.length) return false;
+    if (questionIndex < 0 || questionIndex >= step.questions.length) {
+      return false;
+    }
 
     var correct = step.questions[questionIndex].isCorrect(value);
     final remote = await _remoteSync?.submitQuizAnswer(
@@ -159,7 +199,11 @@ class UnlockController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _resolveQuestion(int index, int questionIndex, QuizStep step) async {
+  Future<void> _resolveQuestion(
+    int index,
+    int questionIndex,
+    QuizStep step,
+  ) async {
     final set = _quizResolved.putIfAbsent(index, () => {});
     set.add(questionIndex);
     if (set.length >= step.questions.length && !_satisfied.contains(index)) {
@@ -167,15 +211,47 @@ class UnlockController extends ChangeNotifier {
     }
   }
 
-  Future<void> _satisfy(int index, LessonStep step, {required bool completed}) async {
+  Future<void> _satisfy(
+    int index,
+    LessonStep step, {
+    required bool completed,
+  }) async {
     _satisfied.add(index);
     _state = await _progress.markStepComplete(lesson.id, step.stepNumber);
     await _syncStep(step, completed: completed);
+
+    final wasCompleted = _state.completed;
     _state = await _progress.finalizeLesson(lesson);
+    // The lesson just finished this session — re-push every completed step,
+    // not just this one, so any earlier step whose push silently failed
+    // (before this session's retry queue could catch it) still reaches the
+    // backend once the lesson wraps up.
+    if (!wasCompleted && _state.completed) {
+      unawaited(
+        _resyncAllSteps().then((_) => _progress.markLessonResynced(lesson.id)),
+      );
+    }
 
     if (index != steps.length - 1) {
       _haptic.fire('medium_pulse');
       _audio.play('unlock_chime');
+    }
+  }
+
+  /// Re-pushes `completed: true` for every step already marked complete
+  /// locally — a best-effort catch-up so the backend eventually agrees with
+  /// local state even if an earlier individual push was lost.
+  Future<void> _resyncAllSteps() async {
+    if (_remoteSync == null) return;
+    for (final step in lesson.steps) {
+      if (_state.completedSteps.contains(step.stepNumber)) {
+        await _remoteSync.recordStep(
+          lesson: lesson,
+          stepNumber: step.stepNumber,
+          completed: true,
+          timeSpentSeconds: 0,
+        );
+      }
     }
   }
 

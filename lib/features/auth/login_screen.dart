@@ -89,6 +89,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
       if (auth.hasProfile) {
         await auth.syncGradeToProgress();
+        await auth.syncServerProgress();
+        if (AppConfig.useRemoteApi) {
+          await ref.read(remoteProgressSyncProvider).flushPendingSteps();
+        }
         ref.read(settingsProvider.notifier).refreshFromStorage();
         ref.read(progressRefreshProvider.notifier).state++;
       }
@@ -118,6 +122,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     if (auth.hasProfile) {
       await auth.syncGradeToProgress();
+      await auth.syncServerProgress();
+      if (AppConfig.useRemoteApi) {
+        await ref.read(remoteProgressSyncProvider).flushPendingSteps();
+      }
       ref.read(settingsProvider.notifier).refreshFromStorage();
       ref.read(progressRefreshProvider.notifier).state++;
     }

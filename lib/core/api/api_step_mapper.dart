@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import '../models/lesson_step.dart';
+import '../models/reaction_diagram.dart';
+import '../models/theory_block.dart';
 import '../utils/json_coerce.dart';
 import 'interaction_params_builder.dart';
 
@@ -54,6 +56,12 @@ class ApiStepMapper {
           stepNumber: order,
           unlockCondition: unlockCondition,
           keyTakeaway: '',
+        );
+      case StepType.reaction:
+        return ReactionStep(
+          stepNumber: order,
+          unlockCondition: unlockCondition,
+          title: 'Loading…',
         );
       default:
         return UnknownStep(stepNumber: order, unlockCondition: unlockCondition);
@@ -109,9 +117,13 @@ class ApiStepMapper {
           return TheoryStep(
             stepNumber: order,
             unlockCondition: unlockCondition,
-            title: jsonStringOr(content['caption']),
-            body: jsonStringOr(content['alt']),
+            title: jsonString(content['title']) ??
+                jsonStringOr(content['caption']),
+            body: '',
             image: jsonString(content['url']),
+            caption: jsonString(content['caption']),
+            source: jsonString(content['source']),
+            alt: jsonString(content['alt']),
             haptic: jsonString(content['haptic']),
             sound: jsonString(content['sound']),
           );
@@ -123,6 +135,7 @@ class ApiStepMapper {
           body: jsonStringOr(content['body']),
           points: (content['points'] as List?)?.map((e) => e.toString()).toList() ??
               const [],
+          blocks: TheoryBlock.listFromJson(content['blocks']),
           image: jsonString(content['image']) ?? jsonString(content['url']),
           haptic: jsonString(content['haptic']),
           sound: jsonString(content['sound']),
@@ -150,12 +163,18 @@ class ApiStepMapper {
         return EquationStep(
           stepNumber: order,
           unlockCondition: unlockCondition,
+          title: jsonString(content['title']),
           equation: jsonStringOr(content['equation']),
           latex: jsonString(content['latex']),
           animation: jsonStringOr(content['animation'], 'token_by_token'),
           caption: jsonString(content['caption']),
           haptic: jsonString(content['haptic']),
           sound: jsonString(content['sound']),
+          wordEquation: jsonString(content['word_equation']),
+          reactantsLabel: jsonString(content['reactants_label']),
+          productsLabel: jsonString(content['products_label']),
+          reactionDiagram: ReactionDiagramSpec.fromContent(content),
+          captionBlocks: TheoryBlock.listFromJson(content['caption_blocks']),
         );
 
       case StepType.interaction:
@@ -197,6 +216,9 @@ class ApiStepMapper {
           sound: jsonString(content['sound']),
         );
 
+      case StepType.reaction:
+        return ReactionStep.fromContent(order, unlockCondition, content);
+
       default:
         return UnknownStep(stepNumber: order, unlockCondition: unlockCondition);
     }
@@ -218,6 +240,8 @@ class ApiStepMapper {
         return StepType.quiz;
       case 'summary':
         return StepType.summary;
+      case 'reaction':
+        return StepType.reaction;
       default:
         return StepType.unknown;
     }
@@ -266,6 +290,19 @@ class ApiStepMapper {
       'DivisionBeesWidget': 'DivisionBeesWidget',
       'division_bees': 'DivisionBeesWidget',
       'bees_puzzle': 'DivisionBeesWidget',
+      'ChemistryActivityWidget': 'ChemistryActivityWidget',
+      'chemistry_activity': 'ChemistryActivityWidget',
+      'ncert_activity': 'ChemistryActivityWidget',
+      'BalanceEquationWidget': 'BalanceEquationWidget',
+      'balance_equation': 'BalanceEquationWidget',
+      'FillBlankWidget': 'FillBlankWidget',
+      'fill_blank': 'FillBlankWidget',
+      'MatchPairsWidget': 'MatchPairsWidget',
+      'match_pairs': 'MatchPairsWidget',
+      'SortStepsWidget': 'SortStepsWidget',
+      'sort_steps': 'SortStepsWidget',
+      'TapToIdentifyWidget': 'TapToIdentifyWidget',
+      'tap_to_identify': 'TapToIdentifyWidget',
       'DualSliderWidget': 'DualSliderWidget',
       'dual_slider': 'DualSliderWidget',
       'number_line': 'GraphPlotterWidget',

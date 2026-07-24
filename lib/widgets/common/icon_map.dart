@@ -25,6 +25,7 @@ IconData iconForName(String name) {
     case 'electricity':
       return Icons.bolt_rounded;
     case 'science':
+    case 'chemistry':
       return Icons.science_rounded;
     case 'book':
     default:

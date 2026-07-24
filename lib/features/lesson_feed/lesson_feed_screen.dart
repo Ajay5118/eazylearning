@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +13,6 @@ import '../../core/utils/browse_navigation.dart';
 import '../../core/utils/lesson_navigation.dart';
 import '../../widgets/common/shimmer_loading.dart';
 import '../../widgets/steps/video_step.dart';
-import '../../widgets/steps/step_scroll_handoff.dart';
 import 'step_renderer.dart';
 import 'unlock_controller.dart';
 
@@ -34,16 +34,17 @@ class LessonFeedScreen extends ConsumerWidget {
     final async = ref.watch(lessonProvider(lessonId));
     return Scaffold(
       body: async.when(
-        loading: () => const Center(child: ShimmerCardList(count: 3, cardHeight: 120)),
-        error: (e, _) => AppErrorState(message: 'Failed to load lesson', onRetry: () => ref.invalidate(lessonProvider(lessonId))),
+        loading: () =>
+            const Center(child: ShimmerCardList(count: 3, cardHeight: 120)),
+        error: (e, _) => AppErrorState(
+          message: 'Failed to load lesson',
+          onRetry: () => ref.invalidate(lessonProvider(lessonId)),
+        ),
         data: (lesson) {
           if (lesson == null) {
             return const Center(child: Text('Lesson not found'));
           }
-          return _LessonFeedView(
-            lesson: lesson,
-            browseContext: browseContext,
-          );
+          return _LessonFeedView(lesson: lesson, browseContext: browseContext);
         },
       ),
     );
@@ -64,6 +65,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
   late Lesson _lesson;
   late final UnlockController _controller;
   late final PageController _pageController;
+  late final ConfettiController _completionConfetti;
   int _currentIndex = 0;
   bool _showLockedHint = false;
   final Set<int> _loadingSteps = {};
@@ -76,7 +78,12 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
   void initState() {
     super.initState();
     _lesson = widget.lesson;
-    final progress = ref.read(progressServiceProvider).getLessonProgress(_lesson.id);
+    _completionConfetti = ConfettiController(
+      duration: const Duration(seconds: 5),
+    );
+    final progress = ref
+        .read(progressServiceProvider)
+        .getLessonProgress(_lesson.id);
     _openedAsCompleted = progress.completed;
     _controller = UnlockController(
       lesson: _lesson,
@@ -146,9 +153,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
   }
 
   bool _isStepLoading(int index) =>
-      _lesson.stepApiIds.isNotEmpty &&
-      !_loadedSteps.contains(index) &&
-      _loadingSteps.contains(index);
+      _lesson.stepApiIds.isNotEmpty && !_loadedSteps.contains(index);
 
   void _onControllerUpdate() {
     _bumpProgress();
@@ -165,6 +170,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
     if (!_controller.progress.completed) return;
 
     _completionNavigated = true;
+    _completionConfetti.play();
     await Future.delayed(const Duration(milliseconds: 1800));
     if (!mounted) return;
 
@@ -173,8 +179,9 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
 
     String? nextId;
     if (widget.browseContext.chapterId != null) {
-      final chapter = await ref
-          .read(chapterProvider(widget.browseContext.chapterId!).future);
+      final chapter = await ref.read(
+        chapterProvider(widget.browseContext.chapterId!).future,
+      );
       if (chapter != null) {
         nextId = resolveNextLessonId(
           lesson: _lesson,
@@ -211,6 +218,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
     _controller.removeListener(_onControllerUpdate);
     _controller.dispose();
     _pageController.dispose();
+    _completionConfetti.dispose();
     super.dispose();
   }
 
@@ -269,40 +277,18 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
         if (!didPop) exitLesson(context, widget.browseContext);
       },
       child: AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        return Stack(
-          children: [
-            NotificationListener<ScrollNotification>(
-              onNotification: (n) {
-                // If the student pushes past the unlocked frontier, nudge them.
-                if (n is OverscrollNotification &&
-                    n.overscroll > 0 &&
-                    _currentIndex >= _controller.frontier &&
-                    _currentIndex < steps.length - 1) {
-                  _flashLockedHint();
-                }
-                return false;
-              },
-              child: PageView.builder(
+        animation: _controller,
+        builder: (context, _) {
+          return Stack(
+            children: [
+              PageView.builder(
                 controller: _pageController,
                 scrollDirection: Axis.vertical,
-                physics: _LockingScrollPhysics(
-                  maxPage: () => _controller.frontier,
-                  parent: const PageScrollPhysics(),
-                ),
+                // Navigation is button-driven (see _StepNavBar) — swipe/scroll
+                // no longer moves between steps.
+                physics: const NeverScrollableScrollPhysics(),
                 itemCount: steps.length,
                 onPageChanged: (index) {
-                  // Backstop: never let the page rest beyond the frontier.
-                  if (index > _controller.frontier) {
-                    _pageController.animateToPage(
-                      _controller.frontier,
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOut,
-                    );
-                    _flashLockedHint();
-                    return;
-                  }
                   setState(() => _currentIndex = index);
                   _prefetchAround(index);
                   _controller.onStepRevealed(index);
@@ -316,38 +302,38 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                           gradient: AppTheme.gradientFor(index),
                         ),
                         child: Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
-                                'Could not load this step',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text(
+                                  'Could not load this step',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                stepError,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.7),
-                                  fontSize: 13,
+                                const SizedBox(height: 8),
+                                Text(
+                                  stepError,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.7),
+                                    fontSize: 13,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 16),
-                              FilledButton(
-                                onPressed: () => _retryStep(index),
-                                child: const Text('Retry'),
-                              ),
-                            ],
+                                const SizedBox(height: 16),
+                                FilledButton(
+                                  onPressed: () => _retryStep(index),
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  );
+                    );
                   }
                   if (_isStepLoading(index)) {
                     return SizedBox.expand(
@@ -361,6 +347,14 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                   }
                   final step = steps[index];
                   final immersiveShort = isImmersiveShortStep(step);
+                  final renderer = StepRenderer(
+                    step: step,
+                    index: index,
+                    controller: _controller,
+                    onAdvance: _advance,
+                    browseContext: widget.browseContext,
+                    isCurrent: index == _currentIndex,
+                  );
                   return SizedBox.expand(
                     child: Container(
                       color: immersiveShort ? Colors.black : null,
@@ -370,57 +364,53 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                               gradient: AppTheme.gradientFor(index),
                             ),
                       child: immersiveShort
-                        ? StepScrollHandoff(
-                            onPreviousStep: index > 0 && index == _currentIndex
-                                ? _goToPreviousStep
-                                : null,
-                            child: StepRenderer(
-                              step: step,
-                              index: index,
-                              controller: _controller,
-                              onAdvance: _advance,
-                              browseContext: widget.browseContext,
-                            ),
-                          )
-                        : SafeArea(
-                            child: StepScrollHandoff(
-                              onPreviousStep: index > 0 && index == _currentIndex
-                                  ? _goToPreviousStep
-                                  : null,
-                              child: StepRenderer(
-                                step: step,
-                                index: index,
-                                controller: _controller,
-                                onAdvance: _advance,
-                                browseContext: widget.browseContext,
-                              ),
-                            ),
-                          ),
+                          ? renderer
+                          : SafeArea(child: renderer),
                     ),
                   );
                 },
               ),
-            ),
-            _TopBar(
-              lesson: _lesson,
-              currentIndex: _currentIndex,
-              frontier: _controller.frontier,
-              total: steps.length,
-              onClose: () => exitLesson(context, widget.browseContext),
-              onJumpToStep: _goToStep,
-              minimal: isImmersiveShortStep(steps[_currentIndex]),
-            ),
-            _ScrollAffordance(
-              visible: _currentIndex < steps.length - 1,
-              unlocked: _currentIndex < _controller.frontier,
-              onTap: _advance,
-              iconOnly: isImmersiveShortStep(steps[_currentIndex]),
-            ),
-            if (_showLockedHint) const _LockedHint(),
-          ],
-        );
-      },
-    ),
+              _TopBar(
+                lesson: _lesson,
+                currentIndex: _currentIndex,
+                frontier: _controller.frontier,
+                total: steps.length,
+                onClose: () => exitLesson(context, widget.browseContext),
+                onJumpToStep: _goToStep,
+                minimal: isImmersiveShortStep(steps[_currentIndex]),
+              ),
+              _StepNavBar(
+                showPrevious: _currentIndex > 0,
+                showNext: _currentIndex < steps.length - 1,
+                unlocked: _currentIndex < _controller.frontier,
+                onPrevious: _goToPreviousStep,
+                onNext: _advance,
+                minimal: isImmersiveShortStep(steps[_currentIndex]),
+              ),
+              if (_showLockedHint) const _LockedHint(),
+              Align(
+                alignment: Alignment.topCenter,
+                child: ConfettiWidget(
+                  confettiController: _completionConfetti,
+                  blastDirectionality: BlastDirectionality.explosive,
+                  shouldLoop: false,
+                  numberOfParticles: 40,
+                  gravity: 0.25,
+                  maxBlastForce: 30,
+                  minBlastForce: 10,
+                  colors: const [
+                    AppTheme.accent,
+                    Color(0xFFFF6B6B),
+                    Color(0xFFFFD166),
+                    Colors.purpleAccent,
+                    Colors.white,
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -494,8 +484,8 @@ class _TopBar extends StatelessWidget {
                             color: visited
                                 ? AppTheme.accent
                                 : unlocked
-                                    ? Colors.white.withValues(alpha: 0.45)
-                                    : Colors.white.withValues(alpha: 0.25),
+                                ? Colors.white.withValues(alpha: 0.45)
+                                : Colors.white.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -513,88 +503,78 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// The animated scroll-up hint (text hidden in immersive Short mode).
-class _ScrollAffordance extends StatefulWidget {
-  const _ScrollAffordance({
-    required this.visible,
+/// Bottom Previous/Next navigation — the only way to move between steps
+/// now that swipe/scroll paging is disabled. "Next" stays tappable even
+/// when the current step isn't finished yet, so tapping it gives feedback
+/// (via [onNext]'s own locked-hint handling) instead of doing nothing.
+class _StepNavBar extends StatelessWidget {
+  const _StepNavBar({
+    required this.showPrevious,
+    required this.showNext,
     required this.unlocked,
-    required this.onTap,
-    this.iconOnly = false,
+    required this.onPrevious,
+    required this.onNext,
+    this.minimal = false,
   });
 
-  final bool visible;
+  final bool showPrevious;
+  final bool showNext;
   final bool unlocked;
-  final VoidCallback onTap;
-  final bool iconOnly;
-
-  @override
-  State<_ScrollAffordance> createState() => _ScrollAffordanceState();
-}
-
-class _ScrollAffordanceState extends State<_ScrollAffordance>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _bob;
-
-  @override
-  void initState() {
-    super.initState();
-    _bob = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _bob.dispose();
-    super.dispose();
-  }
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final bool minimal;
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.visible) return const SizedBox.shrink();
-    if (widget.iconOnly && !widget.unlocked) return const SizedBox.shrink();
+    if (!showPrevious && !showNext) return const SizedBox.shrink();
+
     return Positioned(
-      bottom: 24,
       left: 0,
       right: 0,
-      child: IgnorePointer(
-        ignoring: !widget.unlocked,
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedOpacity(
-            opacity: widget.unlocked ? 1 : 0.45,
-            duration: const Duration(milliseconds: 250),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (!widget.iconOnly) ...[
-                  Text(
-                    widget.unlocked ? 'Scroll up to continue' : 'Finish to unlock',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.8),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+      bottom: 0,
+      child: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, minimal ? 12 : 20),
+          child: Row(
+            children: [
+              if (showPrevious)
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onPrevious,
+                    icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                    label: const Text('Previous'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.35),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      backgroundColor: Colors.black.withValues(alpha: 0.25),
                     ),
                   ),
-                  const SizedBox(height: 4),
-                ],
-                AnimatedBuilder(
-                  animation: _bob,
-                  builder: (context, child) => Transform.translate(
-                    offset: Offset(0, -6 * _bob.value),
-                    child: child,
-                  ),
-                  child: Icon(
-                    widget.unlocked
-                        ? Icons.keyboard_arrow_up_rounded
-                        : Icons.lock_outline_rounded,
-                    color: Colors.white,
-                    size: 30,
+                ),
+              if (showPrevious && showNext) const SizedBox(width: 12),
+              if (showNext)
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: onNext,
+                    icon: Icon(
+                      unlocked
+                          ? Icons.arrow_forward_rounded
+                          : Icons.lock_outline_rounded,
+                      size: 18,
+                    ),
+                    label: const Text('Next'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: unlocked
+                          ? AppTheme.accent
+                          : Colors.white.withValues(alpha: 0.12),
+                      foregroundColor: unlocked ? Colors.black : Colors.white70,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
                   ),
                 ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -608,7 +588,7 @@ class _LockedHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      bottom: 96,
+      bottom: 130,
       left: 24,
       right: 24,
       child: Center(
@@ -625,38 +605,5 @@ class _LockedHint extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// Blocks forward scrolling past the unlocked frontier while leaving
-/// back-scroll and page snapping (via the parent) fully intact.
-class _LockingScrollPhysics extends ScrollPhysics {
-  const _LockingScrollPhysics({required this.maxPage, super.parent});
-
-  final int Function() maxPage;
-
-  @override
-  _LockingScrollPhysics applyTo(ScrollPhysics? ancestor) {
-    return _LockingScrollPhysics(
-      maxPage: maxPage,
-      parent: buildParent(ancestor),
-    );
-  }
-
-  @override
-  double applyBoundaryConditions(ScrollMetrics position, double value) {
-    final double maxAllowed = (maxPage() * position.viewportDimension)
-        .clamp(0.0, position.maxScrollExtent)
-        .toDouble();
-
-    // Already at/over the frontier and trying to go further forward.
-    if (value > position.pixels && position.pixels >= maxAllowed) {
-      return value - position.pixels;
-    }
-    // Crossing the frontier edge mid-drag: clamp to it.
-    if (value > maxAllowed && position.pixels < maxAllowed) {
-      return value - maxAllowed;
-    }
-    return super.applyBoundaryConditions(position, value);
   }
 }

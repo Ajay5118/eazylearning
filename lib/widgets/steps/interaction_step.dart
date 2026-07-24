@@ -4,14 +4,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../core/models/lesson_step.dart';
 import '../../core/providers/providers.dart';
+import '../interactive/balance_equation_widget.dart';
+import '../interactive/chemistry_activity_widget.dart';
 import '../interactive/division_bees_widget.dart';
 import '../interactive/coordinate_geometry_widget.dart';
 import '../interactive/cylinder_explorer_3d.dart';
 import '../interactive/draggable_blocks_widget.dart';
 import '../interactive/dual_slider_widget.dart';
+import '../interactive/fill_blank_widget.dart';
 import '../interactive/fraction_visualizer.dart';
+import '../interactive/match_pairs_widget.dart';
 import '../interactive/graph_plotter_widget.dart';
 import '../interactive/projectile_simulator.dart';
+import '../interactive/sort_steps_widget.dart';
+import '../interactive/tap_to_identify_widget.dart';
 import 'step_frame.dart';
 
 /// Renders an "interaction" step. The step is gated on `interact`, so the
@@ -75,6 +81,24 @@ class InteractionStepView extends ConsumerWidget {
             onInteracted: onInteracted, onUnitTick: onTick);
       case 'DivisionBeesWidget':
         return DivisionBeesWidget.fromParams(params,
+            onInteracted: onInteracted, onUnitTick: onTick);
+      case 'ChemistryActivityWidget':
+        return ChemistryActivityWidget.fromParams(params,
+            onInteracted: onInteracted, onUnitTick: onTick);
+      case 'BalanceEquationWidget':
+        return BalanceEquationWidget.fromParams(params,
+            onInteracted: onInteracted, onUnitTick: onTick);
+      case 'FillBlankWidget':
+        return FillBlankWidget.fromParams(params,
+            onInteracted: onInteracted, onUnitTick: onTick);
+      case 'MatchPairsWidget':
+        return MatchPairsWidget.fromParams(params,
+            onInteracted: onInteracted, onUnitTick: onTick);
+      case 'SortStepsWidget':
+        return SortStepsWidget.fromParams(params,
+            onInteracted: onInteracted, onUnitTick: onTick);
+      case 'TapToIdentifyWidget':
+        return TapToIdentifyWidget.fromParams(params,
             onInteracted: onInteracted, onUnitTick: onTick);
       case 'ProjectileSimulator':
         return ProjectileSimulator.fromParams(params,

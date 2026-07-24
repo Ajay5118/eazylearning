@@ -23,6 +23,19 @@ class InteractionParamsBuilder {
       return _normalize(Map<String, dynamic>.from(existing));
     }
 
+    final display = content['display'];
+    final variables = content['variables'];
+    if (display is Map && variables is Map) {
+      if (jsonString(display['type']) == 'slider') {
+        return _dualSliderParams(content, Map<String, dynamic>.from(variables));
+      }
+      return _graphDisplayParams(
+        content,
+        Map<String, dynamic>.from(display),
+        Map<String, dynamic>.from(variables),
+      );
+    }
+
     final kind = jsonStringOr(content['interaction_kind']).toLowerCase();
     if (kind.contains('projectile') || kind == 'physics_graph') {
       return _projectileParams(content);
@@ -46,6 +59,123 @@ class InteractionParamsBuilder {
     }
 
     return const {};
+  }
+
+  /// Handles the `display` + `formula` + `variables`-as-map shape used by
+  /// graph steps like: `{"display": {"curves": [...], "markers": [...],
+  /// "x_range": [...]}, "formula": {...}, "variables": {"m": {"range": [...],
+  /// "default": ..., "label": ..., "unit": ...}, ...}}`.
+  static Map<String, dynamic> _graphDisplayParams(
+    Map<String, dynamic> content,
+    Map<String, dynamic> display,
+    Map<String, dynamic> variables,
+  ) {
+    final varNames = variables.keys.map((e) => e.toString()).toList();
+    final ranges = <String, List<double>>{};
+    final labels = <String, String>{};
+    final units = <String, String>{};
+    final defaults = <String, double>{};
+    for (final name in varNames) {
+      final cfg = variables[name];
+      if (cfg is Map) {
+        final r = (cfg['range'] as List?)
+            ?.map((e) => (e as num).toDouble())
+            .toList();
+        ranges[name] = (r != null && r.length == 2) ? r : [-5, 5];
+        final label = jsonString(cfg['label']);
+        if (label != null) labels[name] = label;
+        final unit = jsonString(cfg['unit']);
+        if (unit != null && unit.isNotEmpty) units[name] = unit;
+        final def = cfg['default'];
+        if (def is num) defaults[name] = def.toDouble();
+      } else {
+        ranges[name] = [-5, 5];
+      }
+    }
+
+    final curvesRaw = (display['curves'] as List?)?.whereType<Map>().toList();
+    final curves = (curvesRaw ?? const []).map((c) {
+      return {
+        'function': c['expression'] ?? c['function'],
+        'color': c['color'],
+        'label': c['label'],
+      };
+    }).toList();
+    if (curves.isEmpty) {
+      final formula = content['formula'];
+      if (formula is Map) {
+        curves.add({
+          'function': formula['expression'],
+          'label': jsonString(formula['output_label']),
+        });
+      }
+    }
+
+    final markersRaw = (display['markers'] as List?)
+        ?.whereType<Map>()
+        .toList();
+    final markers = (markersRaw ?? const []).map((m) {
+      return {
+        'type': m['type'],
+        'x': m['x'],
+        'y': m['y'],
+        'color': m['color'],
+      };
+    }).toList();
+
+    return _normalize({
+      'mode': 'cartesian',
+      'variables': varNames,
+      'ranges': ranges,
+      'curves': curves,
+      'markers': markers,
+      'xRange': display['x_range'] ?? const [-10, 10],
+      'variable_labels': labels,
+      'variable_units': units,
+      'defaults': defaults,
+    });
+  }
+
+  /// Handles the `display: {"type": "slider"}` + `formula` + `variables`-as-
+  /// map shape used by dual-slider steps: `{"formula": {"expression": ...,
+  /// "output_label": ...}, "variables": {"a": {"range": [...], "default":
+  /// ...}, ...}}`.
+  static Map<String, dynamic> _dualSliderParams(
+    Map<String, dynamic> content,
+    Map<String, dynamic> variables,
+  ) {
+    final varNames = variables.keys.map((e) => e.toString()).toList();
+    final ranges = <String, List<double>>{};
+    final defaults = <String, double>{};
+    for (final name in varNames) {
+      final cfg = variables[name];
+      if (cfg is Map) {
+        final r = (cfg['range'] as List?)
+            ?.map((e) => (e as num).toDouble())
+            .toList();
+        ranges[name] = (r != null && r.length == 2) ? r : [0, 10];
+        final def = cfg['default'];
+        if (def is num) defaults[name] = def.toDouble();
+      } else {
+        ranges[name] = [0, 10];
+      }
+    }
+
+    final formula = content['formula'];
+    var expression = '0';
+    var outputLabel = 'Result';
+    if (formula is Map) {
+      expression = jsonStringOr(formula['expression'], '0');
+      outputLabel = jsonStringOr(formula['output_label'], 'Result');
+    }
+
+    return {
+      'variables': varNames,
+      'ranges': ranges,
+      'formula': expression,
+      'output': outputLabel,
+      'defaults': defaults,
+    };
   }
 
   static Map<String, dynamic> _coordinateParams(Map<String, dynamic> content) {

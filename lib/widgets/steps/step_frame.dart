@@ -10,6 +10,7 @@ class StepFrame extends StatelessWidget {
     this.badge,
     this.caption,
     this.footer,
+
     /// When false, vertical drag passes through to the lesson page swipe.
     this.scrollable = true,
   });
@@ -20,8 +21,8 @@ class StepFrame extends StatelessWidget {
   final Widget? footer;
   final bool scrollable;
 
-  /// Extra space so content clears the lesson "scroll up" affordance.
-  static const scrollBottomClearance = 72.0;
+  /// Extra space so content clears the bottom Previous/Next button bar.
+  static const scrollBottomClearance = 96.0;
 
   @override
   Widget build(BuildContext context) {
@@ -61,11 +62,10 @@ class StepFrame extends StatelessWidget {
                       ? const ClampingScrollPhysics()
                       : const NeverScrollableScrollPhysics(),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: Align(
-                      alignment: Alignment.center,
-                      child: child,
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
                     ),
+                    child: Align(alignment: Alignment.center, child: child),
                   ),
                 );
               },
@@ -84,10 +84,7 @@ class StepFrame extends StatelessWidget {
                 ),
               ),
             ),
-          if (footer != null) ...[
-            const SizedBox(height: 12),
-            footer!,
-          ],
+          if (footer != null) ...[const SizedBox(height: 12), footer!],
         ],
       ),
     );

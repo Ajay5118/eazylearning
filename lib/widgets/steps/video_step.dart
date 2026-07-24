@@ -14,11 +14,17 @@ class VideoStepView extends StatefulWidget {
     required this.step,
     required this.onInteracted,
     required this.satisfied,
+    this.active = true,
   });
 
   final VideoStep step;
   final VoidCallback onInteracted;
   final bool satisfied;
+
+  /// True when this step is the one currently on screen. Drives autoplay:
+  /// the video starts as soon as the student scrolls onto it, and pauses
+  /// once they scroll away.
+  final bool active;
 
   @override
   State<VideoStepView> createState() => _VideoStepViewState();
@@ -39,6 +45,7 @@ class _VideoStepViewState extends State<VideoStepView> {
     if (ref != null) {
       _yt = YoutubePlayerController.fromVideoId(
         videoId: ref.videoId,
+        autoPlay: widget.active,
         params: const YoutubePlayerParams(
           showFullscreenButton: true,
           mute: false,
@@ -48,6 +55,17 @@ class _VideoStepViewState extends State<VideoStepView> {
       )..listen(_onPlayerEvent);
     } else if (cdn != null && cdn.isNotEmpty) {
       _started = false;
+    }
+  }
+
+  @override
+  void didUpdateWidget(VideoStepView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active == oldWidget.active || _yt == null) return;
+    if (widget.active) {
+      _yt!.playVideo();
+    } else {
+      _yt!.pauseVideo();
     }
   }
 

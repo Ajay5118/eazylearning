@@ -1,5 +1,6 @@
 import '../models/chapter.dart';
 import '../models/lesson.dart';
+import '../models/lesson_progress.dart';
 import '../models/lesson_step.dart';
 import '../models/subject.dart';
 import '../utils/json_coerce.dart';
@@ -94,6 +95,9 @@ class EazyConceptsApi {
         'selected_answer': selectedAnswer,
       });
 
+  /// Aggregate counts only (lessons/chapters/subjects completed, quiz
+  /// totals, etc.) — no per-lesson or per-step detail, so this alone can't
+  /// drive resume position. See [getLessonDetail] for that.
   Future<Map<String, dynamic>> myProgressSummary() =>
       _client.getJson('/api/progress/me/');
 
@@ -108,10 +112,14 @@ class EazyConceptsApi {
   }
 
   Chapter mapChapterSummary(Map<String, dynamic> json) {
+    final progress = (json['user_progress'] as Map?)?.cast<String, dynamic>();
     return Chapter(
       id: '${json['id']}',
       title: jsonStringOr(json['title'], 'Chapter'),
       lessons: const [],
+      serverCompleted: progress == null ? null : progress['is_completed'] == true,
+      lessonsCompleted: jsonInt(progress?['lessons_completed']),
+      totalLessons: jsonInt(json['session_count']),
     );
   }
 
@@ -123,6 +131,36 @@ class EazyConceptsApi {
       estimatedMinutes: (json['estimated_minutes'] as num?)?.toInt() ?? 5,
       masteryThreshold: (json['mastery_threshold'] as num?)?.toInt() ?? 80,
       steps: const [],
+    );
+  }
+
+  /// Parses the `user_progress` object `listLessons` embeds per lesson (the
+  /// authenticated user's server-side progress for that lesson) into a
+  /// mergeable [LessonProgress] snapshot — this is what lets a fresh device
+  /// or a re-login resume where the student actually left off, instead of
+  /// restarting every lesson from scratch.
+  ///
+  /// Steps are unlocked strictly in order in this app, so `steps_completed`
+  /// (a count) is assumed to mean "steps 1..N are done" — a safe assumption
+  /// given the app's own linear-unlock model.
+  LessonProgress? mapLessonProgress(String lessonId, Map<String, dynamic> json) {
+    final raw = (json['user_progress'] as Map?)?.cast<String, dynamic>();
+    if (raw == null) return null;
+
+    final stepsCompleted = jsonInt(raw['steps_completed']) ?? 0;
+    final lastStepOrder = jsonInt(raw['last_step_order']) ?? stepsCompleted;
+    final pointsEarned = jsonInt(raw['points_earned']) ?? 0;
+    final totalPoints = jsonInt(raw['total_points_available']) ?? 0;
+
+    return LessonProgress(
+      lessonId: lessonId,
+      completedSteps: {for (var i = 1; i <= stepsCompleted; i++) i},
+      lastStepIndex: lastStepOrder,
+      completed: raw['completed'] == true,
+      quizTotal: totalPoints,
+      correctQuestions: {
+        for (var i = 0; i < pointsEarned; i++) 'remote:$i',
+      },
     );
   }
 

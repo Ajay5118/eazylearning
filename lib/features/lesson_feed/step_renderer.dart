@@ -6,6 +6,7 @@ import '../../widgets/steps/video_step.dart';
 import '../../widgets/steps/equation_step.dart';
 import '../../widgets/steps/interaction_step.dart';
 import '../../widgets/steps/quiz_step.dart';
+import '../../widgets/steps/reaction_step.dart';
 import '../../widgets/steps/summary_step.dart';
 import '../../widgets/steps/theory_step.dart';
 import 'unlock_controller.dart';
@@ -22,6 +23,7 @@ class StepRenderer extends StatelessWidget {
     required this.controller,
     this.onAdvance,
     this.browseContext = LessonBrowseContext.empty,
+    this.isCurrent = false,
   });
 
   final LessonStep step;
@@ -29,6 +31,9 @@ class StepRenderer extends StatelessWidget {
   final UnlockController controller;
   final VoidCallback? onAdvance;
   final LessonBrowseContext browseContext;
+
+  /// Whether this step is the page currently on screen (drives video autoplay).
+  final bool isCurrent;
 
   @override
   Widget build(BuildContext context) {
@@ -40,9 +45,10 @@ class StepRenderer extends StatelessWidget {
           step: step as VideoStep,
           onInteracted: () => controller.onInteracted(index),
           satisfied: controller.isSatisfied(index),
+          active: isCurrent,
         );
       case StepType.equation:
-        return EquationStepView(step: step as EquationStep);
+        return EquationStepView(step: step as EquationStep, active: isCurrent);
       case StepType.visual:
       case StepType.interaction:
         return InteractionStepView(
@@ -54,7 +60,9 @@ class StepRenderer extends StatelessWidget {
         return QuizStepView(
           step: step as QuizStep,
           satisfied: controller.isSatisfied(index),
+          isReview: controller.wasSatisfiedOnOpen(index),
           isResolved: (q) => controller.isQuestionResolved(index, q),
+          isCorrect: (q) => controller.isQuestionCorrect(index, q),
           onAnswered: (q, value) => controller.onQuizAnswered(index, q, value),
           onHint: (q) => controller.onQuizHint(index, q),
         );
@@ -63,8 +71,18 @@ class StepRenderer extends StatelessWidget {
           step: step as SummaryStep,
           browseContext: browseContext,
           onNext: onAdvance,
-          stars: controller.progress.completed ? controller.progress.stars : null,
-          score: controller.progress.completed ? controller.progress.score : null,
+          stars: controller.progress.completed
+              ? controller.progress.stars
+              : null,
+          score: controller.progress.completed
+              ? controller.progress.score
+              : null,
+        );
+      case StepType.reaction:
+        return ReactionStepView(
+          step: step as ReactionStep,
+          onInteracted: () => controller.onInteracted(index),
+          satisfied: controller.isSatisfied(index),
         );
       case StepType.unknown:
         return const Center(

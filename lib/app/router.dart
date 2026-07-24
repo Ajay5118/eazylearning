@@ -76,7 +76,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SignupScreen(),
       ),
 
-      // Bottom-tab shell: Home / Subjects / Testing / Profile.
+      // Bottom-tab shell: Home / Subjects / Profile.
       ShellRoute(
         navigatorKey: _shellKey,
         builder: (context, state, child) => MainScaffold(child: child),
@@ -89,11 +89,6 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/subjects',
             builder: (context, state) => const SubjectsScreen(),
           ),
-          if (AppConfig.useRemoteApi)
-            GoRoute(
-              path: '/testing',
-              builder: (context, state) => const SubjectsScreen(),
-            ),
           GoRoute(
             path: '/profile',
             builder: (context, state) => const ProfileScreen(),

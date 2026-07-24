@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
@@ -26,14 +28,17 @@ class ProfileScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const SizedBox(height: 8),
+            const Gap(8),
             const Text('Profile',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 18),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800))
+                .animate()
+                .fadeIn(duration: 400.ms)
+                .slideY(begin: 0.15, curve: Curves.easeOut),
+            const Gap(18),
 
             if (profile != null) ...[
               _AccountCard(profile: profile),
-              const SizedBox(height: 22),
+              const Gap(22),
             ],
 
             Row(
@@ -47,7 +52,7 @@ class ProfileScreen extends ConsumerWidget {
                         value: '${progress.streak}',
                         label: 'Streak'),
                     )),
-                const SizedBox(width: 12),
+                const Gap(12),
                 Expanded(
                     child: StaggeredItem(
                       index: 1,
@@ -57,7 +62,7 @@ class ProfileScreen extends ConsumerWidget {
                         value: '${progress.totalStars}',
                         label: 'Stars'),
                     )),
-                const SizedBox(width: 12),
+                const Gap(12),
                 Expanded(
                     child: StaggeredItem(
                       index: 2,
@@ -69,10 +74,10 @@ class ProfileScreen extends ConsumerWidget {
                     )),
               ],
             ),
-            const SizedBox(height: 26),
+            const Gap(26),
 
             _SectionTitle('Feedback'),
-            const SizedBox(height: 8),
+            const Gap(8),
             Card(
               child: Column(
                 children: [
@@ -94,10 +99,10 @@ class ProfileScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 28),
+            const Gap(28),
 
             _SectionTitle('Data'),
-            const SizedBox(height: 8),
+            const Gap(8),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.restart_alt_rounded,
@@ -107,7 +112,7 @@ class ProfileScreen extends ConsumerWidget {
                 onTap: () => _confirmReset(context, ref),
               ),
             ),
-            const SizedBox(height: 12),
+            const Gap(12),
             Card(
               child: ListTile(
                 leading: const Icon(Icons.logout_rounded, color: AppColors.error),
@@ -116,7 +121,7 @@ class ProfileScreen extends ConsumerWidget {
                 onTap: () => _logout(context, ref),
               ),
             ),
-            const SizedBox(height: 20),
+            const Gap(20),
             Center(
               child: Text('Phase 1 · offline',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.3))),
@@ -163,10 +168,17 @@ class _AccountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: AppColors.cardGradient,
         borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.cardGoldStart.withValues(alpha: 0.25),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,14 +191,14 @@ class _AccountCard extends StatelessWidget {
               color: AppColors.lightTextPrimary,
             ),
           ),
-          const SizedBox(height: 6),
+          const Gap(6),
           Text(
             profile.email,
             style: TextStyle(
               color: AppColors.lightTextPrimary.withValues(alpha: 0.85),
             ),
           ),
-          const SizedBox(height: 4),
+          const Gap(4),
           Text(
             profile.schoolName,
             style: TextStyle(
@@ -194,7 +206,7 @@ class _AccountCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 4),
+          const Gap(4),
           Text(
             GradeBands.label(profile.gradeBand),
             style: TextStyle(
@@ -203,7 +215,7 @@ class _AccountCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 4),
+          const Gap(4),
           Text(
             '+${profile.phone}',
             style: TextStyle(
@@ -213,7 +225,7 @@ class _AccountCard extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ).animate().fadeIn(delay: 100.ms, duration: 450.ms).slideY(begin: 0.1, curve: Curves.easeOut);
   }
 }
 
@@ -251,7 +263,7 @@ class _Stat extends StatelessWidget {
       child: Column(
         children: [
           Icon(icon, color: color, size: 26),
-          const SizedBox(height: 6),
+          const Gap(6),
           Text(value,
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),

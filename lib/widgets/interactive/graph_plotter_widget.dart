@@ -50,6 +50,7 @@ class GraphPlotterWidget extends StatefulWidget {
     this.markers = const [],
     this.variableLabels = const {},
     this.variableUnits = const {},
+    this.defaults = const {},
     this.onInteracted,
     this.onUnitTick,
   });
@@ -67,6 +68,7 @@ class GraphPlotterWidget extends StatefulWidget {
   final List<GraphMarker> markers;
   final Map<String, String> variableLabels;
   final Map<String, String> variableUnits;
+  final Map<String, double> defaults;
   final VoidCallback? onInteracted;
   final VoidCallback? onUnitTick;
 
@@ -114,6 +116,14 @@ class GraphPlotterWidget extends StatefulWidget {
     if (rawUnits is Map) {
       for (final e in rawUnits.entries) {
         units[e.key.toString()] = e.value.toString();
+      }
+    }
+
+    final defaults = <String, double>{};
+    final rawDefaults = params['defaults'];
+    if (rawDefaults is Map) {
+      for (final e in rawDefaults.entries) {
+        if (e.value is num) defaults[e.key.toString()] = (e.value as num).toDouble();
       }
     }
 
@@ -173,6 +183,7 @@ class GraphPlotterWidget extends StatefulWidget {
       markers: markers,
       variableLabels: labels,
       variableUnits: units,
+      defaults: defaults,
       onInteracted: onInteracted,
       onUnitTick: onUnitTick,
     );
@@ -208,7 +219,7 @@ class _GraphPlotterWidgetState extends State<GraphPlotterWidget> {
     _values = {
       for (final v in widget.variables)
         if (_isSliderEnabled(v))
-          v: _defaultFor(widget.ranges[v] ?? [-5, 5]),
+          v: widget.defaults[v] ?? _defaultFor(widget.ranges[v] ?? [-5, 5]),
     };
   }
 

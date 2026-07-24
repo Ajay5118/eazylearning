@@ -200,6 +200,13 @@ class ChaptersScreen extends ConsumerWidget {
     ProgressService progress,
     String gradeBand,
   ) {
+    // The backend's own `is_completed` is authoritative when available —
+    // more reliable than reconstructing "every lesson completed" from local
+    // per-lesson state, which depends on every lesson's progress already
+    // having been merged locally and on the grade-band filter lining up
+    // exactly with the API's own lesson set.
+    if (c.serverCompleted != null) return c.serverCompleted!;
+
     final inBand =
         c.lessons.where((l) => gradeInBand(l.grade, gradeBand)).toList();
     if (inBand.isEmpty) return false;

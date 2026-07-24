@@ -19,6 +19,7 @@ class DualSliderWidget extends StatefulWidget {
     required this.formula,
     this.outputLabel = 'Result',
     this.outputUnit = '',
+    this.defaults = const {},
     this.onInteracted,
     this.onUnitTick,
   });
@@ -28,6 +29,7 @@ class DualSliderWidget extends StatefulWidget {
   final String formula;
   final String outputLabel;
   final String outputUnit;
+  final Map<String, double> defaults;
 
   /// Fired once the student has dragged meaningfully (unlocks the step).
   final VoidCallback? onInteracted;
@@ -49,12 +51,20 @@ class DualSliderWidget extends StatefulWidget {
       final r = (rawRanges[v] as List?)?.map((e) => (e as num).toDouble()).toList();
       ranges[v] = (r != null && r.length == 2) ? r : [0, 10];
     }
+    final defaults = <String, double>{};
+    final rawDefaults = params['defaults'];
+    if (rawDefaults is Map) {
+      for (final e in rawDefaults.entries) {
+        if (e.value is num) defaults[e.key.toString()] = (e.value as num).toDouble();
+      }
+    }
     return DualSliderWidget(
       variables: vars,
       ranges: ranges,
       formula: jsonStringOr(params['formula'], '0'),
       outputLabel: jsonStringOr(params['output'], 'Result'),
       outputUnit: jsonStringOr(params['unit']),
+      defaults: defaults,
       onInteracted: onInteracted,
       onUnitTick: onUnitTick,
     );
@@ -75,7 +85,8 @@ class _DualSliderWidgetState extends State<DualSliderWidget> {
     _formula = Formula.parse(widget.formula);
     _values = {
       for (final v in widget.variables)
-        v: ((widget.ranges[v]![0] + widget.ranges[v]![1]) / 2).roundToDouble(),
+        v: widget.defaults[v] ??
+            ((widget.ranges[v]![0] + widget.ranges[v]![1]) / 2).roundToDouble(),
     };
   }
 

@@ -1,5 +1,7 @@
+import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/app_colors.dart';
@@ -178,19 +180,21 @@ class _SubjectCard extends StatelessWidget {
                   size: 30,
                 ),
               ),
-              const SizedBox(width: 16),
+              const Gap(16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AutoSizeText(
                       subject.title,
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
                       ),
+                      maxLines: 1,
+                      minFontSize: 14,
                     ),
-                    const SizedBox(height: 4),
+                    const Gap(4),
                     Text(
                       showModuleCount
                           ? '${subject.modules.length} modules · '

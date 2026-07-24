@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../api/eazy_concepts_api.dart';
@@ -138,6 +139,9 @@ class AuthService {
     await _box.put('refresh_token', refresh);
     await _box.put('isLoggedIn', true);
     client?.setRefreshToken(refresh);
+    // TEMP debug — remove before committing.
+    debugPrint('[auth] access_token: $access');
+    debugPrint('[auth] refresh_token: $refresh');
   }
 
   Future<String?> _refreshAccess(String refresh) async {
@@ -225,5 +229,23 @@ class AuthService {
   Future<void> syncGradeToProgress() async {
     final band = profile?.gradeBand ?? GradeBands.defaultBand;
     await _progress.setGradeBand(band);
+  }
+
+  /// Pulls the backend's aggregate `lessons_completed` total and merges it
+  /// into local storage — so Home screen stats show real progress right
+  /// after login on a fresh device/install, instead of 0 until every
+  /// subject/chapter has been individually browsed into (which is what
+  /// actually restores exact per-lesson resume state).
+  Future<void> syncServerProgress() async {
+    if (!AppConfig.useRemoteApi || api == null) return;
+    try {
+      final summary = await api!.myProgressSummary();
+      final lessonsCompleted = (summary['lessons_completed'] as num?)?.toInt();
+      if (lessonsCompleted != null) {
+        await _progress.mergeServerLessonsCompleted(lessonsCompleted);
+      }
+    } catch (_) {
+      // Local totals remain source of truth when this is unavailable.
+    }
   }
 }

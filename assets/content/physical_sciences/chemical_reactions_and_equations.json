@@ -1,0 +1,2243 @@
+{
+  "subject": "physical_sciences",
+  "modules": [
+    {
+      "id": "mod_chemical_reactions_and_equations",
+      "title": "Chemical Reactions and Equations",
+      "grade_band": "10",
+      "icon": "chemistry",
+      "chapters": [
+        {
+          "id": "ch_chemical_reactions_and_equations",
+          "title": "Chemical Reactions and Equations",
+          "lessons": [
+            {
+              "id": "les_chemical_reactions",
+              "title": "1.1 Chemical Reactions",
+              "grade": 10,
+              "estimated_minutes": 10,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "What is a Chemical Reaction?",
+                    "body": "Whenever the nature and identity of a substance changes and a new substance is formed, a chemical reaction has taken place.\n\nThink about milk left out in summer, an iron nail in humid air, grapes fermenting, food cooking, digestion, or breathing — in each case the starting material is no longer the same substance.",
+                    "points": [
+                      "Change in state",
+                      "Change in colour",
+                      "Evolution of a gas",
+                      "Change in temperature"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 1
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.1 — Burning Magnesium Ribbon",
+                    "caption": "NCERT: dazzling white flame, white magnesium oxide ash. Wear eye protection.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=NnFzHt6l4z8",
+                    "format": "video"
+                  },
+                  "step_number": 2
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.1 — select every sign of a chemical reaction you observe.",
+                    "params": {
+                      "mode": "clues"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 3
+                },
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Activities 1.2 & 1.3",
+                    "body": "**Activity 1.2** — Lead nitrate solution + potassium iodide solution gives a yellow precipitate (lead iodide).\n\n**Activity 1.3** — Zinc granules + dilute hydrochloric or sulphuric acid produce bubbles of hydrogen gas and the flask feels warm.\n\nTogether with burning magnesium, these activities show the four clues of a chemical reaction.",
+                    "points": [
+                      "Activity 1.2: colour change → yellow precipitate",
+                      "Activity 1.3: gas evolution + temperature rise",
+                      "Any one clue is enough to suspect a chemical reaction"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 4
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.2 — Lead Nitrate + Potassium Iodide",
+                    "caption": "NCERT: yellow precipitate of lead(II) iodide (PbI₂).",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=73dw6w0zNXA",
+                    "format": "video"
+                  },
+                  "step_number": 5
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.2 — mix the solutions. What colour is the precipitate?",
+                    "params": {
+                      "mode": "precipitate",
+                      "variant": "yellow"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 6
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.3 — Zinc and Dilute Acid",
+                    "caption": "NCERT: hydrogen gas bubbles; test tube feels warm.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=Wj4_pe5E8Y8",
+                    "format": "video"
+                  },
+                  "step_number": 7
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.3 — add dilute acid. Which gas is evolved?",
+                    "params": {
+                      "mode": "gas_evolution"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 8
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "2Mg + O2 -> 2MgO",
+                    "latex": "2Mg + O_2 \\rightarrow 2MgO",
+                    "caption": "Burning magnesium in air — balanced chemical equation.",
+                    "animation": "token_by_token",
+                    "word_equation": "Magnesium + Oxygen → Magnesium oxide",
+                    "reactants_label": "Reactants",
+                    "products_label": "Product",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Mg",
+                          "start": [
+                            120,
+                            90
+                          ],
+                          "end": [
+                            260,
+                            80
+                          ],
+                          "radius": 30
+                        },
+                        {
+                          "element": "Mg",
+                          "start": [
+                            120,
+                            170
+                          ],
+                          "end": [
+                            260,
+                            180
+                          ],
+                          "radius": 30
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            330,
+                            100
+                          ],
+                          "end": [
+                            300,
+                            80
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            380,
+                            100
+                          ],
+                          "end": [
+                            300,
+                            180
+                          ],
+                          "radius": 22
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 2,
+                          "b": 3,
+                          "fade_out_by": 0.15
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 9
+                },
+                {
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Which of these is NOT a sign that a chemical reaction has taken place?",
+                        "answer": 3,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Evolution of a gas",
+                          "Change in colour",
+                          "Change in temperature",
+                          "Change in shape only"
+                        ],
+                        "hint": "Cutting or bending something only changes its shape — no new substance forms."
+                      },
+                      {
+                        "question": "In Activity 1.3, zinc reacts with dilute acid. What gas is evolved?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Hydrogen",
+                          "Oxygen",
+                          "Carbon dioxide",
+                          "Nitrogen"
+                        ],
+                        "hint": "Bubbles form when a metal reacts with dilute acid — recall Activity 1.3."
+                      },
+                      {
+                        "question": "In Activity 1.2, mixing lead nitrate and potassium iodide mainly shows which clue?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Evolution of a gas",
+                          "Change in colour",
+                          "Change in state only",
+                          "No change at all"
+                        ],
+                        "hint": "A yellow precipitate of lead iodide appears."
+                      }
+                    ]
+                  },
+                  "step_number": 10
+                },
+                {
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "A chemical reaction forms new substances — watch for colour, gas, temperature, or state changes.",
+                    "points": [
+                      "Activities 1.1–1.3 model the four observation clues",
+                      "Reactants → products; magnesium burns to magnesium oxide",
+                      "Word equations use an arrow from reactants to products"
+                    ],
+                    "next_lesson_id": "les_chemical_equations",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  },
+                  "step_number": 11
+                }
+              ]
+            },
+            {
+              "id": "les_chemical_equations",
+              "title": "1.2 Writing & Balancing Equations",
+              "grade": 10,
+              "estimated_minutes": 12,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "From Words to Formulae",
+                    "body": "A word-equation shows reactants on the left, products on the right, with an arrow between them.\n\nChemical formulae make equations shorter. Compare:\n• Magnesium + Oxygen → Magnesium oxide\n• Mg + O₂ → MgO (skeletal — atom counts may not match yet)",
+                    "points": [
+                      "LHS = reactants, RHS = products",
+                      "A skeletal equation may be unbalanced",
+                      "Balanced equations obey the law of conservation of mass"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 1
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.3 — Zinc and Dilute Acid",
+                    "caption": "NCERT: hydrogen gas bubbles; test tube feels warm.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=Wj4_pe5E8Y8",
+                    "format": "video"
+                  },
+                  "step_number": 2
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "NCERT Activity 1.3 — confirm hydrogen before writing Zn + H₂SO₄.",
+                    "params": {
+                      "mode": "gas_evolution"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 3
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "Zn + H2SO4 -> ZnSO4 + H2",
+                    "latex": "Zn + H_2SO_4 \\rightarrow ZnSO_4 + H_2",
+                    "caption": "Activity 1.3 — already balanced (1 Zn, 2 H, 1 S, 4 O on each side).",
+                    "animation": "token_by_token",
+                    "word_equation": "Zinc + Sulphuric acid → Zinc sulphate + Hydrogen",
+                    "reactants_label": "Reactants",
+                    "products_label": "Products",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Zn",
+                          "start": [
+                            100,
+                            130
+                          ],
+                          "end": [
+                            300,
+                            130
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            200,
+                            90
+                          ],
+                          "end": [
+                            460,
+                            110
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            200,
+                            170
+                          ],
+                          "end": [
+                            460,
+                            150
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "S",
+                          "start": [
+                            260,
+                            130
+                          ],
+                          "end": [
+                            360,
+                            130
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            290,
+                            95
+                          ],
+                          "end": [
+                            390,
+                            95
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            290,
+                            165
+                          ],
+                          "end": [
+                            390,
+                            165
+                          ],
+                          "radius": 18
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 1,
+                          "b": 2,
+                          "fade_out_by": 0.2
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 4
+                },
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Hit-and-Trial Balancing",
+                    "body": "To balance Fe + H₂O → Fe₃O₄ + H₂:\n\n1. Draw boxes around each formula — never change subscripts inside.\n2. Balance the element with the most atoms first (here, oxygen).\n3. Use the smallest whole-number coefficients.\n\nResult: **3Fe + 4H₂O → Fe₃O₄ + 4H₂**",
+                    "points": [
+                      "Coefficients multiply entire formulae",
+                      "Fe: 3 on each side; H: 8 on each side; O: 4 on each side",
+                      "This method is called hit-and-trial balancing"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 5
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "3Fe + 4H2O -> Fe3O4 + 4H2",
+                    "latex": "3Fe + 4H_2O \\rightarrow Fe_3O_4 + 4H_2",
+                    "caption": "Balanced equation for steam reacting with iron.",
+                    "animation": "token_by_token",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Fe",
+                          "start": [
+                            70,
+                            80
+                          ],
+                          "end": [
+                            280,
+                            90
+                          ],
+                          "radius": 24
+                        },
+                        {
+                          "element": "Fe",
+                          "start": [
+                            70,
+                            130
+                          ],
+                          "end": [
+                            280,
+                            130
+                          ],
+                          "radius": 24
+                        },
+                        {
+                          "element": "Fe",
+                          "start": [
+                            70,
+                            180
+                          ],
+                          "end": [
+                            280,
+                            170
+                          ],
+                          "radius": 24
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            180,
+                            60
+                          ],
+                          "end": [
+                            320,
+                            80
+                          ],
+                          "radius": 20
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            180,
+                            110
+                          ],
+                          "end": [
+                            320,
+                            120
+                          ],
+                          "radius": 20
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            180,
+                            160
+                          ],
+                          "end": [
+                            320,
+                            150
+                          ],
+                          "radius": 20
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            180,
+                            210
+                          ],
+                          "end": [
+                            320,
+                            180
+                          ],
+                          "radius": 20
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            220,
+                            75
+                          ],
+                          "end": [
+                            470,
+                            70
+                          ],
+                          "radius": 16
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            220,
+                            205
+                          ],
+                          "end": [
+                            470,
+                            190
+                          ],
+                          "radius": 16
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 7,
+                          "b": 8,
+                          "fade_out_by": 0.25
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 6
+                },
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Physical States in Equations",
+                    "body": "Make equations more informative with state symbols:\n• (s) solid • (l) liquid • (g) gas • (aq) aqueous (dissolved in water)\n\nExample: **3Fe(s) + 4H₂O(g) → Fe₃O₄(s) + 4H₂(g)**\n\nReaction conditions (temperature, pressure, catalyst) may be written above or below the arrow.",
+                    "points": [
+                      "(aq) means the substance is in aqueous solution",
+                      "States are optional unless they matter for the reaction",
+                      "Balanced Mg burning: 2Mg(s) + O₂(g) → 2MgO(s)"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 7
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Hit-and-trial balancing: adjust coefficients for Mg + O₂ → MgO.",
+                    "params": {
+                      "mode": "balance"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 8
+                },
+                {
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Why should a magnesium ribbon be cleaned before burning in air?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "To make it softer",
+                          "To remove the oxide layer so pure magnesium reacts",
+                          "To change its colour",
+                          "To reduce its mass"
+                        ],
+                        "hint": "A coating of magnesium oxide can block the metal from reacting."
+                      },
+                      {
+                        "question": "How many H₂O molecules are needed to balance: Fe + H₂O → Fe₃O₄ + H₂?",
+                        "answer": 4,
+                        "input_type": "number_pad",
+                        "hint": "Fe₃O₄ has 4 oxygen atoms on the product side."
+                      },
+                      {
+                        "question": "What does (aq) stand for in a chemical equation?",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Aqueous gas",
+                          "Absolute quantity",
+                          "Aqueous solution in water",
+                          "Acidic quality"
+                        ],
+                        "hint": "Think of ions or compounds dissolved in water."
+                      }
+                    ]
+                  },
+                  "step_number": 9
+                },
+                {
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Balanced equations have equal atom counts on both sides; state symbols add context.",
+                    "points": [
+                      "Skeletal → balanced using coefficients only",
+                      "Zn + H₂SO₄ → ZnSO₄ + H₂ is balanced as written",
+                      "3Fe + 4H₂O → Fe₃O₄ + 4H₂ models steam on iron"
+                    ],
+                    "next_lesson_id": "les_combination_reactions",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  },
+                  "step_number": 10
+                }
+              ]
+            },
+            {
+              "id": "les_combination_reactions",
+              "title": "1.3 Combination Reactions",
+              "grade": 10,
+              "estimated_minutes": 10,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Single Product from Many Reactants",
+                    "body": "When two or more substances combine to form **one** new product, the reaction is a **combination reaction**.\n\nIn a combination reaction, atoms of one element do not turn into another — bonds break and reform to make new substances.",
+                    "points": [
+                      "Two or more reactants → one product",
+                      "Opposite idea: decomposition (one → many)",
+                      "Burning coal: C + O₂ → CO₂"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 1
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.4 — Quick Lime and Water",
+                    "caption": "NCERT: slaked lime forms; beaker feels hot (exothermic).",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=qjapYJEXqzQ",
+                    "format": "video"
+                  },
+                  "step_number": 2
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.4 — touch the beaker after adding water. Hot or cold?",
+                    "params": {
+                      "mode": "thermic"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 3
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "CaO + H2O -> Ca(OH)2",
+                    "latex": "CaO_{(s)} + H_2O_{(l)} \\rightarrow Ca(OH)_{2\\,(aq)} + \\text{Heat}",
+                    "caption": "Activity 1.4 — calcium oxide (quick lime) forms slaked lime; the beaker feels hot.",
+                    "animation": "token_by_token",
+                    "word_equation": "Calcium oxide + Water → Calcium hydroxide",
+                    "reactants_label": "Reactants",
+                    "products_label": "Product",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Ca",
+                          "start": [
+                            100,
+                            130
+                          ],
+                          "end": [
+                            320,
+                            130
+                          ],
+                          "radius": 30
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            170,
+                            130
+                          ],
+                          "end": [
+                            300,
+                            100
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            240,
+                            130
+                          ],
+                          "end": [
+                            300,
+                            160
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            260,
+                            90
+                          ],
+                          "end": [
+                            400,
+                            110
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            260,
+                            170
+                          ],
+                          "end": [
+                            400,
+                            150
+                          ],
+                          "radius": 18
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 3,
+                          "b": 4,
+                          "fade_out_by": 0.18
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 4
+                },
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Exothermic Reactions",
+                    "body": "Reactions that **release heat** along with products are **exothermic**.\n\nExamples:\n• Burning natural gas: CH₄ + 2O₂ → CO₂ + 2H₂O\n• **Respiration** — glucose combines with oxygen in cells to release energy\n• Decomposition of vegetable matter into compost\n\nActivity 1.1 (burning magnesium) is also combination + exothermic.",
+                    "points": [
+                      "Exothermic: heat flows out to surroundings",
+                      "C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + energy (respiration)",
+                      "Slaked-lime solution is used for whitewashing walls"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 5
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "Ca(OH)2 + CO2 -> CaCO3 + H2O",
+                    "latex": "Ca(OH)_{2\\,(aq)} + CO_{2\\,(g)} \\rightarrow CaCO_{3\\,(s)} + H_2O_{(l)}",
+                    "caption": "Whitewash hardens as CO₂ in air forms calcium carbonate on walls.",
+                    "animation": "token_by_token",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Ca",
+                          "start": [
+                            90,
+                            130
+                          ],
+                          "end": [
+                            300,
+                            130
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "C",
+                          "start": [
+                            220,
+                            80
+                          ],
+                          "end": [
+                            340,
+                            110
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            260,
+                            100
+                          ],
+                          "end": [
+                            380,
+                            90
+                          ],
+                          "radius": 20
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            280,
+                            120
+                          ],
+                          "end": [
+                            380,
+                            130
+                          ],
+                          "radius": 20
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            160,
+                            160
+                          ],
+                          "end": [
+                            360,
+                            160
+                          ],
+                          "radius": 20
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            200,
+                            190
+                          ],
+                          "end": [
+                            480,
+                            120
+                          ],
+                          "radius": 16
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            230,
+                            200
+                          ],
+                          "end": [
+                            500,
+                            140
+                          ],
+                          "radius": 16
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 1,
+                          "b": 2,
+                          "fade_out_by": 0.15
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 6
+                },
+                {
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "A solution of substance 'X' is used for whitewashing. What is X?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Calcium oxide",
+                          "Calcium hydroxide",
+                          "Calcium carbonate",
+                          "Sodium hydroxide"
+                        ],
+                        "hint": "Slaked lime is produced when quick lime reacts with water (Activity 1.4)."
+                      },
+                      {
+                        "question": "Activity 1.4 (quick lime + water) is an example of which type of reaction?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Combination reaction",
+                          "Decomposition reaction",
+                          "Displacement reaction",
+                          "Double displacement only"
+                        ],
+                        "hint": "Two reactants form a single product — calcium hydroxide."
+                      },
+                      {
+                        "question": "Reactions that release heat with the products are called:",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Endothermic",
+                          "Precipitation",
+                          "Exothermic",
+                          "Redox only"
+                        ],
+                        "hint": "The flask feels warm in Activity 1.4."
+                      }
+                    ]
+                  },
+                  "step_number": 7
+                },
+                {
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Combination reactions merge reactants into one product; many release heat (exothermic).",
+                    "points": [
+                      "CaO + H₂O → Ca(OH)₂ + Heat (Activity 1.4)",
+                      "Respiration and burning are everyday exothermic combinations",
+                      "Whitewash sets as Ca(OH)₂ reacts with atmospheric CO₂"
+                    ],
+                    "next_lesson_id": "les_decomposition_reactions",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  },
+                  "step_number": 8
+                }
+              ]
+            },
+            {
+              "id": "les_decomposition_reactions",
+              "title": "1.4 Decomposition Reactions",
+              "grade": 10,
+              "estimated_minutes": 12,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "One Reactant, Many Products",
+                    "body": "A **decomposition reaction** is the opposite of combination: **one** substance breaks into **two or more** simpler products.\n\nWhen decomposition needs **heat**, it is called **thermal decomposition**.",
+                    "points": [
+                      "Single reactant → two or more products",
+                      "Heat, light, or electricity can supply the energy",
+                      "CaCO₃ → CaO + CO₂ (limestone to quick lime)"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 1
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.5 — Heating Ferrous Sulphate",
+                    "caption": "NCERT: green crystals change; smell of burning sulphur.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=zcq7gkCGVAQ",
+                    "format": "video"
+                  },
+                  "step_number": 2
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.5 — record observations when heating ferrous sulphate.",
+                    "params": {
+                      "mode": "decomposition"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 3
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.6 — Heating Lead Nitrate",
+                    "caption": "NCERT: brown fumes of nitrogen dioxide.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=2pJAlF6VqrM",
+                    "format": "video"
+                  },
+                  "step_number": 4
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.6 — what do you see when lead nitrate is heated?",
+                    "params": {
+                      "mode": "decomposition"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 5
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "2FeSO4 -> Fe2O3 + SO2 + SO3",
+                    "latex": "2FeSO_{4\\,(s)} \\xrightarrow{\\Delta} Fe_2O_{3\\,(s)} + SO_{2\\,(g)} + SO_{3\\,(g)}",
+                    "caption": "Activity 1.5 — green crystals turn brownish; smell of burning sulphur.",
+                    "animation": "token_by_token",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Fe",
+                          "start": [
+                            120,
+                            90
+                          ],
+                          "end": [
+                            300,
+                            130
+                          ],
+                          "radius": 26
+                        },
+                        {
+                          "element": "Fe",
+                          "start": [
+                            120,
+                            170
+                          ],
+                          "end": [
+                            300,
+                            130
+                          ],
+                          "radius": 26
+                        },
+                        {
+                          "element": "S",
+                          "start": [
+                            200,
+                            90
+                          ],
+                          "end": [
+                            470,
+                            90
+                          ],
+                          "radius": 24
+                        },
+                        {
+                          "element": "S",
+                          "start": [
+                            200,
+                            170
+                          ],
+                          "end": [
+                            470,
+                            170
+                          ],
+                          "radius": 24
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            240,
+                            70
+                          ],
+                          "end": [
+                            500,
+                            70
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            240,
+                            190
+                          ],
+                          "end": [
+                            500,
+                            190
+                          ],
+                          "radius": 18
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 0,
+                          "b": 2,
+                          "fade_out_by": 0.12
+                        },
+                        {
+                          "a": 1,
+                          "b": 3,
+                          "fade_out_by": 0.12
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 6
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "2Pb(NO3)2 -> 2PbO + 4NO2 + O2",
+                    "latex": "2Pb(NO_3)_{2\\,(s)} \\xrightarrow{\\Delta} 2PbO_{(s)} + 4NO_{2\\,(g)} + O_{2\\,(g)}",
+                    "caption": "Activity 1.6 — brown fumes of nitrogen dioxide (NO₂) are observed.",
+                    "animation": "token_by_token",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Pb",
+                          "start": [
+                            100,
+                            100
+                          ],
+                          "end": [
+                            280,
+                            130
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "Pb",
+                          "start": [
+                            100,
+                            180
+                          ],
+                          "end": [
+                            280,
+                            130
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "N",
+                          "start": [
+                            200,
+                            90
+                          ],
+                          "end": [
+                            450,
+                            80
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "N",
+                          "start": [
+                            200,
+                            190
+                          ],
+                          "end": [
+                            450,
+                            180
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            240,
+                            75
+                          ],
+                          "end": [
+                            480,
+                            60
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            240,
+                            205
+                          ],
+                          "end": [
+                            480,
+                            200
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            260,
+                            130
+                          ],
+                          "end": [
+                            500,
+                            130
+                          ],
+                          "radius": 18
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 2,
+                          "b": 4,
+                          "fade_out_by": 0.14
+                        },
+                        {
+                          "a": 3,
+                          "b": 5,
+                          "fade_out_by": 0.14
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 7
+                },
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Light & Electricity",
+                    "body": "**Activity 1.7** — White silver chloride turns grey in sunlight:\n2AgCl → 2Ag + Cl₂ (used in black-and-white photography)\n\n**Activity 1.8** — Electrolysis of water gives hydrogen (double volume) and oxygen.\n\nReactions that **absorb energy** are **endothermic** — e.g. Ba(OH)₂ + NH₄Cl feels cold on the palm.",
+                    "points": [
+                      "Decomposition can be driven by heat, light, or electricity",
+                      "2H₂O → 2H₂ + O₂ (electrolysis)",
+                      "Endothermic reactions take in energy from surroundings"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 8
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.7 — Electrolysis of Water",
+                    "caption": "NCERT: H₂ volume is about twice O₂ at the electrodes.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=yn8t76J-NGk",
+                    "format": "video"
+                  },
+                  "step_number": 9
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.7 — which electrode collects twice as much gas?",
+                    "params": {
+                      "mode": "electrolysis"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 10
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.8 — Silver Chloride in Sunlight",
+                    "caption": "NCERT: white AgCl turns grey in sunlight.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=u4CTxR6jf7Y",
+                    "format": "video"
+                  },
+                  "step_number": 11
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.8 — place silver chloride in sunlight.",
+                    "params": {
+                      "mode": "photolysis"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 12
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "2AgCl -> 2Ag + Cl2",
+                    "latex": "2AgCl_{(s)} \\xrightarrow{\\text{sunlight}} 2Ag_{(s)} + Cl_{2\\,(g)}",
+                    "caption": "Activity 1.7 — photochemical decomposition.",
+                    "animation": "token_by_token",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Ag",
+                          "start": [
+                            120,
+                            90
+                          ],
+                          "end": [
+                            340,
+                            90
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "Ag",
+                          "start": [
+                            120,
+                            170
+                          ],
+                          "end": [
+                            340,
+                            170
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "Cl",
+                          "start": [
+                            200,
+                            90
+                          ],
+                          "end": [
+                            480,
+                            120
+                          ],
+                          "radius": 24
+                        },
+                        {
+                          "element": "Cl",
+                          "start": [
+                            200,
+                            170
+                          ],
+                          "end": [
+                            480,
+                            140
+                          ],
+                          "radius": 24
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 0,
+                          "b": 2,
+                          "fade_out_by": 0.15
+                        },
+                        {
+                          "a": 1,
+                          "b": 3,
+                          "fade_out_by": 0.15
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 13
+                },
+                {
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "In Activity 1.8 (electrolysis of water), why is gas in one test tube double the other?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Water has 2 H atoms per O atom — twice as much H₂ forms",
+                          "Hydrogen is heavier than oxygen",
+                          "Only hydrogen gas is produced",
+                          "Oxygen dissolves in water"
+                        ],
+                        "hint": "H₂O → H₂ + O₂ — the ratio of hydrogen to oxygen atoms is 2:1."
+                      },
+                      {
+                        "question": "Heating lead nitrate (Activity 1.6) is mainly which type of reaction?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Combination",
+                          "Thermal decomposition",
+                          "Displacement",
+                          "Corrosion"
+                        ],
+                        "hint": "One compound breaks down when heated — brown NO₂ fumes appear."
+                      },
+                      {
+                        "question": "Silver chloride turning grey in sunlight (Activity 1.7) is driven by:",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Heat only",
+                          "Electricity",
+                          "Light",
+                          "Pressure"
+                        ],
+                        "hint": "The china dish is placed in sunlight."
+                      }
+                    ]
+                  },
+                  "step_number": 14
+                },
+                {
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Decomposition splits one reactant into simpler products — energy may come from heat, light, or electricity.",
+                    "points": [
+                      "Activities 1.5 & 1.6: thermal decomposition",
+                      "Activity 1.7: photochemical; Activity 1.8: electrolysis",
+                      "Endothermic reactions absorb energy (opposite of exothermic)"
+                    ],
+                    "next_lesson_id": "les_displacement_reactions",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  },
+                  "step_number": 15
+                }
+              ]
+            },
+            {
+              "id": "les_displacement_reactions",
+              "title": "1.5 Displacement & Precipitation",
+              "grade": 10,
+              "estimated_minutes": 11,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Displacement Reactions",
+                    "body": "A more reactive element can **displace** a less reactive element from its compound.\n\n**Activity 1.9** — Iron nails in copper sulphate solution: the blue colour fades, the nail gets a brown copper coating.",
+                    "points": [
+                      "Fe + CuSO₄ → FeSO₄ + Cu",
+                      "Zn and Pb also displace Cu from copper compounds",
+                      "Reactivity decides who displaces whom"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 1
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.9 — Iron in Copper Sulphate",
+                    "caption": "NCERT: blue colour fades; reddish-brown copper on the nail.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=5vZf7Qfg4w0",
+                    "format": "video"
+                  },
+                  "step_number": 2
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.9 — compare tubes A and B after immersing iron nails.",
+                    "params": {
+                      "mode": "displacement"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 3
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "Fe + CuSO4 -> FeSO4 + Cu",
+                    "latex": "Fe_{(s)} + CuSO_{4\\,(aq)} \\rightarrow FeSO_{4\\,(aq)} + Cu_{(s)}",
+                    "caption": "Activity 1.9 — iron displaces copper from solution.",
+                    "animation": "token_by_token",
+                    "word_equation": "Iron + Copper sulphate → Iron sulphate + Copper",
+                    "reactants_label": "Reactants",
+                    "products_label": "Products",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Fe",
+                          "start": [
+                            100,
+                            130
+                          ],
+                          "end": [
+                            380,
+                            130
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "Cu",
+                          "start": [
+                            400,
+                            130
+                          ],
+                          "end": [
+                            120,
+                            130
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "S",
+                          "start": [
+                            350,
+                            100
+                          ],
+                          "end": [
+                            350,
+                            100
+                          ],
+                          "radius": 20
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            370,
+                            90
+                          ],
+                          "end": [
+                            400,
+                            90
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            370,
+                            170
+                          ],
+                          "end": [
+                            400,
+                            170
+                          ],
+                          "radius": 18
+                        }
+                      ],
+                      "bonds": []
+                    }
+                  },
+                  "step_number": 4
+                },
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Double Displacement & Precipitation",
+                    "body": "**Activity 1.10** — Sodium sulphate + barium chloride → white precipitate of barium sulphate.\n\nIn **double displacement**, ions exchange partners. If an **insoluble** salt forms, it is a **precipitation reaction**.\n\nRecall **Activity 1.2**: Pb(NO₃)₂ + KI → yellow precipitate of lead iodide.",
+                    "points": [
+                      "Na₂SO₄ + BaCl₂ → BaSO₄↓ + 2NaCl",
+                      "Precipitate = insoluble solid in solution",
+                      "Activity 1.2 is also double displacement"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 5
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.10 — Sodium Sulphate + Barium Chloride",
+                    "caption": "NCERT: white insoluble barium sulphate precipitate.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=mWkW8BkuBoE",
+                    "format": "video"
+                  },
+                  "step_number": 6
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.10 — identify the white precipitate.",
+                    "params": {
+                      "mode": "precipitate",
+                      "variant": "white"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 7
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "Na2SO4 + BaCl2 -> BaSO4 + 2NaCl",
+                    "latex": "Na_2SO_{4\\,(aq)} + BaCl_{2\\,(aq)} \\rightarrow BaSO_{4\\,(s)} + 2NaCl_{(aq)}",
+                    "caption": "Activity 1.10 — white BaSO₄ precipitate forms.",
+                    "animation": "token_by_token",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Ba",
+                          "start": [
+                            120,
+                            130
+                          ],
+                          "end": [
+                            300,
+                            130
+                          ],
+                          "radius": 30
+                        },
+                        {
+                          "element": "S",
+                          "start": [
+                            420,
+                            130
+                          ],
+                          "end": [
+                            320,
+                            130
+                          ],
+                          "radius": 24
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            450,
+                            100
+                          ],
+                          "end": [
+                            350,
+                            100
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            450,
+                            160
+                          ],
+                          "end": [
+                            350,
+                            160
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "Cl",
+                          "start": [
+                            180,
+                            80
+                          ],
+                          "end": [
+                            480,
+                            80
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "Cl",
+                          "start": [
+                            180,
+                            180
+                          ],
+                          "end": [
+                            480,
+                            180
+                          ],
+                          "radius": 22
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 1,
+                          "b": 2,
+                          "fade_out_by": 0.2
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 8
+                },
+                {
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Why does the colour of copper sulphate solution change when an iron nail is dipped in it?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Iron displaces copper; Cu²⁺ ions are removed from solution",
+                          "Iron dissolves without reacting",
+                          "Water evaporates from the solution",
+                          "Copper sulphate becomes more concentrated"
+                        ],
+                        "hint": "Activity 1.9 — Fe + CuSO₄ → FeSO₄ + Cu."
+                      },
+                      {
+                        "question": "What is the yellow precipitate in Activity 1.2 (lead nitrate + potassium iodide)?",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Potassium nitrate",
+                          "Lead nitrate",
+                          "Lead iodide",
+                          "Iodine gas"
+                        ],
+                        "hint": "Pb²⁺ and I⁻ combine to form an insoluble yellow solid."
+                      },
+                      {
+                        "question": "Na₂SO₄(aq) + BaCl₂(aq) → BaSO₄(s) + 2NaCl(aq) is best described as:",
+                        "answer": 3,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Combination only",
+                          "Decomposition only",
+                          "Displacement only",
+                          "Double displacement and precipitation"
+                        ],
+                        "hint": "Ions swap partners and an insoluble salt appears (Activity 1.10)."
+                      }
+                    ]
+                  },
+                  "step_number": 9
+                },
+                {
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Reactive metals displace less reactive ones; ion-exchange can form insoluble precipitates.",
+                    "points": [
+                      "Displacement: Fe removes Cu from CuSO₄",
+                      "Double displacement: ions exchange between compounds",
+                      "BaSO₄ and PbI₂ form as precipitates"
+                    ],
+                    "next_lesson_id": "les_redox_reactions",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  },
+                  "step_number": 10
+                }
+              ]
+            },
+            {
+              "id": "les_redox_reactions",
+              "title": "1.6 Oxidation & Reduction",
+              "grade": 10,
+              "estimated_minutes": 10,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Oxidation and Reduction",
+                    "body": "**Activity 1.11** — Heating copper powder in air coats it with black copper(II) oxide: copper **gains oxygen** → **oxidised**.\n\nPassing hydrogen over hot CuO turns it brown again: CuO **loses oxygen** → **reduced**; H₂ **gains oxygen** → **oxidised**.\n\nSuch paired changes are **redox** (oxidation–reduction) reactions.",
+                    "points": [
+                      "Oxidation: gain of O or loss of H",
+                      "Reduction: loss of O or gain of H",
+                      "One species oxidised, another reduced — always together"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 1
+                },
+                {
+                  "type": "video",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "title": "Activity 1.11 — Heating Copper Powder",
+                    "caption": "NCERT: copper oxidises to black copper(II) oxide.",
+                    "youtube_id": "",
+                    "youtube_url": "https://www.youtube.com/watch?v=RdubMg8tqX0",
+                    "format": "video"
+                  },
+                  "step_number": 2
+                },
+                {
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "Activity 1.11 — heating copper powder in air.",
+                    "params": {
+                      "mode": "oxidation"
+                    },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  },
+                  "step_number": 3
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "2Cu + O2 -> 2CuO",
+                    "latex": "2Cu_{(s)} + O_{2\\,(g)} \\xrightarrow{\\Delta} 2CuO_{(s)}",
+                    "caption": "Copper is oxidised to copper(II) oxide.",
+                    "animation": "token_by_token",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Cu",
+                          "start": [
+                            100,
+                            90
+                          ],
+                          "end": [
+                            270,
+                            90
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "Cu",
+                          "start": [
+                            100,
+                            170
+                          ],
+                          "end": [
+                            270,
+                            170
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            330,
+                            100
+                          ],
+                          "end": [
+                            290,
+                            90
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            380,
+                            100
+                          ],
+                          "end": [
+                            290,
+                            170
+                          ],
+                          "radius": 22
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 2,
+                          "b": 3,
+                          "fade_out_by": 0.15
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 4
+                },
+                {
+                  "type": "equation",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "equation": "CuO + H2 -> Cu + H2O",
+                    "latex": "CuO_{(s)} + H_{2\\,(g)} \\xrightarrow{\\Delta} Cu_{(s)} + H_2O_{(l)}",
+                    "caption": "CuO is reduced; hydrogen is oxidised to water.",
+                    "animation": "token_by_token",
+                    "reaction_diagram": {
+                      "canvas_width": 600,
+                      "canvas_height": 260,
+                      "atoms": [
+                        {
+                          "element": "Cu",
+                          "start": [
+                            280,
+                            130
+                          ],
+                          "end": [
+                            120,
+                            130
+                          ],
+                          "radius": 28
+                        },
+                        {
+                          "element": "O",
+                          "start": [
+                            330,
+                            130
+                          ],
+                          "end": [
+                            450,
+                            130
+                          ],
+                          "radius": 22
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            150,
+                            100
+                          ],
+                          "end": [
+                            430,
+                            110
+                          ],
+                          "radius": 18
+                        },
+                        {
+                          "element": "H",
+                          "start": [
+                            150,
+                            160
+                          ],
+                          "end": [
+                            430,
+                            150
+                          ],
+                          "radius": 18
+                        }
+                      ],
+                      "bonds": [
+                        {
+                          "a": 0,
+                          "b": 1,
+                          "fade_out_by": 0.18
+                        },
+                        {
+                          "a": 2,
+                          "b": 3,
+                          "fade_out_by": 0.25
+                        }
+                      ]
+                    }
+                  },
+                  "step_number": 5
+                },
+                {
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "More Redox Examples",
+                    "body": "• **ZnO + C → Zn + CO** — carbon oxidised, ZnO reduced\n• **MnO₂ + 4HCl → MnCl₂ + 2H₂O + Cl₂** — HCl oxidised to Cl₂, MnO₂ reduced\n\nBurning magnesium (Activity 1.1): magnesium is **oxidised** (gains oxygen).",
+                    "points": [
+                      "Redox is about oxygen/hydrogen transfer (Class 10 view)",
+                      "Corrosion and rancidity are oxidation in daily life",
+                      "Next: effects of oxidation around us"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  },
+                  "step_number": 6
+                },
+                {
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "A shiny brown element 'X' turns black on heating in air. What are X and the black compound?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Copper and CuO",
+                          "Iron and Fe₂O₃",
+                          "Zinc and ZnO",
+                          "Silver and Ag₂O"
+                        ],
+                        "hint": "Activity 1.11 — copper powder forms black copper(II) oxide."
+                      },
+                      {
+                        "question": "In CuO + H₂ → Cu + H₂O, which substance is reduced?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Hydrogen",
+                          "Copper(II) oxide",
+                          "Water",
+                          "Copper metal"
+                        ],
+                        "hint": "CuO loses oxygen and becomes Cu."
+                      },
+                      {
+                        "question": "In 4Na + O₂ → 2Na₂O, which substance is oxidised?",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Sodium",
+                          "Oxygen",
+                          "Sodium oxide",
+                          "None"
+                        ],
+                        "hint": "Sodium gains oxygen to form Na₂O."
+                      }
+                    ]
+                  },
+                  "step_number": 7
+                },
+                {
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Oxidation and reduction happen together — one species loses oxygen (or gains H) while another gains oxygen (or loses H).",
+                    "points": [
+                      "2Cu + O₂ → 2CuO (oxidation of Cu)",
+                      "CuO + H₂ → Cu + H₂O (reduction of CuO)",
+                      "Mg burning is also oxidation of magnesium"
+                    ],
+                    "next_lesson_id": "les_corrosion_rancidity",
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  },
+                  "step_number": 8
+                }
+              ]
+            },
+            {
+              "id": "les_corrosion_rancidity",
+              "title": "1.7 Corrosion & Rancidity",
+              "grade": 10,
+              "estimated_minutes": 8,
+              "mastery_threshold": 80,
+              "steps": [
+                {
+                  "step_number": 1,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Corrosion",
+                    "body": "When metals are attacked by moisture, acids, or air, they **corrode**. Iron rusts (reddish-brown coating). Silver tarnishes black; copper turns green.\n\nCorrosion damages bridges, ships, railings, and cars — billions are spent replacing corroded iron each year.",
+                    "points": [
+                      "Corrosion = slow oxidation of metals",
+                      "Painting, galvanising, and oiling prevent rust",
+                      "You will study corrosion in more detail in Chapter 3"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 2,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Rancidity",
+                    "body": "Fats and oils **oxidise** when left long in air — food smells and tastes bad (**rancidity**).\n\nPrevention:\n• Add **antioxidants** to oily foods\n• Store in **air-tight** containers\n• Flush chip bags with **nitrogen** gas to keep out oxygen",
+                    "points": [
+                      "Rancidity is oxidation of fats/oils",
+                      "N₂ is inert — it slows oxidation in packaged snacks",
+                      "Refrigeration also slows rancidity"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 3,
+                  "type": "interaction",
+                  "unlock_condition": "interact",
+                  "content": {
+                    "widget": "ChemistryActivityWidget",
+                    "caption": "NCERT §1.3 — corrosion vs rancidity in daily life.",
+                    "params": { "mode": "daily_life" },
+                    "haptic": "light_tap",
+                    "sound": "tick_per_unit"
+                  }
+                },
+                {
+                  "step_number": 4,
+                  "type": "theory",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "title": "Group Activity — Hot or Cold?",
+                    "body": "Four beakers: water in A, B, C; copper sulphate solution in D. Add K₂SO₄ to A, NH₄NO₃ to B, anhydrous CuSO₄ to C, iron filings to D. Stir and feel the temperature.\n\n**Exothermic:** D (iron in CuSO₄) — heat released.\n**Endothermic:** B (NH₄NO₃ dissolving) — feels cold.\n\nMatch each beaker to the reaction type you have studied.",
+                    "points": [
+                      "Exothermic: temperature rises (combination/displacement often)",
+                      "Endothermic: temperature falls (some dissolving/decomposition)",
+                      "Ties together Activities 1.4, 1.9, and decomposition ideas"
+                    ],
+                    "haptic": "light_tap",
+                    "sound": "whoosh_soft"
+                  }
+                },
+                {
+                  "step_number": 5,
+                  "type": "quiz",
+                  "unlock_condition": "answer_correct",
+                  "content": {
+                    "sound_correct": "chime",
+                    "sound_wrong": "thud",
+                    "questions": [
+                      {
+                        "question": "Why do we apply paint on iron articles?",
+                        "answer": 1,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "To make them heavier",
+                          "To prevent contact with air and moisture and stop rusting",
+                          "To increase conductivity",
+                          "To change the chemical formula of iron"
+                        ],
+                        "hint": "Corrosion needs moisture and oxygen."
+                      },
+                      {
+                        "question": "Oil and fat containing foods are flushed with nitrogen. Why?",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Nitrogen makes food sweeter",
+                          "Nitrogen speeds up digestion",
+                          "Nitrogen is inert and slows oxidation (rancidity)",
+                          "Nitrogen dissolves fats"
+                        ],
+                        "hint": "Section 1.3.2 — chip bags exclude oxygen."
+                      },
+                      {
+                        "question": "Rusting of iron is an example of:",
+                        "answer": 0,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Corrosion",
+                          "Rancidity",
+                          "Precipitation",
+                          "Electrolysis"
+                        ],
+                        "hint": "Iron reacts with moisture and air to form rust."
+                      },
+                      {
+                        "question": "2PbO + C → 2Pb + CO₂ — which statement is correct?",
+                        "answer": 2,
+                        "input_type": "multiple_choice",
+                        "choices": [
+                          "Lead is getting reduced",
+                          "Carbon dioxide is getting oxidised",
+                          "Carbon is getting oxidised and lead oxide is getting reduced",
+                          "No redox occurs"
+                        ],
+                        "hint": "Textbook exercise 1 — carbon gains oxygen via CO₂; PbO loses oxygen."
+                      }
+                    ]
+                  }
+                },
+                {
+                  "step_number": 6,
+                  "type": "summary",
+                  "unlock_condition": "scroll",
+                  "content": {
+                    "key_takeaway": "Oxidation in daily life appears as rusting (corrosion) and spoiled fats (rancidity) — both can be slowed by blocking air.",
+                    "points": [
+                      "Corrosion attacks iron, copper, and silver",
+                      "Antioxidants and nitrogen packaging fight rancidity",
+                      "You have covered all major reaction types from Chapter 1"
+                    ],
+                    "haptic": "long_rich",
+                    "sound": "reward_jingle"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

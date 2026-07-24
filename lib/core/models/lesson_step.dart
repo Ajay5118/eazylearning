@@ -2,10 +2,23 @@ import 'package:flutter/foundation.dart';
 
 import '../utils/json_coerce.dart';
 import '../utils/youtube_video.dart';
+import 'reaction_diagram.dart';
+import 'reaction_step_content.dart';
+import 'theory_block.dart';
 
 /// The kind of content a step renders. Lessons follow this canonical order:
 /// theory → video → equation → interaction → quiz → summary.
-enum StepType { theory, video, equation, interaction, quiz, summary, visual, unknown }
+enum StepType {
+  theory,
+  video,
+  equation,
+  interaction,
+  quiz,
+  summary,
+  visual,
+  reaction,
+  unknown,
+}
 
 /// What the student must do before the next step is revealed.
 enum UnlockCondition { scroll, interact, answerCorrect }
@@ -26,6 +39,8 @@ StepType _stepTypeFromString(String? raw) {
       return StepType.summary;
     case 'visual':
       return StepType.visual;
+    case 'reaction':
+      return StepType.reaction;
     default:
       return StepType.unknown;
   }
@@ -82,6 +97,8 @@ abstract class LessonStep {
         return QuizStep.fromContent(stepNumber, unlock, content);
       case StepType.summary:
         return SummaryStep.fromContent(stepNumber, unlock, content);
+      case StepType.reaction:
+        return ReactionStep.fromContent(stepNumber, unlock, content);
       case StepType.unknown:
         return UnknownStep(stepNumber: stepNumber, unlockCondition: unlock);
     }
@@ -97,7 +114,11 @@ class TheoryStep extends LessonStep {
     required this.body,
     this.points = const [],
     this.latexBlocks = const [],
+    this.blocks = const [],
     this.image,
+    this.caption,
+    this.source,
+    this.alt,
     this.haptic,
     this.sound,
   }) : super(type: StepType.theory);
@@ -108,7 +129,21 @@ class TheoryStep extends LessonStep {
 
   /// Inline LaTeX formulas rendered below the body (e.g. ["W = F \\cdot d"]).
   final List<String> latexBlocks;
+
+  /// Richer mixed content (markdown text + data tables), rendered in order
+  /// alongside/after [body] and [points] — e.g. a step-by-step "hit and
+  /// trial" equation-balancing walkthrough with atom-count tables.
+  final List<TheoryBlock> blocks;
   final String? image;
+
+  /// Short caption shown under [image] (distinct from [body]).
+  final String? caption;
+
+  /// Citation shown under [caption], e.g. "NCERT Class 10 Biology, Ch. 5".
+  final String? source;
+
+  /// Accessibility description for [image] — not shown visually.
+  final String? alt;
   final String? haptic;
   final String? sound;
 
@@ -127,7 +162,11 @@ class TheoryStep extends LessonStep {
       latexBlocks:
           (c['latex_blocks'] as List?)?.map((e) => e.toString()).toList() ??
               const [],
+      blocks: TheoryBlock.listFromJson(c['blocks']),
       image: c['image'] as String?,
+      caption: c['caption'] as String?,
+      source: c['source'] as String?,
+      alt: c['alt'] as String?,
       haptic: jsonString(c['haptic']),   // safe: API sends false (bool) sometimes
       sound: jsonString(c['sound']),
     );
@@ -203,13 +242,22 @@ class EquationStep extends LessonStep {
     required super.stepNumber,
     required super.unlockCondition,
     required this.equation,
+    this.title,
     this.latex,
     this.animation = 'token_by_token',
     this.caption,
     this.haptic,
     this.sound,
+    this.wordEquation,
+    this.reactantsLabel,
+    this.productsLabel,
+    this.reactionDiagram,
+    this.captionBlocks = const [],
   }) : super(type: StepType.equation);
 
+  /// Optional heading shown above the equation, e.g. "1.1.1 — Writing a
+  /// Chemical Equation Using Formulae".
+  final String? title;
   final String equation;
   /// Optional explicit LaTeX. When set, used instead of [equation] for display.
   final String? latex;
@@ -217,6 +265,26 @@ class EquationStep extends LessonStep {
   final String? caption;
   final String? haptic;
   final String? sound;
+
+  /// Optional word-equation shown below the symbolic equation, e.g.
+  /// "Magnesium + Oxygen → Magnesium oxide".
+  final String? wordEquation;
+
+  /// Label under the reactants side of [wordEquation] (defaults to "Reactants").
+  final String? reactantsLabel;
+
+  /// Label under the products side of [wordEquation] (defaults to "Product").
+  final String? productsLabel;
+
+  /// Optional reactants-to-products atom diagram shown below the equation.
+  /// Works for any reaction — the atoms/bonds/positions are authored per
+  /// lesson in content JSON, not hardcoded per element.
+  final ReactionDiagramSpec? reactionDiagram;
+
+  /// Richer explanation shown below the diagram — same mixed markdown-text
+  /// + data-table schema as a theory step's `blocks` (e.g. an atom-count
+  /// table explaining why a skeletal equation is unbalanced).
+  final List<TheoryBlock> captionBlocks;
 
   factory EquationStep.fromContent(
     int stepNumber,
@@ -226,12 +294,76 @@ class EquationStep extends LessonStep {
     return EquationStep(
       stepNumber: stepNumber,
       unlockCondition: unlock,
+      title: c['title'] as String?,
       equation: (c['equation'] as String?) ?? '',
       latex: c['latex'] as String?,
       animation: (c['animation'] as String?) ?? 'token_by_token',
       caption: c['caption'] as String?,
       haptic: c['haptic'] as String?,
       sound: c['sound'] as String?,
+      wordEquation: c['word_equation'] as String?,
+      reactantsLabel: c['reactants_label'] as String?,
+      productsLabel: c['products_label'] as String?,
+      reactionDiagram: ReactionDiagramSpec.fromContent(c),
+      captionBlocks: TheoryBlock.listFromJson(c['caption_blocks']),
+    );
+  }
+}
+
+/// A full staged-reaction explainer: facts, a multi-format equation, and a
+/// particle animation walking reactants → transition → products (e.g. NCERT
+/// Activity 1.1, magnesium burning in air). Sent by the API as
+/// `step_type: "reaction"`.
+class ReactionStep extends LessonStep {
+  const ReactionStep({
+    required super.stepNumber,
+    required super.unlockCondition,
+    required this.title,
+    this.subtitle,
+    this.facts = const [],
+    this.equation,
+    this.animation,
+    this.colorBefore,
+    this.colorAfter,
+    this.observableChanges = const [],
+  }) : super(type: StepType.reaction);
+
+  final String title;
+  final String? subtitle;
+  final List<String> facts;
+  final ReactionEquationSpec? equation;
+  final ReactionAnimationSpec? animation;
+  final String? colorBefore;
+  final String? colorAfter;
+  final List<String> observableChanges;
+
+  factory ReactionStep.fromContent(
+    int stepNumber,
+    UnlockCondition unlock,
+    Map<String, dynamic> c,
+  ) {
+    final rawEquation = (c['equation'] as Map?)?.cast<String, dynamic>();
+    final rawAnimation = (c['animation'] as Map?)?.cast<String, dynamic>();
+    final rawColorChange = (c['color_change'] as Map?)?.cast<String, dynamic>();
+
+    return ReactionStep(
+      stepNumber: stepNumber,
+      unlockCondition: unlock,
+      title: jsonStringOr(c['title']),
+      subtitle: jsonString(c['subtitle']),
+      facts: (c['facts'] as List?)?.map((e) => e.toString()).toList() ??
+          const [],
+      equation:
+          rawEquation == null ? null : ReactionEquationSpec.fromJson(rawEquation),
+      animation: rawAnimation == null
+          ? null
+          : ReactionAnimationSpec.fromJson(rawAnimation),
+      colorBefore: jsonString(rawColorChange?['before']),
+      colorAfter: jsonString(rawColorChange?['after']),
+      observableChanges: (c['observable_changes'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
     );
   }
 }

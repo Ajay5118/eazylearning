@@ -54,6 +54,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
       if (auth.isLoggedIn && auth.hasProfile) {
         await auth.syncGradeToProgress();
+        await auth.syncServerProgress();
+        if (AppConfig.useRemoteApi) {
+          await ref.read(remoteProgressSyncProvider).flushPendingSteps();
+        }
         ref.read(settingsProvider.notifier).refreshFromStorage();
         context.go('/home');
       } else if (auth.isLoggedIn) {

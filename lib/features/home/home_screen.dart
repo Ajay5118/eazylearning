@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:percent_indicator/percent_indicator.dart';
 
 import '../../app/app_colors.dart';
 import '../../app/theme.dart';
@@ -27,26 +30,34 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const SizedBox(height: 8),
+            const Gap(8),
             Text('Hey there 👋',
                 style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.6), fontSize: 15)),
-            const SizedBox(height: 2),
+                    color: Colors.white.withValues(alpha: 0.6), fontSize: 15))
+                .animate()
+                .fadeIn(duration: 400.ms)
+                .slideY(begin: 0.15, curve: Curves.easeOut),
+            const Gap(2),
             const Text('Ready to learn?',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 18),
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800))
+                .animate()
+                .fadeIn(delay: 80.ms, duration: 400.ms)
+                .slideY(begin: 0.15, curve: Curves.easeOut),
+            const Gap(18),
             _StatsRow(
               streak: progress.streak,
               stars: progress.totalStars,
               completed: progress.lessonsCompleted,
             ),
-            const SizedBox(height: 26),
+            const Gap(26),
             Text('Continue learning',
                 style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: Colors.white.withValues(alpha: 0.85))),
-            const SizedBox(height: 10),
+                    color: Colors.white.withValues(alpha: 0.85)))
+                .animate()
+                .fadeIn(delay: 200.ms, duration: 400.ms),
+            const Gap(10),
             if (resumeIds.isEmpty)
               _EmptyContinue(onBrowse: () => context.go('/subjects'))
             else
@@ -93,9 +104,9 @@ class _StatsRow extends StatelessWidget {
                 icon: Icons.local_fire_department_rounded,
                 color: const Color(0xFFFF6B6B),
                 value: '$streak',
-                label: streak == 1 ? 'day streak' : 'day streak'),
+                label: 'streak'),
             )),
-        const SizedBox(width: 12),
+        const Gap(12),
         Expanded(
             child: StaggeredItem(
               index: 1,
@@ -105,7 +116,7 @@ class _StatsRow extends StatelessWidget {
                 value: '$stars',
                 label: 'stars'),
             )),
-        const SizedBox(width: 12),
+        const Gap(12),
         Expanded(
             child: StaggeredItem(
               index: 2,
@@ -143,7 +154,7 @@ class _StatCard extends StatelessWidget {
       child: Column(
         children: [
           Icon(icon, color: color, size: 26),
-          const SizedBox(height: 6),
+          const Gap(6),
           Text(value,
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
@@ -193,7 +204,7 @@ class _ResumeLessonCard extends ConsumerWidget {
                 child: const Icon(Icons.play_arrow_rounded,
                     color: AppTheme.accent, size: 28),
               ),
-              const SizedBox(width: 16),
+              const Gap(16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -201,26 +212,21 @@ class _ResumeLessonCard extends ConsumerWidget {
                     Text(title,
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 8),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0, end: (progressPct / 100).clamp(0, 1).toDouble()),
-                        duration: const Duration(milliseconds: 800),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, value, _) => LinearProgressIndicator(
-                          value: value,
-                          minHeight: 6,
-                          backgroundColor: Colors.white.withValues(alpha: 0.1),
-                          valueColor:
-                              const AlwaysStoppedAnimation(AppTheme.accent),
-                        ),
-                      ),
+                    const Gap(8),
+                    LinearPercentIndicator(
+                      percent: (progressPct / 100).clamp(0, 1).toDouble(),
+                      lineHeight: 6,
+                      animation: true,
+                      animationDuration: 800,
+                      backgroundColor: Colors.white.withValues(alpha: 0.1),
+                      progressColor: AppTheme.accent,
+                      barRadius: const Radius.circular(4),
+                      padding: EdgeInsets.zero,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              const Gap(8),
               const Icon(Icons.chevron_right_rounded),
             ],
           ),
@@ -245,15 +251,16 @@ class _EmptyContinue extends StatelessWidget {
       child: Column(
         children: [
           Icon(Icons.rocket_launch_rounded,
-              size: 40, color: Colors.white.withValues(alpha: 0.6)),
-          const SizedBox(height: 12),
+              size: 48, color: Colors.white.withValues(alpha: 0.5)),
+          const Gap(12),
           const Text('No lessons in progress',
-              style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const Gap(6),
           Text('Pick a subject and start your first lesson.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.6))),
-          const SizedBox(height: 14),
+              style: TextStyle(
+                  fontSize: 13, color: Colors.white.withValues(alpha: 0.55))),
+          const Gap(16),
           FilledButton(onPressed: onBrowse, child: const Text('Browse subjects')),
         ],
       ),

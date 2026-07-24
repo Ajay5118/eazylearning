@@ -28,6 +28,14 @@
         "physics/electricity_circuits.json",
         "physics/electricity_rc.json"
       ]
+    },
+    {
+      "id": "physical_sciences",
+      "title": "Physical Sciences",
+      "icon": "science",
+      "files": [
+        "physical_sciences/chemical_reactions_and_equations.json"
+      ]
     }
   ]
 }

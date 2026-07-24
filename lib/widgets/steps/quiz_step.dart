@@ -1,4 +1,7 @@
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:gap/gap.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/lesson_step.dart';
@@ -16,11 +19,23 @@ class QuizStepView extends StatefulWidget {
     required this.isResolved,
     required this.onAnswered,
     required this.onHint,
+    this.isReview = false,
+    this.isCorrect,
   });
 
   final QuizStep step;
   final bool satisfied;
+
+  /// True when this quiz was already done *before* this lesson session
+  /// started — i.e. the student is revisiting it for revision, not just
+  /// finishing it live. Shows a read-only recap instead of the completion
+  /// celebration.
+  final bool isReview;
   final bool Function(int questionIndex) isResolved;
+
+  /// Whether the question was originally answered correctly (vs resolved
+  /// via hint). Only meaningful when [isReview] is true.
+  final bool Function(int questionIndex)? isCorrect;
   final Future<bool> Function(int questionIndex, double value) onAnswered;
   final void Function(int questionIndex) onHint;
 
@@ -42,6 +57,7 @@ class _QuizStepViewState extends State<QuizStepView> {
   }
 
   int _firstUnresolved() {
+    if (widget.step.questions.isEmpty) return 0;
     for (var i = 0; i < widget.step.questions.length; i++) {
       if (!widget.isResolved(i)) return i;
     }
@@ -77,9 +93,24 @@ class _QuizStepViewState extends State<QuizStepView> {
     final allDone = widget.satisfied;
 
     if (allDone) {
+      return StepFrame(
+        badge: 'Quiz',
+        child: widget.isReview
+            ? _QuizReview(
+                questions: step.questions,
+                isCorrect: widget.isCorrect ?? (_) => true,
+              )
+            : const _QuizComplete(),
+      );
+    }
+
+    if (step.questions.isEmpty) {
       return const StepFrame(
         badge: 'Quiz',
-        child: _QuizComplete(),
+        child: SizedBox(
+          height: 120,
+          child: Center(child: CircularProgressIndicator()),
+        ),
       );
     }
 
@@ -112,10 +143,17 @@ class _QuizStepViewState extends State<QuizStepView> {
                   SizedBox(height: compact ? 16 : 24),
                   if (_lastCorrect == true)
                     Icon(
-                      Icons.check_circle,
-                      color: AppTheme.accent,
-                      size: compact ? 40 : 48,
-                    )
+                          Icons.check_circle_rounded,
+                          color: AppTheme.accent,
+                          size: compact ? 48 : 56,
+                        )
+                        .animate()
+                        .scale(
+                          begin: const Offset(0.4, 0.4),
+                          curve: Curves.elasticOut,
+                          duration: 500.ms,
+                        )
+                        .fadeIn(duration: 200.ms)
                   else if (q.inputType == 'multiple_choice')
                     _MultipleChoice(
                       choices: q.choices,
@@ -147,8 +185,10 @@ class _QuizStepViewState extends State<QuizStepView> {
                     ),
                   SizedBox(height: compact ? 10 : 16),
                   if (_lastCorrect == false)
-                    const Text('Not quite — try again',
-                        style: TextStyle(color: AppTheme.warn)),
+                    const Text(
+                      'Not quite — try again',
+                      style: TextStyle(color: AppTheme.warn),
+                    ),
                   const SizedBox(height: StepFrame.scrollBottomClearance),
                 ],
               ),
@@ -175,22 +215,198 @@ class _QuizStepViewState extends State<QuizStepView> {
   }
 }
 
-class _QuizComplete extends StatelessWidget {
+class _QuizComplete extends StatefulWidget {
   const _QuizComplete();
+
+  @override
+  State<_QuizComplete> createState() => _QuizCompleteState();
+}
+
+class _QuizCompleteState extends State<_QuizComplete> {
+  late final ConfettiController _confetti;
+
+  @override
+  void initState() {
+    super.initState();
+    _confetti = ConfettiController(duration: const Duration(seconds: 4));
+    WidgetsBinding.instance.addPostFrameCallback((_) => _confetti.play());
+  }
+
+  @override
+  void dispose() {
+    _confetti.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.topCenter,
+      clipBehavior: Clip.none,
+      children: [
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.task_alt_rounded, color: AppTheme.accent, size: 80)
+                .animate()
+                .scale(
+                  begin: const Offset(0.3, 0.3),
+                  curve: Curves.elasticOut,
+                  duration: 700.ms,
+                )
+                .fadeIn(duration: 250.ms),
+            const Gap(16),
+            const Text(
+                  'Quiz complete!',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                )
+                .animate()
+                .fadeIn(delay: 300.ms, duration: 400.ms)
+                .slideY(begin: 0.3, curve: Curves.easeOut),
+            const Gap(8),
+            const Text(
+              'Tap Next for the recap',
+              style: TextStyle(fontSize: 15, color: Colors.white70),
+            ).animate().fadeIn(delay: 500.ms, duration: 400.ms),
+          ],
+        ),
+        ConfettiWidget(
+          confettiController: _confetti,
+          blastDirectionality: BlastDirectionality.explosive,
+          shouldLoop: false,
+          numberOfParticles: 32,
+          gravity: 0.3,
+          maxBlastForce: 22,
+          minBlastForce: 8,
+          colors: const [
+            AppTheme.accent,
+            Color(0xFFFF6B6B),
+            Color(0xFFFFD166),
+            Colors.purpleAccent,
+            Colors.white,
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Read-only recap shown when revisiting an already-completed quiz — every
+/// question with its correct answer, marked ✓ if originally answered
+/// correctly or with a hint icon if resolved by using the hint instead.
+/// Nothing here is editable; the quiz's score/completion never changes.
+class _QuizReview extends StatelessWidget {
+  const _QuizReview({required this.questions, required this.isCorrect});
+
+  final List<QuizQuestion> questions;
+  final bool Function(int questionIndex) isCorrect;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
-      children: const [
-        Icon(Icons.task_alt_rounded, color: AppTheme.accent, size: 64),
-        SizedBox(height: 12),
-        Text('Quiz complete!',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-        SizedBox(height: 6),
-        Text('Scroll up for the recap',
-            style: TextStyle(color: Colors.white70)),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.fact_check_rounded,
+              color: Colors.white.withValues(alpha: 0.6),
+              size: 20,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Quiz recap',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: Colors.white.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        for (var i = 0; i < questions.length; i++) ...[
+          _QuizReviewCard(
+            index: i,
+            question: questions[i],
+            correct: isCorrect(i),
+          ),
+          const SizedBox(height: 10),
+        ],
+        const SizedBox(height: StepFrame.scrollBottomClearance),
       ],
+    );
+  }
+}
+
+class _QuizReviewCard extends StatelessWidget {
+  const _QuizReviewCard({
+    required this.index,
+    required this.question,
+    required this.correct,
+  });
+
+  final int index;
+  final QuizQuestion question;
+  final bool correct;
+
+  String get _answerText {
+    if (question.inputType == 'multiple_choice') {
+      final i = question.answer.toInt();
+      if (i >= 0 && i < question.choices.length) return question.choices[i];
+      return question.answer.toString();
+    }
+    final value = question.answer;
+    return value == value.roundToDouble()
+        ? value.toInt().toString()
+        : value.toString();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = correct ? AppTheme.accent : Colors.amber;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: tint.withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            correct ? Icons.check_circle_rounded : Icons.lightbulb_rounded,
+            color: tint,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Q${index + 1}. ${question.question}',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Answer: $_answerText',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.white.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -293,11 +509,7 @@ class _NumberPadInput extends StatelessWidget {
 }
 
 class _Key extends StatelessWidget {
-  const _Key({
-    required this.label,
-    required this.onTap,
-    this.compact = false,
-  });
+  const _Key({required this.label, required this.onTap, this.compact = false});
   final String label;
   final VoidCallback onTap;
   final bool compact;

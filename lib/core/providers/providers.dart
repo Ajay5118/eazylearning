@@ -47,6 +47,7 @@ final contentServiceProvider = Provider<ContentService>((ref) {
   return ApiContentService(
     ref.watch(eazyConceptsApiProvider),
     ref.watch(authServiceProvider),
+    ref.watch(progressServiceProvider),
   );
 });
 
@@ -54,6 +55,7 @@ final remoteProgressSyncProvider = Provider<RemoteProgressSync>((ref) {
   return RemoteProgressSync(
     ref.watch(eazyConceptsApiProvider),
     ref.watch(authServiceProvider),
+    ref.watch(progressServiceProvider),
   );
 });
 
