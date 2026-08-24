@@ -2,6 +2,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 
 import '../models/lesson.dart';
 import '../models/lesson_progress.dart';
+import '../models/streak.dart';
 import '../utils/grade_band.dart';
 
 /// Local-first persistence for lesson progress, mastery, streaks and settings.
@@ -95,6 +96,12 @@ class ProgressService {
   int get streak => _settings.get('streak', defaultValue: 0) as int;
   int get bestStreak => _settings.get('bestStreak', defaultValue: 0) as int;
 
+  /// True if the student already opened / progressed a lesson today.
+  bool get wasActiveToday {
+    final today = _dayKey(DateTime.now());
+    return (_settings.get('lastActiveDay') as String?) == today;
+  }
+
   String? get lastActiveLessonId => _settings.get('lastLessonId') as String?;
 
   List<String> get recentLessonIds =>
@@ -117,6 +124,49 @@ class ProgressService {
 
   String _dayKey(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Total streak bonus points earned (milestones + daily points), as
+  /// tracked by the backend.
+  int get streakBonusPoints =>
+      _settings.get('streakBonusPoints', defaultValue: 0) as int;
+
+  /// Cached `GET /api/streak/me/` snapshot, so the streak detail screen has
+  /// something to show instantly (and offline) before/without a fresh fetch.
+  Map<String, dynamic>? get cachedStreakSummary =>
+      (_settings.get('streakSummary') as Map?)?.cast<String, dynamic>();
+
+  /// Applied after `POST /api/progress/` returns a `streak` update — reflects
+  /// exactly what changed by finishing that one step. Unlike lesson-
+  /// completion progress, the backend owns calendar-day streak/reset logic,
+  /// so [current] genuinely can drop (a missed day resets it) — this
+  /// replaces local state outright rather than only ratcheting upward.
+  Future<void> mergeStreakUpdate(StreakUpdate update) async {
+    await _settings.put('streak', update.currentStreak);
+    if (update.longestStreak > bestStreak) {
+      await _settings.put('bestStreak', update.longestStreak);
+    }
+    if (update.bonusPointsAwarded > 0) {
+      await _settings.put(
+        'streakBonusPoints',
+        streakBonusPoints + update.bonusPointsAwarded,
+      );
+    }
+  }
+
+  /// Applied after `GET /api/streak/me/` — the authoritative full snapshot,
+  /// so values are overwritten outright rather than accumulated. Returns the
+  /// gain/loss diff against whatever streak count was stored before this
+  /// fetch, so the caller can animate it.
+  Future<StreakChange> mergeStreakSummary(StreakSummary summary) async {
+    final previous = streak;
+    await _settings.put('streak', summary.currentStreak);
+    if (summary.longestStreak > bestStreak) {
+      await _settings.put('bestStreak', summary.longestStreak);
+    }
+    await _settings.put('streakBonusPoints', summary.streakBonusPoints);
+    await _settings.put('streakSummary', summary.toJson());
+    return StreakChange(previous: previous, current: summary.currentStreak);
+  }
 
   Future<void> _touchRecent(String lessonId) async {
     await _settings.put('lastLessonId', lessonId);

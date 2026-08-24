@@ -34,6 +34,7 @@ class MatchPairsWidget extends StatefulWidget {
     this.successMessage,
     this.onInteracted,
     this.onUnitTick,
+    this.onAnswerResult,
   });
 
   final List<MatchPairSpec> pairs;
@@ -41,11 +42,13 @@ class MatchPairsWidget extends StatefulWidget {
   final String? successMessage;
   final VoidCallback? onInteracted;
   final VoidCallback? onUnitTick;
+  final ValueChanged<bool>? onAnswerResult;
 
   factory MatchPairsWidget.fromParams(
     Map<String, dynamic> params, {
     VoidCallback? onInteracted,
     VoidCallback? onUnitTick,
+    ValueChanged<bool>? onAnswerResult,
   }) {
     final rawPairs = (params['pairs'] as List?) ?? const [];
     return MatchPairsWidget(
@@ -57,6 +60,7 @@ class MatchPairsWidget extends StatefulWidget {
       successMessage: params['success_message'] as String?,
       onInteracted: onInteracted,
       onUnitTick: onUnitTick,
+      onAnswerResult: onAnswerResult,
     );
   }
 
@@ -69,7 +73,6 @@ class _MatchPairsWidgetState extends State<MatchPairsWidget> {
   late final List<String> _rightOptions;
   int? _selectedLeft;
   String? _wrongFlash;
-  bool _showHint = false;
 
   bool get _solved => _matched.isNotEmpty && _matched.every((m) => m);
 
@@ -96,8 +99,10 @@ class _MatchPairsWidgetState extends State<MatchPairsWidget> {
         _matched[i] = true;
         _selectedLeft = null;
       });
+      widget.onAnswerResult?.call(true);
       if (_solved) widget.onInteracted?.call();
     } else {
+      widget.onAnswerResult?.call(false);
       setState(() => _wrongFlash = value);
       Future.delayed(const Duration(milliseconds: 400), () {
         if (mounted) setState(() => _wrongFlash = null);
@@ -147,29 +152,6 @@ class _MatchPairsWidgetState extends State<MatchPairsWidget> {
         if (_solved) ...[
           const SizedBox(height: 16),
           _SuccessBanner(message: widget.successMessage ?? 'Well done!'),
-        ] else if (widget.hint != null) ...[
-          const SizedBox(height: 12),
-          Center(
-            child: TextButton.icon(
-              onPressed: () => setState(() => _showHint = !_showHint),
-              icon: Icon(
-                _showHint ? Icons.lightbulb : Icons.lightbulb_outline,
-                size: 18,
-                color: AppTheme.accent,
-              ),
-              label: Text(_showHint ? 'Hide hint' : 'Hint',
-                  style: const TextStyle(color: AppTheme.accent)),
-            ),
-          ),
-          if (_showHint)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                widget.hint!,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
-              ),
-            ),
         ],
       ],
     );
@@ -209,25 +191,35 @@ class _LeftRow extends StatelessWidget {
               width: 1.5,
             ),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: Text(
-                  text,
-                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
-                ),
+              Text(
+                text,
+                style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
               ),
               if (done) ...[
-                const SizedBox(width: 8),
-                Icon(Icons.check_circle_rounded, color: AppTheme.accent, size: 18),
-                const SizedBox(width: 4),
-                Text(
-                  matchedLabel!,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.accent,
-                  ),
+                const SizedBox(height: 5),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.check_circle_rounded,
+                        color: AppTheme.accent, size: 16),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        matchedLabel!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.accent,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ],

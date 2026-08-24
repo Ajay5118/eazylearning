@@ -25,6 +25,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   bool _otpSent = false;
   bool _loading = false;
   bool _googleLoading = false;
+  bool _obscurePassword = true;
   String? _error;
 
   bool get _remote => AppConfig.useRemoteApi;
@@ -191,7 +192,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             const SizedBox(height: 16),
             TextField(
               controller: _secretCtrl,
-              obscureText: _remote,
+              obscureText: _remote && _obscurePassword,
               keyboardType:
                   _remote ? TextInputType.visiblePassword : TextInputType.number,
               maxLength: _remote ? null : 3,
@@ -203,6 +204,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 hintText: _remote ? '••••••••' : '999',
                 prefixIcon: const Icon(Icons.lock_outline_rounded),
                 counterText: '',
+                suffixIcon: _remote
+                    ? IconButton(
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
+                        ),
+                        onPressed: () =>
+                            setState(() => _obscurePassword = !_obscurePassword),
+                      )
+                    : null,
               ),
             ),
             if (_error != null) ...[

@@ -133,7 +133,36 @@ class InteractionParamsBuilder {
       'variable_labels': labels,
       'variable_units': units,
       'defaults': defaults,
+      'axisVariable': _detectAxisVariable(curves, varNames),
     });
+  }
+
+  static final _identifierPattern = RegExp(r'[A-Za-z_][A-Za-z0-9_]*');
+  static const _formulaKeywords = {
+    'pi', 'e', 'sin', 'cos', 'tan', 'sqrt', 'abs', 'log', 'exp', 'deg', 'rad',
+  };
+
+  /// The horizontal-axis variable is whatever identifier the curve
+  /// expressions use that *isn't* a slider variable or a known
+  /// constant/function — e.g. `v * t` with slider variable `v` implies the
+  /// axis variable is `t`, not the hardcoded `x` this widget used to assume.
+  static String _detectAxisVariable(
+    List<Map<String, dynamic>> curves,
+    List<String> sliderVars,
+  ) {
+    final sliderSet = sliderVars.map((v) => v.toLowerCase()).toSet();
+    final found = <String>{};
+    for (final c in curves) {
+      final fn = c['function'];
+      if (fn is! String) continue;
+      for (final m in _identifierPattern.allMatches(fn)) {
+        final id = m.group(0)!;
+        if (sliderSet.contains(id.toLowerCase())) continue;
+        if (_formulaKeywords.contains(id.toLowerCase())) continue;
+        found.add(id);
+      }
+    }
+    return found.length == 1 ? found.first : 'x';
   }
 
   /// Handles the `display: {"type": "slider"}` + `formula` + `variables`-as-

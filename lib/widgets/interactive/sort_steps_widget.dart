@@ -31,6 +31,7 @@ class SortStepsWidget extends StatefulWidget {
     this.successMessage,
     this.onInteracted,
     this.onUnitTick,
+    this.onAnswerResult,
   });
 
   final List<SortStepItem> steps;
@@ -39,11 +40,13 @@ class SortStepsWidget extends StatefulWidget {
   final String? successMessage;
   final VoidCallback? onInteracted;
   final VoidCallback? onUnitTick;
+  final ValueChanged<bool>? onAnswerResult;
 
   factory SortStepsWidget.fromParams(
     Map<String, dynamic> params, {
     VoidCallback? onInteracted,
     VoidCallback? onUnitTick,
+    ValueChanged<bool>? onAnswerResult,
   }) {
     final rawSteps =
         (params['items'] as List?) ?? (params['steps'] as List?) ?? const [];
@@ -60,6 +63,7 @@ class SortStepsWidget extends StatefulWidget {
       successMessage: params['success_message'] as String?,
       onInteracted: onInteracted,
       onUnitTick: onUnitTick,
+      onAnswerResult: onAnswerResult,
     );
   }
 
@@ -72,7 +76,6 @@ class _SortStepsWidgetState extends State<SortStepsWidget> {
   bool _solved = false;
   bool _checkedOnce = false;
   bool _lastCheckCorrect = true;
-  bool _showHint = false;
 
   @override
   void initState() {
@@ -109,6 +112,7 @@ class _SortStepsWidgetState extends State<SortStepsWidget> {
       _lastCheckCorrect = correct;
       if (correct) _solved = true;
     });
+    widget.onAnswerResult?.call(correct);
     if (correct) widget.onInteracted?.call();
   }
 
@@ -146,28 +150,6 @@ class _SortStepsWidgetState extends State<SortStepsWidget> {
           const SizedBox(height: 10),
           const Text('Not quite the right order — try again',
               style: TextStyle(color: AppTheme.warn)),
-        ],
-        if (widget.hint != null) ...[
-          const SizedBox(height: 12),
-          TextButton.icon(
-            onPressed: () => setState(() => _showHint = !_showHint),
-            icon: Icon(
-              _showHint ? Icons.lightbulb : Icons.lightbulb_outline,
-              size: 18,
-              color: AppTheme.accent,
-            ),
-            label: Text(_showHint ? 'Hide hint' : 'Hint',
-                style: const TextStyle(color: AppTheme.accent)),
-          ),
-          if (_showHint)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                widget.hint!,
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
-              ),
-            ),
         ],
       ],
     );

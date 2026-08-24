@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/models/lesson_step.dart';
@@ -7,8 +6,8 @@ import '../../core/utils/browse_navigation.dart';
 import '../../widgets/common/html_content.dart';
 import 'step_frame.dart';
 
-/// Renders the closing "summary" step: the key takeaway and a CTA to the next
-/// lesson (or back home).
+/// Closing "summary" step: key takeaway. Stars / points are shown on the
+/// lesson-complete overlay; the CTA always returns to the lessons path.
 class SummaryStepView extends StatelessWidget {
   const SummaryStepView({
     super.key,
@@ -17,6 +16,7 @@ class SummaryStepView extends StatelessWidget {
     this.onNext,
     this.stars,
     this.score,
+    this.showExitButton = true,
   });
 
   final SummaryStep step;
@@ -25,8 +25,17 @@ class SummaryStepView extends StatelessWidget {
   final int? stars;
   final double? score;
 
+  /// False right when a lesson is *freshly* finished — the results overlay
+  /// is about to appear with its own exit button, so this one is left off
+  /// to avoid two stacked "back to lessons" buttons.
+  final bool showExitButton;
+
   @override
   Widget build(BuildContext context) {
+    final backLabel = browseContext.chapterId != null
+        ? 'Back to lessons'
+        : 'Back to home';
+
     return StepFrame(
       badge: 'You got it',
       child: Column(
@@ -84,32 +93,17 @@ class SummaryStepView extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 28),
-          if (step.nextLessonId != null)
+          if (showExitButton) ...[
+            const SizedBox(height: 28),
             SizedBox(
               width: 260,
               child: FilledButton(
-                onPressed: () {
-                  context.pushReplacement(
-                    lessonPath(step.nextLessonId!, browseContext),
-                  );
-                },
+                onPressed: () => exitLesson(context, browseContext),
                 style: FilledButton.styleFrom(backgroundColor: AppTheme.accent),
-                child: const Text('Next lesson  →'),
+                child: Text(backLabel),
               ),
             ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: 260,
-            child: OutlinedButton(
-              onPressed: () => exitLesson(context, browseContext),
-              child: Text(
-                browseContext.chapterId != null
-                    ? 'Back to lessons'
-                    : 'Back to home',
-              ),
-            ),
-          ),
+          ],
         ],
       ),
     );

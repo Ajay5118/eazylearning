@@ -2,6 +2,7 @@ import '../models/chapter.dart';
 import '../models/lesson.dart';
 import '../models/lesson_progress.dart';
 import '../models/lesson_step.dart';
+import '../models/streak.dart';
 import '../models/subject.dart';
 import '../utils/json_coerce.dart';
 import '../network/api_client.dart';
@@ -72,16 +73,23 @@ class EazyConceptsApi {
   Future<Map<String, dynamic>> getStepContent(int stepId) =>
       _client.getJson('/api/steps/$stepId/');
 
-  Future<void> recordStepProgress({
+  /// Returns the raw response — includes a `streak` object (see
+  /// [StreakUpdate]) whenever `completed: true`.
+  Future<Map<String, dynamic>> recordStepProgress({
     required int stepId,
     required bool completed,
     required int timeSpentSeconds,
-  }) async {
-    await _client.postJson('/api/progress/', {
+  }) {
+    return _client.postJson('/api/progress/', {
       'step_id': stepId,
       'completed': completed,
       'time_spent_seconds': timeSpentSeconds,
     });
+  }
+
+  Future<StreakSummary> getMyStreak() async {
+    final json = await _client.getJson('/api/streak/me/');
+    return StreakSummary.fromJson(json);
   }
 
   Future<Map<String, dynamic>> submitQuizAnswer({

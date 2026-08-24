@@ -19,14 +19,14 @@ class LessonPathState {
   final int stars;
 }
 
+// Lesson locking removed — every lesson on the path is reachable regardless
+// of whether earlier ones are complete.
 bool isLessonUnlocked(
   int index,
   List<Lesson> lessons,
   LessonProgressLookup lookup,
-) {
-  if (index <= 0) return true;
-  return lookup(lessons[index - 1].id).completed;
-}
+) =>
+    true;
 
 int activeLessonIndex(List<Lesson> lessons, LessonProgressLookup lookup) {
   for (var i = 0; i < lessons.length; i++) {

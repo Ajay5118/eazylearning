@@ -73,14 +73,15 @@ class StepFrame extends StatelessWidget {
           ),
           if (caption != null)
             Padding(
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: 10),
               child: Text(
                 caption!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 20,
-                  height: 1.35,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.3,
                   fontWeight: FontWeight.w600,
+                  color: Colors.white.withValues(alpha: 0.8),
                 ),
               ),
             ),

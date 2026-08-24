@@ -5,12 +5,12 @@ import 'package:go_router/go_router.dart';
 import '../../app/app_colors.dart';
 import '../../core/models/lesson.dart';
 import '../../core/providers/providers.dart';
-import '../../core/utils/grade_band.dart';
 import '../../core/utils/browse_navigation.dart';
+import '../../core/utils/grade_band.dart';
 import '../../core/utils/lesson_path_logic.dart';
 import '../../widgets/browse/lesson_path_painter.dart';
-import '../../widgets/common/tap_scale.dart';
 import '../../widgets/common/shimmer_loading.dart';
+import '../../widgets/common/tap_scale.dart';
 
 /// Candy Crush-style lesson path: circular nodes on a curved zig-zag trail,
 /// with lock / active / complete states and star display.
@@ -20,11 +20,13 @@ class LessonsScreen extends ConsumerWidget {
   final String chapterId;
 
   static const _nodeSize = 104.0;
-  static const _nodeRadius = _nodeSize / 2;
-  static const _rowHeight = 196.0;
-  static const _topPadding = 12.0;
-  static const _bottomPadding = 36.0;
-  static const _horizontalInset = 48.0;
+  static const _glowBox = 124.0;
+  static const _circleRadius = _nodeSize / 2;
+  static const _nodeCenterY = _glowBox / 2;
+  static const _rowHeight = 208.0;
+  static const _topPadding = 20.0;
+  static const _bottomPadding = 48.0;
+  static const _horizontalInset = 40.0;
 
   void _popToChapters(BuildContext context) {
     final params = GoRouterState.of(context).uri.queryParameters;
@@ -57,8 +59,10 @@ class LessonsScreen extends ConsumerWidget {
       body: Container(
         decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
         child: chapterAsync.when(
-          loading: () => const Center(child: ShimmerCardList(count: 4, cardHeight: 100)),
-          error: (e, _) => const AppErrorState(message: 'Could not load lessons'),
+          loading: () =>
+              const Center(child: ShimmerCardList(count: 4, cardHeight: 100)),
+          error: (e, _) =>
+              const AppErrorState(message: 'Could not load lessons'),
           data: (chapter) {
             if (chapter == null) {
               return const Center(child: Text('Chapter not found'));
@@ -73,104 +77,176 @@ class LessonsScreen extends ConsumerWidget {
               return const _EmptyBand();
             }
 
-            return LayoutBuilder(
-              builder: (context, constraints) {
-                final width = constraints.maxWidth;
-                final leftX = _horizontalInset + _nodeRadius;
-                final rightX = width - _horizontalInset - _nodeRadius;
-                final pathHeight = _topPadding +
-                    lessons.length * _rowHeight +
-                    _bottomPadding;
-                final minHeight = constraints.maxHeight;
-                final effectiveHeight =
-                    pathHeight < minHeight ? minHeight : pathHeight;
+            final activeIndex = activeLessonIndex(
+              lessons,
+              progress.getLessonProgress,
+            );
 
-                final segmentActive = [
-                  for (var i = 0; i < lessons.length - 1; i++)
-                    isPathSegmentActiveWithProgress(i, lessons, progress),
-                ];
-
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: SizedBox(
-                    height: effectiveHeight,
-                    width: width,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Positioned.fill(
-                          child: CustomPaint(
-                            painter: LessonPathPainter(
-                              nodeCount: lessons.length,
-                              leftX: leftX,
-                              rightX: rightX,
-                              topPadding: _topPadding,
-                              rowHeight: _rowHeight,
-                              nodeRadius: _nodeRadius,
-                              segmentActive: segmentActive,
-                            ),
-                          ),
-                        ),
-                        for (var i = 0; i < lessons.length; i++)
-                          _positionedNode(
-                            index: i,
-                            lesson: lessons[i],
-                            state: lessonPathState(i, lessons, progress),
-                            leftX: leftX,
-                            rightX: rightX,
-                            onTap: () {
-                              final s = lessonPathState(i, lessons, progress);
-                              if (!s.unlocked) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Complete the previous lesson to unlock this one.',
-                                    ),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                                return;
-                              }
-                              final browse = LessonBrowseContext.fromQuery(
-                                GoRouterState.of(context).uri.queryParameters,
-                              ).merge(LessonBrowseContext(chapterId: chapterId));
-                              context.push(
-                                lessonPath(lessons[i].id, browse),
-                              );
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                );
-              },
+            return _LessonPathView(
+              lessons: lessons,
+              activeIndex: activeIndex,
+              chapterId: chapterId,
+              progressLookup: (i) => lessonPathState(i, lessons, progress),
+              segmentActive: [
+                for (var i = 0; i < lessons.length - 1; i++)
+                  isPathSegmentActiveWithProgress(i, lessons, progress),
+              ],
             );
           },
         ),
       ),
     );
   }
+}
+
+class _LessonPathView extends StatefulWidget {
+  const _LessonPathView({
+    required this.lessons,
+    required this.activeIndex,
+    required this.chapterId,
+    required this.progressLookup,
+    required this.segmentActive,
+  });
+
+  final List<Lesson> lessons;
+  final int activeIndex;
+  final String chapterId;
+  final LessonPathState Function(int index) progressLookup;
+  final List<bool> segmentActive;
+
+  @override
+  State<_LessonPathView> createState() => _LessonPathViewState();
+}
+
+class _LessonPathViewState extends State<_LessonPathView> {
+  final _scroll = ScrollController();
+  bool _didScrollToActive = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToActive());
+  }
+
+  @override
+  void didUpdateWidget(covariant _LessonPathView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.activeIndex != widget.activeIndex) {
+      _didScrollToActive = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToActive());
+    }
+  }
+
+  void _scrollToActive() {
+    if (!mounted || _didScrollToActive || !_scroll.hasClients) return;
+    final target = LessonsScreen._topPadding +
+        widget.activeIndex * LessonsScreen._rowHeight -
+        80;
+    final max = _scroll.position.maxScrollExtent;
+    _scroll.animateTo(
+      target.clamp(0.0, max),
+      duration: const Duration(milliseconds: 480),
+      curve: Curves.easeOutCubic,
+    );
+    _didScrollToActive = true;
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final leftX = LessonsScreen._horizontalInset + LessonsScreen._circleRadius;
+        final rightX =
+            width - LessonsScreen._horizontalInset - LessonsScreen._circleRadius;
+        final pathHeight = LessonsScreen._topPadding +
+            widget.lessons.length * LessonsScreen._rowHeight +
+            LessonsScreen._bottomPadding;
+        final effectiveHeight =
+            pathHeight < constraints.maxHeight ? constraints.maxHeight : pathHeight;
+
+        return SingleChildScrollView(
+          controller: _scroll,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: SizedBox(
+            height: effectiveHeight,
+            width: width,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: LessonPathPainter(
+                      nodeCount: widget.lessons.length,
+                      leftX: leftX,
+                      rightX: rightX,
+                      topPadding: LessonsScreen._topPadding,
+                      rowHeight: LessonsScreen._rowHeight,
+                      nodeCenterY: LessonsScreen._nodeCenterY,
+                      circleRadius: LessonsScreen._circleRadius,
+                      segmentActive: widget.segmentActive,
+                    ),
+                  ),
+                ),
+                for (var i = 0; i < widget.lessons.length; i++)
+                  _positionedNode(
+                    context: context,
+                    index: i,
+                    lesson: widget.lessons[i],
+                    state: widget.progressLookup(i),
+                    leftX: leftX,
+                    rightX: rightX,
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   Widget _positionedNode({
+    required BuildContext context,
     required int index,
     required Lesson lesson,
     required LessonPathState state,
     required double leftX,
     required double rightX,
-    required VoidCallback onTap,
   }) {
     final centerX = index.isEven ? leftX : rightX;
-    final top = _topPadding + index * _rowHeight;
+    final top = LessonsScreen._topPadding + index * LessonsScreen._rowHeight;
 
     return Positioned(
-      left: centerX - 84,
+      left: centerX - 88,
       top: top,
-      width: 168,
+      width: 176,
       child: _LessonNode(
         index: index,
         lesson: lesson,
         state: state,
-        onTap: onTap,
+        onTap: () {
+          if (!state.unlocked) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Complete the previous lesson to unlock this one.',
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+            return;
+          }
+          final browse = LessonBrowseContext.fromQuery(
+            GoRouterState.of(context).uri.queryParameters,
+          ).merge(LessonBrowseContext(chapterId: widget.chapterId));
+          context.push(lessonPath(lesson.id, browse));
+        },
       ),
     );
   }
@@ -244,8 +320,8 @@ class _LessonNodeState extends State<_LessonNode>
           child: TapScale(
             onTap: widget.onTap,
             child: SizedBox(
-              width: 124,
-              height: 124,
+              width: LessonsScreen._glowBox,
+              height: LessonsScreen._glowBox,
               child: AnimatedBuilder(
                 animation: _glow,
                 builder: (context, child) {
@@ -259,7 +335,6 @@ class _LessonNodeState extends State<_LessonNode>
                     alignment: Alignment.center,
                     children: [
                       if (state.active) ...[
-                        // Soft outer bloom that pulses outward.
                         Container(
                           width: 118 + 6 * t,
                           height: 118 + 6 * t,
@@ -281,7 +356,6 @@ class _LessonNodeState extends State<_LessonNode>
                             ],
                           ),
                         ),
-                        // Crisp 3px glowing outer ring.
                         Container(
                           width: 116,
                           height: 116,
@@ -301,26 +375,28 @@ class _LessonNodeState extends State<_LessonNode>
                 },
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 280),
-                  width: 104,
-                  height: 104,
+                  width: LessonsScreen._nodeSize,
+                  height: LessonsScreen._nodeSize,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: gradient,
                     border: Border.all(
                       color: state.active
-                          ? Colors.white.withValues(alpha: 0.7)
-                          : Colors.white.withValues(alpha: 0.18),
-                      width: state.active ? 3 : 2.5,
+                          ? Colors.white.withValues(alpha: 0.75)
+                          : state.completed
+                              ? AppColors.cardGoldStart.withValues(alpha: 0.55)
+                              : Colors.white.withValues(alpha: 0.16),
+                      width: state.active || state.completed ? 3 : 2,
                     ),
                     boxShadow: [
                       BoxShadow(
                         color: glow.withValues(
                           alpha: state.active
                               ? 0.55
-                              : (state.unlocked ? 0.45 : 0.15),
+                              : (state.unlocked ? 0.4 : 0.12),
                         ),
-                        blurRadius: state.active ? 28 : 18,
-                        offset: const Offset(0, 10),
+                        blurRadius: state.active ? 26 : 16,
+                        offset: const Offset(0, 8),
                       ),
                     ],
                   ),
@@ -351,7 +427,7 @@ class _LessonNodeState extends State<_LessonNode>
                             color: (state.unlocked
                                     ? AppColors.lightTextPrimary
                                     : AppColors.darkTextSecondary)
-                                .withValues(alpha: 0.75),
+                                .withValues(alpha: 0.8),
                             fontSize: 11,
                             fontWeight: FontWeight.w900,
                           ),
@@ -364,11 +440,11 @@ class _LessonNodeState extends State<_LessonNode>
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         _Stars(stars: state.completed ? state.stars : 0),
         const SizedBox(height: 6),
         SizedBox(
-          width: 168,
+          width: 176,
           child: Text(
             lesson.title,
             textAlign: TextAlign.center,
@@ -376,7 +452,7 @@ class _LessonNodeState extends State<_LessonNode>
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 14,
-              height: 1.15,
+              height: 1.2,
               fontWeight: FontWeight.w800,
               color: state.active
                   ? AppColors.cardGoldStart
@@ -388,14 +464,36 @@ class _LessonNodeState extends State<_LessonNode>
         ),
         const SizedBox(height: 3),
         Text(
-          'Grade ${lesson.grade} · ${lesson.estimatedMinutes} min',
+          '${lesson.estimatedMinutes} min',
           textAlign: TextAlign.center,
           style: TextStyle(
-            color: AppColors.darkTextSecondary.withValues(alpha: 0.85),
+            color: AppColors.darkTextSecondary.withValues(alpha: 0.9),
             fontSize: 11,
             fontWeight: FontWeight.w600,
           ),
         ),
+        if (state.active) ...[
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.cardGoldStart.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(
+                color: AppColors.cardGoldStart.withValues(alpha: 0.4),
+              ),
+            ),
+            child: const Text(
+              'UP NEXT',
+              style: TextStyle(
+                fontSize: 10,
+                letterSpacing: 0.8,
+                fontWeight: FontWeight.w800,
+                color: AppColors.cardGoldStart,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -443,7 +541,7 @@ class _Stars extends StatelessWidget {
         for (var i = 0; i < 3; i++)
           Icon(
             i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
-            size: 18,
+            size: 16,
             color: i < stars ? AppColors.starGold : AppColors.starEmpty,
           ),
       ],

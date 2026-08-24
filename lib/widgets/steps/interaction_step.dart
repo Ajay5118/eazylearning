@@ -34,29 +34,72 @@ class InteractionStepView extends ConsumerWidget {
   final VoidCallback onInteracted;
   final bool satisfied;
 
+  /// Widgets whose backend `sound`/`haptic` mean "played once when solved"
+  /// (they already carry their own `success_message`), as opposed to
+  /// continuous-drag widgets (sliders, graphs) where the same fields mean
+  /// "played on every tick while dragging". FillBlankWidget, MatchPairsWidget
+  /// and SortStepsWidget are excluded — they already play their own
+  /// correct/wrong sound per attempt via [onAnswerResult], so adding this
+  /// too would double up the audio.
+  static const _discreteSolveWidgets = {
+    'BalanceEquationWidget',
+    'TapToIdentifyWidget',
+  };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDiscrete = _discreteSolveWidgets.contains(step.widgetName);
+
     void tick() {
-      ref.read(hapticServiceProvider).fire(step.haptic ?? 'tick_per_unit');
-      ref.read(audioServiceProvider).play(step.sound ?? 'tick_per_unit');
+      ref.read(hapticServiceProvider).fire(
+            isDiscrete ? 'buzz_on_drag' : (step.haptic ?? 'tick_per_unit'),
+          );
+      ref.read(audioServiceProvider).play(
+            isDiscrete ? 'tick_per_unit' : (step.sound ?? 'tick_per_unit'),
+          );
     }
 
-    return StepFrame(
-      badge: 'Try it',
-      caption: step.caption,
-      footer: satisfied
-          ? Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.check_circle, color: AppTheme.accent, size: 18),
-                const SizedBox(width: 6),
-                Text('Nice — keep scrolling',
-                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
-              ],
-            )
-          : Text('Interact to continue',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.5))),
-      child: _build(step.widgetName, step.params, onInteracted, tick),
+    void onSolved() {
+      if (isDiscrete) {
+        ref.read(hapticServiceProvider).fire(step.haptic ?? 'success');
+        ref.read(audioServiceProvider).play(step.sound ?? 'success_chime');
+      }
+      onInteracted();
+    }
+
+    void onAnswerResult(bool correct) {
+      ref.read(hapticServiceProvider).fire(
+            correct ? 'double_burst' : 'single_hard',
+          );
+      ref.read(audioServiceProvider).play(
+            correct ? 'correct_answer' : 'wrong_answer',
+          );
+    }
+
+    final hint = step.params['hint'] as String?;
+
+    return Stack(
+      children: [
+        StepFrame(
+          badge: 'Try it',
+          caption: step.caption,
+          footer: satisfied
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.check_circle, color: AppTheme.accent, size: 18),
+                    const SizedBox(width: 6),
+                    Text('Nice — keep scrolling',
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
+                  ],
+                )
+              : Text('Interact to continue',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.5))),
+          child: _build(step.widgetName, step.params, onInteracted, onSolved, tick, onAnswerResult),
+        ),
+        if (hint != null && hint.isNotEmpty)
+          Positioned(top: 8, right: 8, child: _HintFab(hint: hint)),
+      ],
     );
   }
 
@@ -64,7 +107,9 @@ class InteractionStepView extends ConsumerWidget {
     String name,
     Map<String, dynamic> params,
     VoidCallback onInteracted,
+    VoidCallback onSolved,
     VoidCallback onTick,
+    ValueChanged<bool> onAnswerResult,
   ) {
     switch (name) {
       case 'CylinderExplorer3D':
@@ -87,19 +132,25 @@ class InteractionStepView extends ConsumerWidget {
             onInteracted: onInteracted, onUnitTick: onTick);
       case 'BalanceEquationWidget':
         return BalanceEquationWidget.fromParams(params,
-            onInteracted: onInteracted, onUnitTick: onTick);
+            onInteracted: onSolved, onUnitTick: onTick);
       case 'FillBlankWidget':
         return FillBlankWidget.fromParams(params,
-            onInteracted: onInteracted, onUnitTick: onTick);
+            onInteracted: onInteracted,
+            onUnitTick: onTick,
+            onAnswerResult: onAnswerResult);
       case 'MatchPairsWidget':
         return MatchPairsWidget.fromParams(params,
-            onInteracted: onInteracted, onUnitTick: onTick);
+            onInteracted: onInteracted,
+            onUnitTick: onTick,
+            onAnswerResult: onAnswerResult);
       case 'SortStepsWidget':
         return SortStepsWidget.fromParams(params,
-            onInteracted: onInteracted, onUnitTick: onTick);
+            onInteracted: onInteracted,
+            onUnitTick: onTick,
+            onAnswerResult: onAnswerResult);
       case 'TapToIdentifyWidget':
         return TapToIdentifyWidget.fromParams(params,
-            onInteracted: onInteracted, onUnitTick: onTick);
+            onInteracted: onSolved, onUnitTick: onTick);
       case 'ProjectileSimulator':
         return ProjectileSimulator.fromParams(params,
             onInteracted: onInteracted, onUnitTick: onTick);
@@ -112,6 +163,62 @@ class InteractionStepView extends ConsumerWidget {
       default:
         return _PlaceholderInteraction(name: name, onInteracted: onInteracted);
     }
+  }
+}
+
+/// A single hint affordance fixed to the top-right corner of every
+/// interaction step — replaces each widget rendering its own inline hint
+/// toggle at a different spot (and eating vertical space).
+class _HintFab extends StatefulWidget {
+  const _HintFab({required this.hint});
+
+  final String hint;
+
+  @override
+  State<_HintFab> createState() => _HintFabState();
+}
+
+class _HintFabState extends State<_HintFab> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Material(
+          color: Colors.black.withValues(alpha: 0.35),
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: () => setState(() => _open = !_open),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(
+                _open ? Icons.lightbulb : Icons.lightbulb_outline,
+                color: AppTheme.accent,
+                size: 20,
+              ),
+            ),
+          ),
+        ),
+        if (_open)
+          Container(
+            margin: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.all(12),
+            constraints: const BoxConstraints(maxWidth: 220),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.85),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text(
+              widget.hint,
+              textAlign: TextAlign.right,
+              style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.85)),
+            ),
+          ),
+      ],
+    );
   }
 }
 

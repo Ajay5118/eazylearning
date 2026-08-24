@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/models/lesson.dart';
 import '../../core/models/lesson_progress.dart';
 import '../../core/models/lesson_step.dart';
+import '../../core/models/streak.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/services/haptic_service.dart';
 import '../../core/services/progress_service.dart';
@@ -59,6 +60,12 @@ class UnlockController extends ChangeNotifier {
         _resyncAllSteps().then((_) => _progress.markLessonResynced(lesson.id)),
       );
     }
+
+    // Opening any lesson is also a free chance to drain steps queued from an
+    // earlier transient failure (possibly in a *different* lesson) — not
+    // gated on this lesson's own completion, and cheap when the queue is
+    // already empty.
+    unawaited(_remoteSync?.flushPendingSteps());
   }
 
   Lesson lesson;
@@ -138,6 +145,17 @@ class UnlockController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Re-pushes this step's progress with the real time spent on it. Scroll-
+  /// unlock steps (theory/video/equation/summary) are otherwise only synced
+  /// from [onStepRevealed] — at the instant the student *enters* the step —
+  /// so `time_spent_seconds` would always read ~0 without this. The backend
+  /// treats `POST /api/progress/` as idempotent ("safe to retry"), so this
+  /// re-send just updates the existing record rather than double-counting.
+  Future<void> onStepLeft(int index) async {
+    if (index < 0 || index >= steps.length) return;
+    await _syncStep(steps[index], completed: _satisfied.contains(index));
+  }
+
   Future<void> onInteracted(int index) async {
     final step = steps[index];
     if (step.unlockCondition != UnlockCondition.interact) return;
@@ -182,11 +200,11 @@ class UnlockController extends ChangeNotifier {
 
     if (correct) {
       _haptic.fire(step.hapticCorrect ?? 'double_burst');
-      _audio.play(step.soundCorrect ?? 'chime');
+      _audio.play(step.soundCorrect ?? 'correct_answer');
       await _resolveQuestion(index, questionIndex, step);
     } else {
       _haptic.fire(step.hapticWrong ?? 'single_hard');
-      _audio.play(step.soundWrong ?? 'thud');
+      _audio.play(step.soundWrong ?? 'wrong_answer');
     }
     notifyListeners();
     return correct;
@@ -262,12 +280,27 @@ class UnlockController extends ChangeNotifier {
   }
 
   Future<void> _syncStep(LessonStep step, {required bool completed}) async {
-    await _remoteSync?.recordStep(
+    final update = await _remoteSync?.recordStep(
       lesson: lesson,
       stepNumber: step.stepNumber,
       completed: completed,
       timeSpentSeconds: _secondsOnStep(_indexOf(step.stepNumber)),
     );
+    if (update != null) {
+      _lastStreakUpdate = update;
+      notifyListeners();
+    }
+  }
+
+  StreakUpdate? _lastStreakUpdate;
+
+  /// Reads and clears the most recent streak update pushed back from the
+  /// backend — lets the feed screen show a one-off milestone celebration
+  /// without re-showing it on every rebuild.
+  StreakUpdate? consumeStreakUpdate() {
+    final update = _lastStreakUpdate;
+    _lastStreakUpdate = null;
+    return update;
   }
 
   String? _revealHaptic(LessonStep step) {
@@ -283,7 +316,8 @@ class UnlockController extends ChangeNotifier {
     if (step is TheoryStep) return step.sound ?? 'whoosh_soft';
     if (step is VideoStep) return step.sound ?? 'whoosh_soft';
     if (step is EquationStep) return step.sound;
-    if (step is SummaryStep) return step.sound ?? 'reward_jingle';
+    // Lesson-complete jingle plays from the results overlay instead.
+    if (step is SummaryStep) return step.sound ?? 'whoosh_soft';
     return null;
   }
 }

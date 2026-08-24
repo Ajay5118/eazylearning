@@ -71,8 +71,10 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
   final Set<int> _loadingSteps = {};
   final Set<int> _loadedSteps = {};
   final Map<int, String> _stepLoadErrors = {};
-  bool _completionNavigated = false;
+  bool _completionCelebrated = false;
   bool _openedAsCompleted = false;
+  bool _showCompletionResults = false;
+  bool _chapterJustCompleted = false;
 
   @override
   void initState() {
@@ -157,11 +159,31 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
 
   void _onControllerUpdate() {
     _bumpProgress();
-    _maybeNavigateAfterComplete();
+    _maybeCelebrateMilestone();
+    _maybeShowCompletionResults();
   }
 
-  Future<void> _maybeNavigateAfterComplete() async {
-    if (_openedAsCompleted || _completionNavigated || _lesson.steps.isEmpty) {
+  void _maybeCelebrateMilestone() {
+    final update = _controller.consumeStreakUpdate();
+    if (update?.milestoneReached == null || !mounted) return;
+    ref.read(hapticServiceProvider).fire('success');
+    ref.read(audioServiceProvider).play('streak');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: const Color(0xFFFF6B6B),
+        content: Text(
+          '🔥 ${update!.milestoneReached}-day streak! +${update.bonusPointsAwarded} pts',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _maybeShowCompletionResults() async {
+    if (_openedAsCompleted ||
+        _completionCelebrated ||
+        _lesson.steps.isEmpty) {
       return;
     }
 
@@ -169,41 +191,65 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
     if (!_controller.isSatisfied(lastIndex)) return;
     if (!_controller.progress.completed) return;
 
-    _completionNavigated = true;
+    _completionCelebrated = true;
+    // `chapterProvider`/`chaptersForSubjectProvider` are plain FutureProviders
+    // — once resolved they're cached for the rest of the app session and
+    // never refetched on their own. Without invalidating here, a chapter's
+    // `serverCompleted`/`lessonsCompleted` snapshot (which the browse screens
+    // trust over local state) stays stuck at whatever it was when first
+    // opened, so the next chapter/lesson can appear locked forever even
+    // after this lesson (and the whole chapter) is actually done.
+    final chapterId = widget.browseContext.chapterId;
+    if (chapterId != null && chapterId.isNotEmpty) {
+      ref.invalidate(chapterProvider(chapterId));
+    }
+    final subjectId = widget.browseContext.subjectId;
+    if (subjectId != null && subjectId.isNotEmpty) {
+      ref.invalidate(chaptersForSubjectProvider(subjectId));
+    }
+    final chapterDone = await _isChapterFullyComplete();
+    if (!mounted) return;
+
     _completionConfetti.play();
-    await Future.delayed(const Duration(milliseconds: 1800));
-    if (!mounted) return;
-
-    await _ensureStepLoaded(lastIndex);
-    if (!mounted) return;
-
-    String? nextId;
-    if (widget.browseContext.chapterId != null) {
-      final chapter = await ref.read(
-        chapterProvider(widget.browseContext.chapterId!).future,
-      );
-      if (chapter != null) {
-        nextId = resolveNextLessonId(
-          lesson: _lesson,
-          chapterLessons: chapter.lessons,
+    ref.read(hapticServiceProvider).fire('long_rich');
+    ref.read(audioServiceProvider).play(
+          chapterDone ? 'chapter_complete' : 'lesson_complete',
         );
-      }
-    } else {
-      for (final step in _lesson.steps) {
-        if (step is SummaryStep && step.nextLessonId != null) {
-          nextId = step.nextLessonId;
-          break;
-        }
-      }
+
+    // Land on the last step (usually summary) so takeaway is visible under
+    // the results sheet, then present stars / points.
+    if (_currentIndex != lastIndex) {
+      await _ensureStepLoaded(lastIndex);
+      if (!mounted) return;
+      _goToStep(lastIndex);
     }
 
     if (!mounted) return;
+    setState(() {
+      _chapterJustCompleted = chapterDone;
+      _showCompletionResults = true;
+    });
+  }
 
-    if (nextId != null) {
-      context.pushReplacement(lessonPath(nextId, widget.browseContext));
-      return;
-    }
+  /// True when every lesson in the current chapter is marked complete locally
+  /// (including the lesson that just finished).
+  Future<bool> _isChapterFullyComplete() async {
+    final chapterId = widget.browseContext.chapterId;
+    if (chapterId == null || chapterId.isEmpty) return false;
 
+    final chapter = await ref.read(chapterProvider(chapterId).future);
+    if (chapter == null || chapter.lessons.isEmpty) return false;
+
+    final progress = ref.read(progressServiceProvider);
+    return chapter.lessons.every(
+      (lesson) => progress.getLessonProgress(lesson.id).completed,
+    );
+  }
+
+  void _finishToLessons() => _exitLesson();
+
+  void _exitLesson() {
+    _controller.onStepLeft(_currentIndex);
     exitLesson(context, widget.browseContext);
   }
 
@@ -239,6 +285,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
   void _goToStep(int index) {
     if (index < 0 || index > _controller.frontier) return;
     if (index == _currentIndex) return;
+    _controller.onStepLeft(_currentIndex);
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 420),
@@ -274,7 +321,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
     return PopScope(
       canPop: GoRouter.of(context).canPop(),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) exitLesson(context, widget.browseContext);
+        if (!didPop) _exitLesson();
       },
       child: AnimatedBuilder(
         animation: _controller,
@@ -375,7 +422,7 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                 currentIndex: _currentIndex,
                 frontier: _controller.frontier,
                 total: steps.length,
-                onClose: () => exitLesson(context, widget.browseContext),
+                onClose: _exitLesson,
                 onJumpToStep: _goToStep,
                 minimal: isImmersiveShortStep(steps[_currentIndex]),
               ),
@@ -407,6 +454,17 @@ class _LessonFeedViewState extends ConsumerState<_LessonFeedView> {
                   ],
                 ),
               ),
+              if (_showCompletionResults)
+                _LessonResultsOverlay(
+                  lessonTitle: _lesson.title,
+                  stars: _controller.progress.stars,
+                  score: _controller.progress.score,
+                  chapterComplete: _chapterJustCompleted,
+                  continueLabel: widget.browseContext.chapterId != null
+                      ? 'Back to lessons'
+                      : 'Back to home',
+                  onContinue: _finishToLessons,
+                ),
             ],
           );
         },
@@ -478,15 +536,21 @@ class _TopBar extends StatelessWidget {
                         height: 28,
                         alignment: Alignment.center,
                         child: Container(
-                          height: 4,
-                          margin: const EdgeInsets.symmetric(horizontal: 2),
+                          width: 9,
+                          height: 9,
                           decoration: BoxDecoration(
+                            shape: BoxShape.circle,
                             color: visited
                                 ? AppTheme.accent
                                 : unlocked
                                 ? Colors.white.withValues(alpha: 0.45)
                                 : Colors.white.withValues(alpha: 0.25),
-                            borderRadius: BorderRadius.circular(2),
+                            border: i == currentIndex
+                                ? Border.all(
+                                    color: Colors.white.withValues(alpha: 0.8),
+                                    width: 2,
+                                  )
+                                : null,
                           ),
                         ),
                       ),
@@ -601,6 +665,117 @@ class _LockedHint extends StatelessWidget {
           child: const Text(
             'Complete this step to keep going',
             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-screen celebration after finishing a lesson — stars + mastery, then
+/// back to the lessons path (no auto-advance to the next lesson).
+class _LessonResultsOverlay extends StatelessWidget {
+  const _LessonResultsOverlay({
+    required this.lessonTitle,
+    required this.stars,
+    required this.score,
+    required this.chapterComplete,
+    required this.continueLabel,
+    required this.onContinue,
+  });
+
+  final String lessonTitle;
+  final int stars;
+  final double score;
+  final bool chapterComplete;
+  final String continueLabel;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned.fill(
+      child: Material(
+        color: Colors.black.withValues(alpha: 0.78),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.emoji_events_rounded,
+                  color: Color(0xFFFFD166),
+                  size: 88,
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  chapterComplete ? 'Chapter complete!' : 'Lesson complete!',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  lessonTitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.7),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Icon(
+                          i < stars
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          color: i < stars
+                              ? const Color(0xFFFFD166)
+                              : Colors.white24,
+                          size: 44,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  '${score.round()}% mastery',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.75),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 40),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton(
+                    onPressed: onContinue,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.accent,
+                      foregroundColor: Colors.black,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                    child: Text(
+                      continueLabel,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

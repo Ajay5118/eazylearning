@@ -46,11 +46,14 @@ class ProfileScreen extends ConsumerWidget {
                 Expanded(
                     child: StaggeredItem(
                       index: 0,
-                      child: _Stat(
-                        icon: Icons.local_fire_department_rounded,
-                        color: AppColors.error,
-                        value: '${progress.streak}',
-                        label: 'Streak'),
+                      child: GestureDetector(
+                        onTap: () => context.push('/streak'),
+                        child: _Stat(
+                            icon: Icons.local_fire_department_rounded,
+                            color: AppColors.error,
+                            value: '${progress.streak}',
+                            label: 'Streak'),
+                      ),
                     )),
                 const Gap(12),
                 Expanded(
@@ -73,6 +76,13 @@ class ProfileScreen extends ConsumerWidget {
                         label: 'Lessons'),
                     )),
               ],
+            ),
+            const Gap(12),
+            _Stat(
+              icon: Icons.toll_rounded,
+              color: AppColors.cardGoldStart,
+              value: '${progress.streakBonusPoints}',
+              label: 'Streak bonus points',
             ),
             const Gap(26),
 

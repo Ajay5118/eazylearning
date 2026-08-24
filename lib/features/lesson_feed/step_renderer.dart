@@ -67,16 +67,23 @@ class StepRenderer extends StatelessWidget {
           onHint: (q) => controller.onQuizHint(index, q),
         );
       case StepType.summary:
+        // The results overlay already shows trophy/stars/mastery + the exit
+        // button the instant a lesson is freshly finished — rendering the
+        // same thing here too made two near-identical "complete" screens
+        // stack visually. Only show this step's own results when revisiting
+        // an already-completed lesson, where the overlay won't appear again.
+        final isReview = controller.wasSatisfiedOnOpen(index);
         return SummaryStepView(
           step: step as SummaryStep,
           browseContext: browseContext,
           onNext: onAdvance,
-          stars: controller.progress.completed
+          stars: isReview && controller.progress.completed
               ? controller.progress.stars
               : null,
-          score: controller.progress.completed
+          score: isReview && controller.progress.completed
               ? controller.progress.score
               : null,
+          showExitButton: isReview,
         );
       case StepType.reaction:
         return ReactionStepView(

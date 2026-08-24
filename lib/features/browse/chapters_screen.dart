@@ -213,15 +213,15 @@ class ChaptersScreen extends ConsumerWidget {
     return inBand.every((l) => progress.getLessonProgress(l.id).completed);
   }
 
+  // Chapter locking removed — every chapter is reachable regardless of
+  // whether earlier ones are complete.
   bool _isChapterUnlocked(
     int index,
     List<Chapter> chapters,
     ProgressService progress,
     String gradeBand,
-  ) {
-    if (index == 0) return true;
-    return _chapterComplete(chapters[index - 1], progress, gradeBand);
-  }
+  ) =>
+      true;
 
   /// The first unlocked-but-incomplete chapter is "active" on the path.
   int _activeChapterIndex(

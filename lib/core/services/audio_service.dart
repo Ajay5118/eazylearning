@@ -28,11 +28,60 @@ class AudioService {
     'tick_per_token': ['sounds/tick.mp3', 'sounds/key_click.mp3'],
     'tick_per_unit': ['sounds/tick.mp3', 'sounds/key_click.mp3'],
     'tick': ['sounds/tick.mp3', 'sounds/key_click.mp3'],
-    'chime': ['sounds/chime.mp3', 'sounds/whoosh_soft.mp3'],
-    'thud': ['sounds/thud.mp3', 'sounds/key_click.mp3'],
-    'reward_jingle': ['sounds/reward_jingle.mp3', 'sounds/whoosh_soft.mp3'],
-    'unlock_chime': ['sounds/unlock_chime.mp3', 'sounds/whoosh_soft.mp3'],
+    // Quiz / fill-blank / check-answer feedback
+    'chime': [
+      'sounds/correct_answer.wav',
+      'sounds/chime.mp3',
+      'sounds/whoosh_soft.mp3',
+    ],
+    'correct_answer': [
+      'sounds/correct_answer.wav',
+      'sounds/chime.mp3',
+      'sounds/whoosh_soft.mp3',
+    ],
+    'success_chime': [
+      'sounds/correct_answer.wav',
+      'sounds/chime.mp3',
+      'sounds/whoosh_soft.mp3',
+    ],
+    'thud': [
+      'sounds/wrong_answer.wav',
+      'sounds/thud.mp3',
+      'sounds/key_click.mp3',
+    ],
+    'wrong_answer': [
+      'sounds/wrong_answer.wav',
+      'sounds/thud.mp3',
+      'sounds/key_click.mp3',
+    ],
+    // Lesson / chapter celebrations
+    'reward_jingle': [
+      'sounds/lesson_complete.wav',
+      'sounds/reward_jingle.mp3',
+      'sounds/whoosh_soft.mp3',
+    ],
+    'lesson_complete': [
+      'sounds/lesson_complete.wav',
+      'sounds/reward_jingle.mp3',
+      'sounds/whoosh_soft.mp3',
+    ],
+    'chapter_complete': [
+      'sounds/chapter_complete.wav',
+      'sounds/lesson_complete.wav',
+      'sounds/reward_jingle.mp3',
+      'sounds/whoosh_soft.mp3',
+    ],
+    'unlock_chime': [
+      'sounds/unlock_chime.mp3',
+      'sounds/correct_answer.wav',
+      'sounds/whoosh_soft.mp3',
+    ],
     'friction': ['sounds/friction.mp3', 'sounds/key_click.mp3'],
+    'streak': [
+      'sounds/streak.wav',
+      'sounds/correct_answer.wav',
+      'sounds/whoosh_soft.mp3',
+    ],
   };
 
   final Set<String> _missing = {};

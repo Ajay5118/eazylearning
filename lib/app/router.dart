@@ -16,6 +16,7 @@ import '../features/lesson_feed/lesson_feed_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/shell/main_scaffold.dart';
 import '../features/splash/splash_screen.dart';
+import '../features/streak/streak_screen.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 final _shellKey = GlobalKey<NavigatorState>();
@@ -115,6 +116,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootKey,
         builder: (context, state) =>
             LessonsScreen(chapterId: state.pathParameters['chapterId']!),
+      ),
+
+      GoRoute(
+        path: '/streak',
+        parentNavigatorKey: _rootKey,
+        builder: (context, state) => const StreakScreen(),
       ),
 
       // The immersive lesson player.

@@ -69,7 +69,6 @@ class _BalanceEquationWidgetState extends State<BalanceEquationWidget> {
   late final List<int?> _coefficients;
   late final int _arrowIndex;
   bool _solved = false;
-  bool _showHint = false;
 
   @override
   void initState() {
@@ -148,31 +147,6 @@ class _BalanceEquationWidgetState extends State<BalanceEquationWidget> {
               lhsTotals: lhsTotals,
               rhsTotals: rhsTotals,
             ),
-          ],
-          if (widget.hint != null) ...[
-            const SizedBox(height: 12),
-            TextButton.icon(
-              onPressed: () => setState(() => _showHint = !_showHint),
-              icon: Icon(
-                _showHint ? Icons.lightbulb : Icons.lightbulb_outline,
-                size: 18,
-                color: AppTheme.accent,
-              ),
-              label: Text(_showHint ? 'Hide hint' : 'Hint',
-                  style: const TextStyle(color: AppTheme.accent)),
-            ),
-            if (_showHint)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  widget.hint!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.white.withValues(alpha: 0.7),
-                  ),
-                ),
-              ),
           ],
         ],
       ],

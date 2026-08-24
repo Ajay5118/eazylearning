@@ -51,6 +51,7 @@ class GraphPlotterWidget extends StatefulWidget {
     this.variableLabels = const {},
     this.variableUnits = const {},
     this.defaults = const {},
+    this.axisVariable = 'x',
     this.onInteracted,
     this.onUnitTick,
   });
@@ -69,6 +70,11 @@ class GraphPlotterWidget extends StatefulWidget {
   final Map<String, String> variableLabels;
   final Map<String, String> variableUnits;
   final Map<String, double> defaults;
+
+  /// Cartesian curves are evaluated as `f(axisVariable)` — usually `x`, but
+  /// backend content sometimes names it after the physical quantity (e.g.
+  /// `t` for time in `s = v * t`).
+  final String axisVariable;
   final VoidCallback? onInteracted;
   final VoidCallback? onUnitTick;
 
@@ -184,6 +190,7 @@ class GraphPlotterWidget extends StatefulWidget {
       variableLabels: labels,
       variableUnits: units,
       defaults: defaults,
+      axisVariable: jsonStringOr(params['axisVariable'], 'x'),
       onInteracted: onInteracted,
       onUnitTick: onUnitTick,
     );
@@ -264,6 +271,7 @@ class _GraphPlotterWidgetState extends State<GraphPlotterWidget> {
       parameter: widget.parameter,
       tMin: widget.parameterRange[0],
       tMax: widget.parameterRange[1],
+      axisVariable: widget.axisVariable,
     );
     final hasSliders = _values.isNotEmpty;
 
@@ -408,6 +416,7 @@ class _GraphPainter extends CustomPainter {
     this.parameter = 't',
     this.tMin = 0,
     this.tMax = 4,
+    this.axisVariable = 'x',
   });
 
   final String mode;
@@ -423,6 +432,7 @@ class _GraphPainter extends CustomPainter {
   final String parameter;
   final double tMin;
   final double tMax;
+  final String axisVariable;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -500,7 +510,7 @@ class _GraphPainter extends CustomPainter {
         const steps = 240;
         for (var i = 0; i <= steps; i++) {
           final x = xMin + (xMax - xMin) * i / steps;
-          final vars = {...values, 'x': x};
+          final vars = {...values, axisVariable: x};
           final y = curve.formula.evaluate(vars);
           if (y.isNaN ||
               y.isInfinite ||

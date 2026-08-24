@@ -42,6 +42,7 @@ class FillBlankWidget extends StatefulWidget {
     this.successMessage,
     this.onInteracted,
     this.onUnitTick,
+    this.onAnswerResult,
   });
 
   final String template;
@@ -50,11 +51,14 @@ class FillBlankWidget extends StatefulWidget {
   final String? successMessage;
   final VoidCallback? onInteracted;
   final VoidCallback? onUnitTick;
+  /// Fired after each Check with whether every blank matched.
+  final ValueChanged<bool>? onAnswerResult;
 
   factory FillBlankWidget.fromParams(
     Map<String, dynamic> params, {
     VoidCallback? onInteracted,
     VoidCallback? onUnitTick,
+    ValueChanged<bool>? onAnswerResult,
   }) {
     final rawBlanks = (params['blanks'] as List?) ?? const [];
     return FillBlankWidget(
@@ -67,6 +71,7 @@ class FillBlankWidget extends StatefulWidget {
       successMessage: params['success_message'] as String?,
       onInteracted: onInteracted,
       onUnitTick: onUnitTick,
+      onAnswerResult: onAnswerResult,
     );
   }
 
@@ -78,7 +83,6 @@ class _FillBlankWidgetState extends State<FillBlankWidget> {
   late final List<TextEditingController> _controllers;
   late final List<bool?> _correct;
   bool _solved = false;
-  bool _showHint = false;
   bool _checkedOnce = false;
 
   @override
@@ -98,7 +102,6 @@ class _FillBlankWidgetState extends State<FillBlankWidget> {
 
   void _check() {
     if (_solved) return;
-    widget.onUnitTick?.call();
     setState(() {
       _checkedOnce = true;
       var allCorrect = true;
@@ -114,7 +117,10 @@ class _FillBlankWidgetState extends State<FillBlankWidget> {
       }
       if (allCorrect) _solved = true;
     });
-    if (_solved) widget.onInteracted?.call();
+    widget.onAnswerResult?.call(_solved);
+    if (_solved) {
+      widget.onInteracted?.call();
+    }
   }
 
   @override
@@ -155,28 +161,6 @@ class _FillBlankWidgetState extends State<FillBlankWidget> {
           if (_checkedOnce && _correct.any((c) => c == false)) ...[
             const SizedBox(height: 10),
             const Text('Not quite — try again', style: TextStyle(color: AppTheme.warn)),
-          ],
-          if (widget.hint != null) ...[
-            const SizedBox(height: 12),
-            TextButton.icon(
-              onPressed: () => setState(() => _showHint = !_showHint),
-              icon: Icon(
-                _showHint ? Icons.lightbulb : Icons.lightbulb_outline,
-                size: 18,
-                color: AppTheme.accent,
-              ),
-              label: Text(_showHint ? 'Hide hint' : 'Hint',
-                  style: const TextStyle(color: AppTheme.accent)),
-            ),
-            if (_showHint)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  widget.hint!,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: Colors.white.withValues(alpha: 0.7)),
-                ),
-              ),
           ],
         ],
       ],

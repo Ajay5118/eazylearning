@@ -1,8 +1,14 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 
 import '../../app/app_colors.dart';
 
-/// Draws Candy Crush-style curved segments between alternating path nodes.
+/// Candy Crush-style curved trail between zig-zag lesson nodes.
+///
+/// [nodeCenterY] must match the on-screen circle center (from the top of each
+/// row), and [circleRadius] the visible node radius — otherwise lines miss the
+/// nodes.
 class LessonPathPainter extends CustomPainter {
   LessonPathPainter({
     required this.nodeCount,
@@ -10,7 +16,8 @@ class LessonPathPainter extends CustomPainter {
     required this.rightX,
     required this.topPadding,
     required this.rowHeight,
-    required this.nodeRadius,
+    required this.nodeCenterY,
+    required this.circleRadius,
     required this.segmentActive,
   });
 
@@ -19,15 +26,35 @@ class LessonPathPainter extends CustomPainter {
   final double rightX;
   final double topPadding;
   final double rowHeight;
-  final double nodeRadius;
+
+  /// Distance from the top of each row to the circle center.
+  final double nodeCenterY;
+
+  /// Visible node circle radius (not the glow box).
+  final double circleRadius;
 
   /// segmentActive[i] = path from node i → i+1 is lit up.
   final List<bool> segmentActive;
 
   Offset _center(int index) {
     final x = index.isEven ? leftX : rightX;
-    final y = topPadding + index * rowHeight + nodeRadius;
+    final y = topPadding + index * rowHeight + nodeCenterY;
     return Offset(x, y);
+  }
+
+  Path _segmentPath(Offset start, Offset end) {
+    final midY = (start.dy + end.dy) / 2;
+    // Soft S-curve: stay vertical a bit longer so the line clears node labels.
+    return Path()
+      ..moveTo(start.dx, start.dy)
+      ..cubicTo(
+        start.dx,
+        start.dy + (midY - start.dy) * 0.72,
+        end.dx,
+        end.dy - (end.dy - midY) * 0.72,
+        end.dx,
+        end.dy,
+      );
   }
 
   @override
@@ -37,51 +64,142 @@ class LessonPathPainter extends CustomPainter {
     for (var i = 0; i < nodeCount - 1; i++) {
       final from = _center(i);
       final to = _center(i + 1);
-      final start = Offset(from.dx, from.dy + nodeRadius);
-      final end = Offset(to.dx, to.dy - nodeRadius);
+      // Attach just inside the ring so the stroke meets the border cleanly.
+      final start = Offset(from.dx, from.dy + circleRadius - 1);
+      final end = Offset(to.dx, to.dy - circleRadius + 1);
       final active = i < segmentActive.length && segmentActive[i];
+      final path = _segmentPath(start, end);
 
-      _drawSegment(canvas, start, end, active);
+      if (active) {
+        _drawActiveSegment(canvas, path, start, end);
+      } else {
+        _drawInactiveSegment(canvas, path);
+      }
     }
   }
 
-  void _drawSegment(Canvas canvas, Offset start, Offset end, bool active) {
-    final midY = (start.dy + end.dy) / 2;
-    final path = Path()
-      ..moveTo(start.dx, start.dy)
-      ..cubicTo(start.dx, midY, end.dx, midY, end.dx, end.dy);
-
-    if (active) {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = AppColors.buttonPurpleStart.withValues(alpha: 0.18)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 14
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
+  void _drawInactiveSegment(Canvas canvas, Path path) {
+    // Soft base track.
     canvas.drawPath(
       path,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: active
-              ? [
-                  AppColors.buttonPurpleStart,
-                  AppColors.cardGoldStart.withValues(alpha: 0.85),
-                ]
-              : [
-                  AppColors.starEmpty.withValues(alpha: 0.55),
-                  AppColors.starEmpty.withValues(alpha: 0.35),
-                ],
-        ).createShader(Rect.fromPoints(start, end))
+        ..color = Colors.white.withValues(alpha: 0.06)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = active ? 5.5 : 4
+        ..strokeWidth = 10
         ..strokeCap = StrokeCap.round,
     );
+
+    // Dashed muted line.
+    final dashed = _dashPath(path, dash: 10, gap: 8);
+    canvas.drawPath(
+      dashed,
+      Paint()
+        ..color = AppColors.starEmpty.withValues(alpha: 0.75)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3.5
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  void _drawActiveSegment(
+    Canvas canvas,
+    Path path,
+    Offset start,
+    Offset end,
+  ) {
+    // Outer glow bloom.
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = AppColors.buttonPurpleStart.withValues(alpha: 0.22)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 16
+        ..strokeCap = StrokeCap.round
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+    );
+
+    // Soft wide track.
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = AppColors.cardGoldStart.withValues(alpha: 0.14)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 11
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Crisp gradient stroke along the path.
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          start,
+          end,
+          [
+            AppColors.buttonPurpleStart,
+            AppColors.cardGoldStart,
+          ],
+        )
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Highlight edge for depth.
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.28)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Endpoint dots so the line visually "plugs into" each node.
+    _drawJoint(canvas, start, AppColors.buttonPurpleStart);
+    _drawJoint(canvas, end, AppColors.cardGoldStart);
+  }
+
+  void _drawJoint(Canvas canvas, Offset center, Color color) {
+    canvas.drawCircle(
+      center,
+      5.5,
+      Paint()
+        ..color = color.withValues(alpha: 0.35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+    canvas.drawCircle(
+      center,
+      3.2,
+      Paint()..color = color,
+    );
+    canvas.drawCircle(
+      center,
+      3.2,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1,
+    );
+  }
+
+  Path _dashPath(Path source, {required double dash, required double gap}) {
+    final metrics = source.computeMetrics();
+    final out = Path();
+    for (final metric in metrics) {
+      var distance = 0.0;
+      var draw = true;
+      while (distance < metric.length) {
+        final len = draw ? dash : gap;
+        final next = (distance + len).clamp(0.0, metric.length);
+        if (draw) {
+          out.addPath(metric.extractPath(distance, next), Offset.zero);
+        }
+        distance = next;
+        draw = !draw;
+      }
+    }
+    return out;
   }
 
   @override
@@ -89,6 +207,10 @@ class LessonPathPainter extends CustomPainter {
     return oldDelegate.nodeCount != nodeCount ||
         oldDelegate.leftX != leftX ||
         oldDelegate.rightX != rightX ||
+        oldDelegate.topPadding != topPadding ||
+        oldDelegate.rowHeight != rowHeight ||
+        oldDelegate.nodeCenterY != nodeCenterY ||
+        oldDelegate.circleRadius != circleRadius ||
         oldDelegate.segmentActive != segmentActive;
   }
 }
@@ -138,29 +260,47 @@ class _CurvedConnectorPainter extends CustomPainter {
 
     final path = Path()
       ..moveTo(start.dx, start.dy)
-      ..cubicTo(start.dx, midY, end.dx, midY, end.dx, end.dy);
+      ..cubicTo(
+        start.dx,
+        start.dy + (midY - start.dy) * 0.72,
+        end.dx,
+        end.dy - (end.dy - midY) * 0.72,
+        end.dx,
+        end.dy,
+      );
 
     if (active) {
       canvas.drawPath(
         path,
         Paint()
-          ..color = AppColors.buttonPurpleStart.withValues(alpha: 0.16)
+          ..color = AppColors.buttonPurpleStart.withValues(alpha: 0.18)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 12
+          ..strokeCap = StrokeCap.round
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+      canvas.drawPath(
+        path,
+        Paint()
+          ..shader = ui.Gradient.linear(
+            start,
+            end,
+            [AppColors.buttonPurpleStart, AppColors.cardGoldStart],
+          )
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 5
+          ..strokeCap = StrokeCap.round,
+      );
+    } else {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = AppColors.starEmpty.withValues(alpha: 0.5)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3.5
           ..strokeCap = StrokeCap.round,
       );
     }
-
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = active
-            ? AppColors.buttonPurpleStart
-            : AppColors.starEmpty.withValues(alpha: 0.45)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = active ? 5 : 3.5
-        ..strokeCap = StrokeCap.round,
-    );
   }
 
   @override

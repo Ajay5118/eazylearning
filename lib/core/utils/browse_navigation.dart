@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../models/lesson.dart';
 import '../models/subject.dart';
+import '../services/progress_service.dart';
+import 'lesson_path_logic.dart';
 
 /// Parent browse routes preserved when opening a lesson (chapters / modules).
 class LessonBrowseContext {
@@ -54,16 +57,76 @@ LessonBrowseContext? browseContextForLesson(
   List<Subject> subjects,
   String lessonId,
 ) {
+  return lessonCatalogEntry(subjects, lessonId)?.browse;
+}
+
+/// Full catalog hit for a lesson — titles + browse context for Home / resume.
+class LessonCatalogEntry {
+  const LessonCatalogEntry({
+    required this.lesson,
+    required this.subjectTitle,
+    required this.chapterTitle,
+    required this.browse,
+  });
+
+  final Lesson lesson;
+  final String subjectTitle;
+  final String chapterTitle;
+  final LessonBrowseContext browse;
+}
+
+LessonCatalogEntry? lessonCatalogEntry(
+  List<Subject> subjects,
+  String lessonId,
+) {
   for (final subject in subjects) {
     for (final module in subject.modules) {
       for (final chapter in module.chapters) {
-        if (chapter.lessons.any((l) => l.id == lessonId)) {
-          return LessonBrowseContext(
+        for (final lesson in chapter.lessons) {
+          if (lesson.id == lessonId) {
+            return LessonCatalogEntry(
+              lesson: lesson,
+              subjectTitle: subject.title,
+              chapterTitle: chapter.title,
+              browse: LessonBrowseContext(
+                chapterId: chapter.id,
+                moduleId: module.id,
+                subjectId: subject.id,
+              ),
+            );
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/// First unlocked incomplete lesson in the catalog (for Home "Start here").
+LessonCatalogEntry? recommendNextLesson(
+  List<Subject> subjects,
+  ProgressService progress,
+) {
+  for (final subject in subjects) {
+    for (final module in subject.modules) {
+      for (final chapter in module.chapters) {
+        if (chapter.lessons.isEmpty) continue;
+        final active = activeLessonIndex(
+          chapter.lessons,
+          progress.getLessonProgress,
+        );
+        final lesson = chapter.lessons[active];
+        if (progress.getLessonProgress(lesson.id).completed) continue;
+        return LessonCatalogEntry(
+          lesson: lesson,
+          subjectTitle: subject.title,
+          chapterTitle: chapter.title,
+          browse: LessonBrowseContext(
             chapterId: chapter.id,
             moduleId: module.id,
             subjectId: subject.id,
-          );
-        }
+          ),
+        );
       }
     }
   }
